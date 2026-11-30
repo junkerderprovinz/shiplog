@@ -311,9 +311,7 @@ func Batch(sts []model.UpdateStatus) kit.Event {
 		}
 		t, h = append(t, tl), append(h, "• "+hl)
 	}
-	// Unraid's notify get reads the first line of a description only, and the
-	// plain body is what an Unraid channel sends.
-	e.Body = strings.Join(t, " · ")
+	e.Body = strings.Join(t, "\n")
 	e.HTML = "🚢 <b>ShipLog</b> · " + esc(head) + "<br/>" + strings.Join(h, "<br/>")
 	return e
 }
