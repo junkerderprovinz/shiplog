@@ -28,7 +28,7 @@ env:
 
 jobs:
   glimstone:
-    uses: junkerderprovinz/junkerderprovinz/.github/workflows/glimstone-current.yml@f5937a675c3b6a983563f2c59ae05493a2efb8d5 # main
+    uses: junkerderprovinz/junkerderprovinz/.github/workflows/glimstone-current.yml@59abe4f073501cc92a9f703d05559b916dc460d9 # main
 
   release:
     needs: glimstone
@@ -86,7 +86,7 @@ jobs:
 
       - name: Publish release (asset goes live first)
         if: startsWith(github.ref, 'refs/tags/')
-        uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3
+        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3
         with:
           name: ${{ github.ref_name }}
           body_path: release-notes.md
