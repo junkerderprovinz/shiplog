@@ -53,6 +53,11 @@ type (
 	Summarizer interface {
 		Summarize(ctx context.Context, c model.Container, fromTag, toTag, raw string) (*model.AISummary, bool)
 	}
+	// summaryWriter is a Summarizer that can tell whether a kept summary
+	// came from the model it uses now.
+	summaryWriter interface {
+		Writes(model string) bool
+	}
 	// Notifier announces a newly sighted update.
 	Notifier interface {
 		Notify(ctx context.Context, st model.UpdateStatus) error
@@ -90,6 +95,12 @@ type Engine struct {
 	workers    int
 	refresh    chan struct{}
 	now        func() time.Time
+	// batched sends the updates a sweep finds as one message once the sweep is
+	// done, when the notifier can, instead of one message per container.
+	batched bool
+	// minRisk holds back the notice of an update below this risk. Empty sends
+	// every one.
+	minRisk model.RiskLevel
 	// watch is how often Run looks for a container no sweep has checked yet
 	// and whose start event it missed.
 	watch time.Duration
@@ -148,6 +159,19 @@ func (e *Engine) WithVulns(v VulnChecker) *Engine {
 // WithNotifier enables update notifications.
 func (e *Engine) WithNotifier(n Notifier) *Engine {
 	e.notifier = n
+	return e
+}
+
+// WithBatch makes each sweep announce its new updates in one message.
+func (e *Engine) WithBatch(on bool) *Engine {
+	e.batched = on
+	return e
+}
+
+// WithMinRisk sends no notice for an update below min. An update whose risk
+// is unknown is always announced, since nothing says it is harmless.
+func (e *Engine) WithMinRisk(min model.RiskLevel) *Engine {
+	e.minRisk = min
 	return e
 }
 
@@ -255,6 +279,31 @@ func (e *Engine) sweep(ctx context.Context, only map[string]struct{}) error {
 		caFeed, _ = e.caFeed(ctx)
 	}
 	resolve := memoResolve(e.resolver)
+	var found *batch
+	if d, ok := e.notifier.(batcher); ok && e.batched {
+		found = &batch{}
+		ctx = context.WithValue(ctx, batchKey{}, found)
+		defer func() {
+			sts := found.take()
+			if len(sts) == 0 {
+				return
+			}
+			// A settings save restarts the engine and cancels ctx mid-sweep.
+			// The rows are stored by now, so a later sweep would not announce
+			// these updates again: send them anyway, within a short bound. A
+			// sweep that runs on keeps its own context, so a hub that is slow
+			// to answer leaves the channels their time.
+			fctx := ctx
+			if ctx.Err() != nil {
+				var cancel context.CancelFunc
+				fctx, cancel = context.WithTimeout(context.WithoutCancel(ctx), batchFlushTimeout)
+				defer cancel()
+			}
+			if err := d.NotifyBatch(fctx, sts); err != nil {
+				log.Printf("shiplog: update batch notify failed: %v", err)
+			}
+		}()
+	}
 	sem := make(chan struct{}, e.workers)
 	var wg sync.WaitGroup
 	var tally vulnTally
@@ -521,7 +570,12 @@ func (e *Engine) check(ctx context.Context, c model.Container, resolve resolveFu
 		}
 		if st.HasUpdate() {
 			if e.summarizer != nil && cl.Raw != "" {
-				if sum, ok := e.summarizer.Summarize(ctx, c, c.Tag, newestTag, releaseNotes(cl)); ok {
+				if sum := priorSummary(prior, hasPrior, cl, e.summarizer); sum != nil {
+					// The notes and the model are unchanged since the last
+					// check, so is the summary. Asking again would spend a
+					// free model's small daily allowance on every poll.
+					cl.Summary = sum
+				} else if sum, ok := e.summarizer.Summarize(ctx, c, c.Tag, newestTag, releaseNotes(cl)); ok {
 					cl.Summary = sum
 				} else {
 					log.Printf("shiplog: no AI summary for %s (summaries configured but nothing came back)", c.Name)
@@ -595,6 +649,23 @@ func scanBreaking(cl *model.Changelog, running, vouched string) (model.Reason, b
 		return risk.ScanRelease(cl, vouched)
 	}
 	return risk.ScanBreaking(cl, running)
+}
+
+// priorSummary is the summary the last check kept for the same release notes,
+// or nil when the span or its notes changed since, or when s no longer uses the
+// model that wrote it.
+func priorSummary(prior model.UpdateStatus, hasPrior bool, cl *model.Changelog, s Summarizer) *model.AISummary {
+	if !hasPrior || prior.Changelog == nil || prior.Changelog.Summary == nil {
+		return nil
+	}
+	p := prior.Changelog
+	if p.FromTag != cl.FromTag || p.ToTag != cl.ToTag || releaseNotes(p) != releaseNotes(cl) {
+		return nil
+	}
+	if w, ok := s.(summaryWriter); ok && !w.Writes(p.Summary.Model) {
+		return nil
+	}
+	return p.Summary
 }
 
 // releaseNotes is the summary's input: every release of a version span, since
@@ -796,19 +867,62 @@ func (e *Engine) maybeResolve(ctx context.Context, st, prior model.UpdateStatus,
 	r.Resolve(ctx, prior)
 }
 
+// batchFlushTimeout bounds the batch a cancelled sweep still sends.
+const batchFlushTimeout = 30 * time.Second
+
+// batcher announces several updates in one message, as notify.Notifier does.
+type batcher interface {
+	NotifyBatch(ctx context.Context, sts []model.UpdateStatus) error
+}
+
+// batch collects the updates the workers of one sweep found.
+type batch struct {
+	mu  sync.Mutex
+	sts []model.UpdateStatus
+}
+
+func (b *batch) add(st model.UpdateStatus) {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	b.sts = append(b.sts, st)
+}
+
+func (b *batch) take() []model.UpdateStatus {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	sts := b.sts
+	b.sts = nil
+	return sts
+}
+
+type batchKey struct{}
+
+// heldBack reports whether the minimum risk keeps st's notice back. A held
+// back update is announced once a later check finds it at the minimum.
+func (e *Engine) heldBack(st model.UpdateStatus) bool {
+	return e.minRisk != "" && st.Risk != model.RiskUnknown && e.minRisk.MoreSevere(st.Risk)
+}
+
 // maybeNotify notifies when a known container gets an update target it did not
 // have before. The first sighting only seeds the row.
 func (e *Engine) maybeNotify(ctx context.Context, st model.UpdateStatus, prior model.UpdateStatus, hasPrior bool) {
 	if e.notifier == nil || !hasPrior {
 		return
 	}
-	if prior.HasUpdate() && prior.NewestDigest == st.NewestDigest {
+	if prior.HasUpdate() && prior.NewestDigest == st.NewestDigest && !e.heldBack(prior) {
 		return
 	}
 	// The run applies it and its summary reports the result, while a notice sent
 	// now would sit unread after the update is gone. Breaking notes ask for a step
 	// before the pull, so they still go out ahead of the run.
 	if e.autoApplies != nil && e.autoApplies(st) && st.Risk != model.RiskCritical {
+		return
+	}
+	if e.heldBack(st) {
+		return
+	}
+	if b, ok := ctx.Value(batchKey{}).(*batch); ok {
+		b.add(st)
 		return
 	}
 	_ = e.notifier.Notify(ctx, st)

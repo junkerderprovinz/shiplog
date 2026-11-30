@@ -3,7 +3,7 @@
   <!ENTITY name      "shiplog">
   <!ENTITY slug      "shiplog">
   <!ENTITY author    "Junker der Provinz">
-  <!ENTITY version   "3.9.6">
+  <!ENTITY version   "3.9.8">
   <!ENTITY launch    "Settings/shiplog">
   <!ENTITY gitURL    "https://raw.githubusercontent.com/junkerderprovinz/shiplog/main/plugin">
   <!ENTITY pluginURL "&gitURL;/&slug;.plg">
@@ -34,6 +34,29 @@ what changed from your running image to the newest, with a risk badge and the
 known vulnerabilities. Optional AI summaries (Ollama, llama-swap or OpenRouter), alerts on
 Unraid, Discord, Matrix and more, and an auto-update that backs up first when
 your fortress has a backup app.
+
+### 3.9.8
+The updates one check finds can arrive in a single message, and OpenRouter summaries fall back past a busy free model and are kept between checks.
+
+✨ **Added**
+- **The updates one check finds can arrive in a single message.** Turn on One message per check under Settings → ShipLog → Notifications → Update notices, and ShipLog sends them together, the riskiest first. Unraid's notifications show them on one line. Thanks to @repires for the idea and the work ([#150](https://github.com/junkerderprovinz/shiplog/issues/150)).
+- **Lowest risk to announce holds back the message for an update below the risk you pick.** It still shows in the Docker tab, an update whose risk is unknown always goes out, and the message follows once a later check finds the update at the risk you picked.
+- **A webhook or another channel that lists its events gets the grouped message as `update.batch`.** Add that event kind to it, or it keeps only the single update messages.
+- **While TollRoll is your fortress's hub, the Update notices card says so.** TollRoll takes each update on its own and sends them its own way, and the lowest risk still applies.
+
+⚡ **Improved**
+- **OpenRouter falls back past a busy free model and keeps its summaries.** Several models separated by commas are tried in order, and a list of only free models ends with openrouter/free. A summary stays from one check to the next while the notes and the model stay the same, so a free model's daily allowance lasts. Thanks to @repires for the report and the fix ([#154](https://github.com/junkerderprovinz/shiplog/issues/154)).
+- **Picking a model from the list adds it to the models already in the field** instead of replacing them.
+
+🌐 **Translations**
+- **The new settings and the OpenRouter hint in all 26 languages,** with clearer wording for the update notices in Romanian, Chinese, Korean, Finnish, Hungarian, Spanish, Portuguese, Russian and Ukrainian.
+
+### 3.9.7
+ShipLog starts even when its data folder is mounted a little late, and the CA Auto Update warning shows only when it updates containers too.
+
+🐛 **Fixed**
+- **ShipLog starts even when its data folder is mounted a little late.** If the folder wasn't there yet when the array finished starting, ShipLog stayed stopped until the next array start. It now waits up to a minute for the folder. Thanks to @repires for the report and the fix ([#157](https://github.com/junkerderprovinz/shiplog/issues/157)).
+- **The CA Auto Update warning shows only when it updates containers too.** It appeared whenever CA Auto Update was installed, also when it only updated plugins. It now also says what to do, in all 26 languages. Thanks to @repires for pointing it out ([#152](https://github.com/junkerderprovinz/shiplog/issues/152)).
 
 ### 3.9.6
 Each notification channel switches on and off in its row, and the backup before an update reaches the backup app while it reconnects.
@@ -633,7 +656,7 @@ find &plgPath; -maxdepth 1 -name '&slug;-*.txz' ! -name '&txz;' -delete 2>/dev/n
 -->
 <FILE Name="&plgPath;/&txz;" Run="/sbin/upgradepkg --install-new --reinstall">
   <URL>&pkgURL;/&txz;</URL>
-  <SHA256>8957fbf56cdec79aa444daafafb45243c46b1ea701573c9bc8498900000b5e1d</SHA256>
+  <SHA256>81aa05dd394c9e8bab367f5a5aecf710b403d8735426f3722d507884c7d907ee</SHA256>
 </FILE>
 
 <!-- Post-install: (re)start the engine daemon immediately, no reboot needed. -->

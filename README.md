@@ -39,9 +39,8 @@
   <picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/sections/group-server-dark.svg"><img src=".github/assets/sections/group-server.svg" alt="Server" width="100%"></picture>
 </p>
 <p align="center">
-  <a href="https://ca.unraid.net/apps/shiplog-1lpuit5150ztw5"><img src="https://raw.githubusercontent.com/junkerderprovinz/shiplog/main/.github/assets/download-buttons/buttons.svg?v=2e67ebd4ba6a#svgView(viewBox(0,0,841.9,245.3))" alt="Install the plugin from Unraid&#x27;s Community Applications" width="160" height="46.618"></a>
-  &nbsp;
-  <a href="https://github.com/junkerderprovinz/shiplog/releases/latest"><img src="https://raw.githubusercontent.com/junkerderprovinz/shiplog/main/.github/assets/download-buttons/buttons.svg?v=2e67ebd4ba6a#svgView(viewBox(866,0,841.9,245.3))" alt="Download the source archive" width="160" height="46.618"></a>
+  <a href="https://ca.unraid.net/apps/shiplog-1lpuit5150ztw5"><img src="https://raw.githubusercontent.com/junkerderprovinz/shiplog/main/.github/assets/download-buttons/buttons.svg?v=c0474bbdf5ec#svgView(viewBox(-23.082,-20.153,888.064,285.606))" alt="Install the plugin from Unraid&#x27;s Community Applications" width="168.773" height="54.278"></a>
+  <a href="https://github.com/junkerderprovinz/shiplog/releases/latest"><img src="https://raw.githubusercontent.com/junkerderprovinz/shiplog/main/.github/assets/download-buttons/buttons.svg?v=c0474bbdf5ec#svgView(viewBox(890.918,-20.153,888.064,285.606))" alt="Download the source archive" width="168.773" height="54.278"></a>
 </p>
 <!-- /download-buttons -->
 
@@ -59,11 +58,9 @@ If it has earned a place on your server or computer, toss a coin to your knight:
 
 <!-- give-buttons: written by scripts/gen_download_buttons.py -->
 <p align="center">
-  <a href="https://buymeacoffee.com/junkerderprovinz"><img src="https://raw.githubusercontent.com/junkerderprovinz/shiplog/main/.github/assets/download-buttons/buttons.svg?v=2e67ebd4ba6a#svgView(viewBox(1732,0,841.9,245.3))" alt="Buy me a coffee" width="160" height="46.618"></a>
-  &nbsp;
-  <a href="https://www.paypal.com/donate/?hosted_button_id=76FVV52TKXTUS"><img src="https://raw.githubusercontent.com/junkerderprovinz/shiplog/main/.github/assets/download-buttons/buttons.svg?v=2e67ebd4ba6a#svgView(viewBox(2598,0,841.9,245.3))" alt="PayPal" width="160" height="46.618"></a>
-  &nbsp;
-  <a href="https://junkerderprovinz.github.io/junkerderprovinz/"><img src="https://raw.githubusercontent.com/junkerderprovinz/shiplog/main/.github/assets/download-buttons/buttons.svg?v=2e67ebd4ba6a#svgView(viewBox(3464,0,841.9,245.3))" alt="Donate with crypto" width="160" height="46.618"></a>
+  <a href="https://buymeacoffee.com/junkerderprovinz"><img src="https://raw.githubusercontent.com/junkerderprovinz/shiplog/main/.github/assets/download-buttons/buttons.svg?v=c0474bbdf5ec#svgView(viewBox(1804.918,-20.153,888.064,285.606))" alt="Buy me a coffee" width="168.773" height="54.278"></a>
+  <a href="https://www.paypal.com/donate/?hosted_button_id=76FVV52TKXTUS"><img src="https://raw.githubusercontent.com/junkerderprovinz/shiplog/main/.github/assets/download-buttons/buttons.svg?v=c0474bbdf5ec#svgView(viewBox(2718.918,-20.153,888.064,285.606))" alt="PayPal" width="168.773" height="54.278"></a>
+  <a href="https://junkerderprovinz.github.io/junkerderprovinz/"><img src="https://raw.githubusercontent.com/junkerderprovinz/shiplog/main/.github/assets/download-buttons/buttons.svg?v=c0474bbdf5ec#svgView(viewBox(3632.918,-20.153,888.064,285.606))" alt="Donate with crypto" width="168.773" height="54.278"></a>
 </p>
 <!-- /give-buttons -->
 
@@ -131,7 +128,7 @@ Running your own images or templates? [docs/own-apps-checklist.md](docs/own-apps
 
 ### Notifications
 
-ShipLog can tell you when it first sees an update. An update that auto-update will apply shows up in the run's summary instead, unless it is critical, because breaking notes may ask you to do something before the pull. Under **Settings → ShipLog → Notifications**, **Add a channel** opens a window with a tile for each service: Unraid's own notifications, which reach every agent you set up there, the common chat and push services, a notification gateway, mail and webhooks. A service can be added more than once. Each channel has its own switch, sends everything or only what went wrong, and has a test that works before you save. Every change is saved as you make it and takes effect without a restart, and a token or password you saved is never shown again.
+ShipLog can tell you when it first sees an update. An update that auto-update will apply shows up in the run's summary instead, unless it is critical, because breaking notes may ask you to do something before the pull. Under **Settings → ShipLog → Notifications**, **Add a channel** opens a window with a tile for each service: Unraid's own notifications, which reach every agent you set up there, the common chat and push services, a notification gateway, mail and webhooks. A service can be added more than once. Each channel has its own switch, sends everything or only what went wrong, and has a test that works before you save. Below the channels, **Update notices** can gather the updates one check finds into a single message, riskiest first, and can hold back the message for an update below the risk you pick. Both are off by default. Every change is saved as you make it and takes effect without a restart, and a token or password you saved is never shown again.
 
 ### Fortress
 
