@@ -36,135 +36,50 @@ Unraid, Discord, Matrix and more, and an auto-update that backs up first when
 your fortress has a backup app.
 
 ### 4.0.0
-ShipLog shows Unraid plugin updates in the Plugins tab and moves to GlimStone 5, and a grouped update message lists one update per line again.
+ShipLog shows Unraid plugin updates in the Plugins tab, can write its AI summaries through OpenRouter, sends the updates of one check in a single message and moves to GlimStone 5.
 
 ✨ **Added**
 - **Plugin updates in the Plugins tab.** Each plugin's version gets the changelog chip the Docker tab has, with a dot for its state: amber when an update waits, green when it's current, and grey when the newer release doesn't fit your Unraid or Unraid hasn't checked since boot. The chip opens the plugin's release notes, and Update now presses Unraid's own Update button. ShipLog only reads what Unraid's plugin check already fetched and installs nothing by itself. Thanks to @repires for the idea and the work ([#153](https://github.com/junkerderprovinz/shiplog/pull/153)).
-
-🎨 **Design**
-- **Built on GlimStone 5.0.0.** With TowerTorch, the risk badges in the changelog window show their colour as a soft wash under text in the same colour, with a small dot. Critical, unmaintained and demoted badges look the same way now and no longer sit on a solid fill. The result of a check on its button is a wash too, and a button you can't press yet keeps a faint background and dims only its words.
-- **An empty list of notification channels shows a bell in its own well** above its line, as tall as any other empty card.
-
-⚡ **Improved**
-- **One message per check lists each update on its own line** in every channel that shows more than one line. Unraid's notifications still put them on one line, which ParleyPort 1.3.9 takes care of now.
-
-### 3.9.8
-The updates one check finds can arrive in a single message, and OpenRouter summaries fall back past a busy free model and are kept between checks.
-
-✨ **Added**
-- **The updates one check finds can arrive in a single message.** Turn on One message per check under Settings → ShipLog → Notifications → Update notices, and ShipLog sends them together, the riskiest first. Unraid's notifications show them on one line. Thanks to @repires for the idea and the work ([#150](https://github.com/junkerderprovinz/shiplog/issues/150)).
+- **The updates one check finds can arrive in a single message.** Turn on One message per check under Settings → ShipLog → Notifications → Update notices, and ShipLog sends them together, the riskiest first, each on its own line. Unraid's notifications put them on one line, which ParleyPort 1.3.9 takes care of. Thanks to @repires for the idea and the work ([#150](https://github.com/junkerderprovinz/shiplog/issues/150)).
 - **Lowest risk to announce holds back the message for an update below the risk you pick.** It still shows in the Docker tab, an update whose risk is unknown always goes out, and the message follows once a later check finds the update at the risk you picked.
 - **A webhook or another channel that lists its events gets the grouped message as `update.batch`.** Add that event kind to it, or it keeps only the single update messages.
 - **While TollRoll is your fortress's hub, the Update notices card says so.** TollRoll takes each update on its own and sends them its own way, and the lowest risk still applies.
-
-⚡ **Improved**
+- **OpenRouter for AI summaries.** Under Settings → ShipLog → Sources, the AI summaries card asks for a provider: Local, which is Ollama or llama-swap as before, or OpenRouter with a model from its public list and an API key. A note next to the choice says what leaves your server with OpenRouter: the changelog text, the image name and the running and new version. Local stays the default, and nothing goes to OpenRouter while it is chosen. Thanks to @repires for the idea.
 - **OpenRouter falls back past a busy free model and keeps its summaries.** Several models separated by commas are tried in order, and a list of only free models ends with openrouter/free. A summary stays from one check to the next while the notes and the model stay the same, so a free model's daily allowance lasts. Thanks to @repires for the report and the fix ([#154](https://github.com/junkerderprovinz/shiplog/issues/154)).
-- **Picking a model from the list adds it to the models already in the field** instead of replacing them.
-
-🌐 **Translations**
-- **The new settings and the OpenRouter hint in all 26 languages,** with clearer wording for the update notices in Romanian, Chinese, Korean, Finnish, Hungarian, Spanish, Portuguese, Russian and Ukrainian.
-
-### 3.9.7
-ShipLog starts even when its data folder is mounted a little late, and the CA Auto Update warning shows only when it updates containers too.
-
-🐛 **Fixed**
-- **ShipLog starts even when its data folder is mounted a little late.** If the folder wasn't there yet when the array finished starting, ShipLog stayed stopped until the next array start. It now waits up to a minute for the folder. Thanks to @repires for the report and the fix ([#157](https://github.com/junkerderprovinz/shiplog/issues/157)).
-- **The CA Auto Update warning shows only when it updates containers too.** It appeared whenever CA Auto Update was installed, also when it only updated plugins. It now also says what to do, in all 26 languages. Thanks to @repires for pointing it out ([#152](https://github.com/junkerderprovinz/shiplog/issues/152)).
-
-### 3.9.6
-Each notification channel switches on and off in its row, and the backup before an update reaches the backup app while it reconnects.
-
-🎨 **Design**
-- **Built on GlimStone 4.9.2,** each notification channel has its own switch in its row, next to Send a test, Edit and Remove, and flipping it saves right away. A test shows how it went on its button and in the channel's line, and a channel without an address says so.
-- **A switch the service refuses opens the channel's form** with the reason, so you can fix the channel there.
-- **An empty list of channels shows one quiet line** over Add a channel.
-
-⚡ **Improved**
-- **ParleyPort 1.3.8.** The fortress and notification parts come from ParleyPort now. Your fortress, your notification channels and your settings carry over as they are.
-- **Send a test also works on a channel that is switched off.**
-
-🐛 **Fixed**
-- **The backup before an update reaches the backup app while it reconnects, and runs only once.** If the backup app had just joined again or changed its name, the request could fail, and a request whose answer got lost could start a second backup.
-- **A channel you remove comes back when the save fails.** It vanished from the page although nothing was saved.
-
-🌐 **Translations**
-- **No address yet and Switched off in all 26 languages.**
-
-### 3.9.5
-Changelog files come only from the public internet, the status page fits a phone, and the Version card waits for a real check before it calls ShipLog up to date.
-
-🎨 **Design**
-- **GlimStone 4.9.0.** Until Unraid has looked for updates once, the Version card says Not checked yet, and Check for updates is ready to click. Up to date only shows once a check is behind it.
-- **Version numbers are easier to tap.** Each number on the Info tab has a 24px target. A long one, such as a test build's, moves under ShipLog's name on a phone, and the Components card does the same on a narrow screen.
-
-⚡ **Improved**
-- **The fortress and notification parts come from kit 1.1.0.** Your fortress, your notification channels and your settings carry over as they are.
-- **ShipLog is an Unraid plugin only.** The Docker image for other hosts is gone, and the plugin works as before.
-
-🐛 **Fixed**
-- **Changelog files come only from the public internet.** A changelog source can no longer point ShipLog at an address in your own network or on the server itself. A source like that, saved earlier, is skipped and named once in the log.
-- **The status page fits a phone.** On a narrow screen each container becomes a card with its versions, risk and changelog stacked, so nothing scrolls sideways.
-- **The source field stays folded.** On the status page the field for a changelog source opens when you click **source**, instead of showing on every row.
-
-🌐 **Translations**
-- **Not checked yet in all 26 languages.**
-
-### 3.9.4
-The Info tab shows where ShipLog's updates stand, and the vulnerability chip tells the flaws with a fix from those that have none yet.
-
-✨ **Added**
-- **A Version card on the Info tab.** It shows ShipLog with its number and where its updates stand, as Unraid's Plugins tab sees them. Check for updates runs the same check as the Plugins tab, and once a new version is out, What's new opens its notes and a button takes you to the Plugins tab. The first time you open Info after a reboot, the card runs the check by itself.
+- **Two checks that answer apart.** One asks OpenRouter whether it takes the key and lists the model, without generating anything. The other runs one small real summary. Each says what went wrong: a key it refuses, no credit left, a model it does not offer right now, rate limiting or no connection.
+- **The key stays on your server.** ShipLog keeps it in a file on the flash drive that only root can read, the page shows its last four characters and nothing more, and the key goes to openrouter.ai alone, never into a URL, a log line or an error. Uninstalling ShipLog deletes the key, while the other settings stay as before.
+- **A Version card on the Info tab.** It shows ShipLog with its number and where its updates stand, as Unraid's Plugins tab sees them. Until Unraid has looked once, it says Not checked yet, and Up to date only shows once a check is behind it. Check for updates runs the same check as the Plugins tab, and once a new version is out, What's new opens its notes and a button takes you to the Plugins tab. The first time you open Info after a reboot, the card runs the check by itself.
 - **A Components card.** GlimStone, the design system ShipLog is drawn with, has its row there, and the (i) beside its name says what it is.
+- **Each notification channel switches on and off in its row,** next to Send a test, Edit and Remove, and flipping it saves right away. A test shows how it went on its button and in the channel's line, it also works on a channel that is switched off, and a channel without an address says so. A switch the service refuses opens the channel's form with the reason, so you can fix the channel there.
 
 🎨 **Design**
-- **GlimStone 4.8.2.** The Info tab has the four cards of the other apps of the house, in their order: Version, Components, Help and About.
-- **Version numbers open the newest release.** Each number on the Info tab is plain text without an underline, takes the accent's ink under the pointer and opens its project's newest release. A build that is not a release says so and links nowhere.
+- **Built on GlimStone 5.0.0.** With TowerTorch, the risk badges in the changelog window show their colour as a soft wash under text in the same colour, with a small dot. Critical, unmaintained and demoted badges look the same way and no longer sit on a solid fill. The result of a check on its button is a wash too, and a button you can't press yet keeps a faint background and dims only its words.
+- **Notification channels as connection rows.** Each channel is one row as in the other apps of the house: the service's logo on its tile, the name, what it sends and to which server, then its switch, Send a test, Edit and Remove. Edit opens the channel in a window that keeps its buttons in one row and puts a long test result on a line of its own above them.
+- **An empty list of notification channels shows a bell in its own well** above its line, as tall as any other empty card.
+- **The Info tab has the four cards of the other apps of the house,** in their order: Version, Components, Help and About.
+- **Version numbers are plain text that opens the newest release.** Each number on the Info tab has no underline, takes the accent's ink under the pointer and opens its project's newest release, and a build that is not a release says so and links nowhere. Each has a 24px target, and a long one, such as a test build's, moves under ShipLog's name on a phone.
+- **Labels keep their shapes.** The bottom of a g, p or y stays whole in the channel window's tile names and on the buttons under Help and About, button labels keep the tails of Arabic letters, and a logo drawn to the edge of its tile keeps its soft edge.
 
 ⚡ **Improved**
 - **Vulnerabilities with a fix stand apart from those without one.** The chip on the Docker tab counts the critical and high ones a fixed version exists for and adds the rest dimmed beside them, as in "· 3 no fix yet". Only the first kind colours the chip, so a chip with nothing but unfixed ones stays a quiet grey.
-- **Both numbers wherever vulnerabilities show.** The changelog window lists the ones with a fix first and tags the others "no fix yet", and the status page and the notifications give both counts. A flaw the update closes counts as one with a fix, even where the database knows no fixed version, as when the newest image drops the package.
-- **One slower check after the update.** ShipLog reads the vulnerability records from osv.dev once more to learn which of them have a fix, so the first check takes a little longer.
+- **Both numbers wherever vulnerabilities show.** The changelog window lists the ones with a fix first and tags the others "no fix yet", and the status page and the notifications give both counts. A flaw the update closes counts as one with a fix, even where the database knows no fixed version, as when the newest image drops the package. To learn which have a fix, the first check after the update reads the records from osv.dev once more and takes a little longer.
+- **The fortress and notification parts come from ParleyPort 1.3.9.** Your fortress, your notification channels and your settings carry over as they are.
+- **ShipLog is an Unraid plugin only.** The Docker image for other hosts is gone, and the plugin works as before.
+- **Picking a model from the list adds it to the models already in the field** instead of replacing them.
 
 🐛 **Fixed**
-- **No underline on the Docker tab chips.** Unraid underlined the changelog and vulnerability chips, the Update all button and the buttons in the changelog window under the pointer. They keep their look.
+- **Changelog files come only from the public internet.** A changelog source can no longer point ShipLog at an address in your own network or on the server itself. A source like that, saved earlier, is skipped and named once in the log.
+- **Your GitHub and Docker Hub tokens stay private.** The checks on the settings page sent them as part of a URL, which ends up in the web server's access log. They travel in the body of a request, and the settings file that holds them is readable by root alone. Installing or updating ShipLog corrects a file that was readable by everyone.
+- **ShipLog starts even when its data folder is mounted a little late.** If the folder wasn't there yet when the array finished starting, ShipLog stayed stopped until the next array start. It waits up to a minute for the folder. Thanks to @repires for the report and the fix ([#157](https://github.com/junkerderprovinz/shiplog/issues/157)).
+- **The CA Auto Update warning shows only when it updates containers too.** It appeared whenever CA Auto Update was installed, also when it only updated plugins, and it says what to do. Thanks to @repires for pointing it out ([#152](https://github.com/junkerderprovinz/shiplog/issues/152)).
+- **The backup before an update reaches the backup app while it reconnects, and runs only once.** If the backup app had just joined again or changed its name, the request could fail, and a request whose answer got lost could start a second backup.
+- **A channel you remove comes back when the save fails.** It vanished from the page although nothing was saved.
+- **The status page fits a phone.** On a narrow screen each container becomes a card with its versions, risk and changelog stacked, so nothing scrolls sideways. The field for a changelog source stays folded until you click **source**.
+- **No underline on the Docker tab chips.** Unraid underlined the changelog and vulnerability chips, the Update all button and the buttons in the changelog window under the pointer.
+- **Buttons on the settings page fit their labels.** With TowerTorch's reactive or glyph-only labels, the channel card's buttons stopped the script that sizes the page's labels, and the other buttons kept their plain width and showed no tip.
 
 🌐 **Translations**
-- **The Version and Components cards and the new vulnerability texts in all 26 languages.**
-
-### 3.9.3
-AI summaries can run through OpenRouter on a server without a model of its own, and the settings follow GlimStone 4.8.1.
-
-✨ **Added**
-- **OpenRouter for AI summaries.** Under Settings &gt; ShipLog &gt; Sources, the AI summaries card asks for a provider: Local, which is Ollama or llama-swap as before, or OpenRouter with a model from its public list and an API key. A note next to the choice says what leaves your server with OpenRouter: the changelog text, the image name and the running and new version. Local stays the default, and nothing goes to OpenRouter while it is chosen. Thanks to @repires for the idea.
-- **Two checks that answer apart.** One asks OpenRouter whether it takes the key and lists the model, without generating anything. The other runs one small real summary. Each says what went wrong: a key it refuses, no credit left, a model it does not offer right now, rate limiting or no connection.
-- **The key stays on your server.** ShipLog keeps it in a file on the flash drive that only root can read, the page shows its last four characters and nothing more, and the key goes to openrouter.ai alone, never into a URL, a log line or an error. Uninstalling ShipLog deletes the key, while the other settings stay as before.
-
-🎨 **Design**
-- **Notification channels as connection rows.** Each channel is one row as in the other apps of the house: the service's logo on its tile, the name, what it sends and to which server, then Send a test, Edit and Remove. Edit opens the channel in a window, where it can also be switched off, and a channel that is off says so on its row.
-- **Versions are plain text.** The versions on the Info tab no longer look like buttons. Each one is text, and the link to its release notes shows only under the pointer.
-- **GlimStone 4.8.1.** The channel window keeps its buttons in one row and puts a long test result on a line of its own above them. Button labels keep the tails of Arabic letters, and a logo drawn to the edge of its tile keeps its soft edge.
-
-🐛 **Fixed**
-- **Your GitHub and Docker Hub tokens stay private.** The checks on the settings page sent them as part of a URL, which ends up in the web server's access log. They now travel in the body of a request, and the settings file that holds them is readable by root alone. Installing or updating ShipLog corrects a file that was readable by everyone.
-
-🌐 **Translations**
-- **The new texts in all 26 languages,** and the (i) of the AI card names OpenRouter next to the local models.
-
-### 3.9.2
-Names in the channel window and on the buttons in Info keep their descenders.
-
-🐛 **Fixed**
-- **Tile names keep their descenders.** The bottom of a g, p or y in a tile's name in the channel window is no longer cut off.
-- **GlimStone 4.7.0.** The buttons under Help and About in Info keep their descenders too.
-
-🌐 **Translations**
-- **Hebrew uses the same word for a session as the other apps,** in the note that it ran out.
-
-### 3.9.1
-The buttons on the settings page size their labels again.
-
-🐛 **Fixed**
-- **Buttons on the settings page fit their labels again.** The channel card's buttons have labels of their own, and the script that sizes the page's button labels stopped at them. With TowerTorch's reactive or glyph-only labels, the other buttons on the page then kept their plain width and showed no tip. ShipLog leaves the card's buttons to themselves.
+- **Every new text in all 26 languages,** with clearer wording for the update notices in Romanian, Chinese, Korean, Finnish, Hungarian, Spanish, Portuguese, Russian and Ukrainian. Hebrew uses the same word for a session as the other apps.
 
 ### 3.9.0
 ShipLog names the known vulnerabilities in your running images, can hand its notifications to TollRoll, and checks a new container within a minute.
