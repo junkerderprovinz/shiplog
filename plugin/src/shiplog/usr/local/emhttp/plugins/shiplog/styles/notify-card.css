@@ -58,10 +58,13 @@ html.tt-popups-on .glim-nc {
   --nc-accent-ink: var(--tt-accent-text, #161616);
 }
 .glim-nc *, .glim-nc *::before, .glim-nc *::after { box-sizing: border-box; }
-/* GlimStone's empty state inside a card, which is its surface: one quiet
-   line in the middle. Unraid justifies every paragraph, so the line centres
-   itself. */
-.glim-nc-empty { padding: 24px; }
+/* GlimStone's empty state inside a card, which is its surface: the glyph in
+   a well of its own over one quiet title, compact and of one height, so an
+   empty card stands as tall as the next. Unraid justifies every paragraph, so
+   the title centres itself. */
+.glim-nc-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 80px; padding: 6px 24px; }
+.glim-nc-empty-glyph { display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: var(--nc-r-ctl); background: var(--nc-sub); color: var(--nc-dim); }
+.glim-nc-empty-glyph svg { display: block; width: 20px; height: 20px; }
 .glim-nc .glim-nc-empty-title { margin: 0; color: var(--nc-dim); font-size: 14px; line-height: 20px; text-align: center; }
 
 /* A channel as GlimStone's ConnectionRow: a flat group on the well's surface
@@ -91,11 +94,11 @@ html.tt-popups-on .glim-nc {
 .glim-nc input.glim-nc-sw {
   -webkit-appearance: none; appearance: none; position: relative; flex: none; vertical-align: middle;
   width: 44px; height: 24px; margin: 0; padding: 0; border: none; border-radius: 9999px;
-  background: var(--nc-track); cursor: pointer; transition: background-color .12s;
+  background: var(--nc-track); cursor: pointer; transition: background-color var(--tt-motion-control-dur, 120ms);
 }
 .glim-nc input.glim-nc-sw::before {
   content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px;
-  border-radius: 9999px; background: #fff; transition: left .15s;
+  border-radius: 9999px; background: #fff; transition: left var(--tt-motion-control-dur, 150ms);
 }
 .glim-nc input.glim-nc-sw:checked { background: var(--nc-on); }
 .glim-nc input.glim-nc-sw:checked::before { left: 23px; background: var(--nc-on-ink); }

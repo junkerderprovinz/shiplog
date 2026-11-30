@@ -175,12 +175,13 @@ input[type="password"]::-ms-reveal, input[type="password"]::-ms-clear { display:
 .sl-cfg input.sl-sw {
   -webkit-appearance: none; appearance: none; position: relative; flex: none; vertical-align: middle;
   width: 44px; height: 24px; margin: 0; padding: 0; border: none; border-radius: var(--sl-r-pill);
-  background: var(--sl-track); cursor: pointer; transition: background-color .12s;
+  background: var(--sl-track); cursor: pointer; transition: background-color var(--tt-motion-control-dur, 120ms);
 }
 .sl-cfg input.sl-sw::before {
   content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px;
-  border-radius: var(--sl-r-pill); background: var(--sl-knob); transition: left .15s;
+  border-radius: var(--sl-r-pill); background: var(--sl-knob); transition: left var(--tt-motion-control-dur, 150ms);
 }
+@media (prefers-reduced-motion: reduce) { .sl-cfg input.sl-sw, .sl-cfg input.sl-sw::before { transition: none; } }
 .sl-cfg input.sl-sw:checked { background: var(--sl-on); }
 .sl-cfg input.sl-sw:checked::before { left: 23px; background: var(--sl-on-ink); }
 
@@ -665,10 +666,15 @@ html.tt-popups-on .sl-bubble {
   #sl-cfg .sl-btn.sl-w-md { min-width: max(184px, var(--sl-w, 0px)) !important; }
   #sl-cfg .sl-btn.sl-w-lg { min-width: max(240px, var(--sl-w, 0px)) !important; }
   #sl-cfg.sl-still .sl-btn, #sl-cfg.sl-still .sl-btn * { transition: none !important; }
-  html.tt-popups-on #sl-cfg .sl-btn.sl-ok { background: var(--tt-ok, #6fdc8c) !important; color: var(--tt-ok-fg, #161616) !important; }
-  html.tt-popups-on #sl-cfg .sl-btn.sl-ok:hover { background: var(--tt-ok-hover, #6fdc8c) !important; }
-  html.tt-popups-on #sl-cfg .sl-btn.sl-err { background: var(--tt-err, #ff8389) !important; color: var(--tt-err-fg, #161616) !important; }
-  html.tt-popups-on #sl-cfg .sl-btn.sl-err:hover { background: var(--tt-err-hover, #ff8389) !important; }
+  html.tt-popups-on #sl-cfg .sl-btn.sl-ok { background: color-mix(in srgb, var(--tt-ok) 17%, transparent) !important; color: var(--sl-ok) !important; }
+  html.tt-popups-on #sl-cfg .sl-btn.sl-ok:hover { background: color-mix(in srgb, var(--tt-ok) 26%, transparent) !important; }
+  html.tt-popups-on #sl-cfg .sl-btn.sl-err { background: color-mix(in srgb, var(--tt-err) 17%, transparent) !important; color: var(--sl-err) !important; }
+  html.tt-popups-on #sl-cfg .sl-btn.sl-err:hover { background: color-mix(in srgb, var(--tt-err) 26%, transparent) !important; }
+  /* A disabled button keeps a faint wash and dims only its words, so an
+     accent button does not turn murky over the card. */
+  html.tt-popups-on #sl-cfg .sl-btn:disabled { opacity: 1 !important; background: rgb(255 255 255 / .06) !important; box-shadow: none !important; color: color-mix(in oklab, var(--tt-text, #e6e6e6) 38%, transparent) !important; cursor: not-allowed !important; }
+  html.tt-popups-on:is(.Theme--white, .Theme--azure) #sl-cfg .sl-btn:disabled { background: rgb(0 0 0 / .05) !important; }
+  html.tt-popups-on #sl-cfg .sl-btn:disabled .sl-g { color: inherit !important; }
   #sl-cfg input.sl-sw { margin: 0 !important; }
   #sl-cfg a.sl-rbtn { color: var(--tt-text, #e6e6e6) !important; filter: none !important; }
   @media (hover: hover) {
