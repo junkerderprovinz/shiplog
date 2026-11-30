@@ -9,9 +9,12 @@ import (
 	"bytes"
 	"encoding/xml"
 	"errors"
+	"fmt"
+	"io"
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"sort"
 	"strings"
 	"time"
@@ -156,13 +159,39 @@ type Manifest struct {
 	Changes                                       string
 }
 
-var errNoPlugin = errors.New("plugins: no PLUGIN element")
+// A .plg is a few hundred KiB at most, and its entities fill in names and URLs.
+const (
+	maxManifest  = 4 << 20
+	maxExpansion = 1 << 20
+)
 
-// ReadFile reads the manifest of the .plg at path.
+var (
+	errNoPlugin  = errors.New("plugins: no PLUGIN element")
+	errTooLarge  = errors.New("plugins: manifest is larger than 4 MiB")
+	errExpansion = errors.New("plugins: entities expand to more than 1 MiB")
+)
+
+// ReadFile reads the manifest of the .plg at path. Anything but a regular
+// file is refused before it is opened, as opening a FIFO waits for a writer.
 func ReadFile(path string) (Manifest, error) {
-	b, err := os.ReadFile(path)
+	fi, err := os.Stat(path)
 	if err != nil {
 		return Manifest{}, err
+	}
+	if !fi.Mode().IsRegular() {
+		return Manifest{}, fmt.Errorf("plugins: %s is not a regular file", path)
+	}
+	f, err := os.Open(path)
+	if err != nil {
+		return Manifest{}, err
+	}
+	defer func() { _ = f.Close() }()
+	b, err := io.ReadAll(io.LimitReader(f, maxManifest+1))
+	if err != nil {
+		return Manifest{}, err
+	}
+	if len(b) > maxManifest {
+		return Manifest{}, errTooLarge
 	}
 	return Parse(b)
 }
@@ -173,10 +202,14 @@ var refRE = regexp.MustCompile(`&([A-Za-z_][\w.-]*);`)
 // Parse reads a .plg. Its DOCTYPE entities are expanded the way libxml
 // expands them for Unraid, including entities that use other entities.
 func Parse(b []byte) (Manifest, error) {
-	ents := entities(b)
+	x, err := entities(b)
+	if err != nil {
+		return Manifest{}, err
+	}
+	// Release notes often hold a bare & or <. Lenient, the decoder also
+	// leaves the entities as written, so they all go through x and its limit.
 	d := xml.NewDecoder(bytes.NewReader(b))
-	d.Strict = false // release notes often hold a bare & or <
-	d.Entity = ents
+	d.Strict = false
 	var m Manifest
 	inChanges, found := false, false
 	var changes strings.Builder
@@ -191,7 +224,10 @@ func Parse(b []byte) (Manifest, error) {
 			case "PLUGIN":
 				found = true
 				for _, a := range t.Attr {
-					v := expand(a.Value, ents)
+					v, err := x.expand(a.Value)
+					if err != nil {
+						return Manifest{}, err
+					}
 					switch a.Name.Local {
 					case "name":
 						m.Name = v
@@ -230,11 +266,14 @@ func Parse(b []byte) (Manifest, error) {
 	if !found {
 		return Manifest{}, errNoPlugin
 	}
-	m.Changes = strings.TrimSpace(expand(changes.String(), ents))
+	if m.Changes, err = x.expand(changes.String()); err != nil {
+		return Manifest{}, err
+	}
+	m.Changes = strings.TrimSpace(m.Changes)
 	return m, nil
 }
 
-func entities(b []byte) map[string]string {
+func entities(b []byte) (*expander, error) {
 	raw := map[string]string{}
 	head := b
 	if i := bytes.Index(b, []byte("]>")); i >= 0 {
@@ -247,52 +286,102 @@ func entities(b []byte) map[string]string {
 		}
 		raw[string(m[1])] = string(v)
 	}
+	x := &expander{ents: raw, left: maxExpansion}
 	out := make(map[string]string, len(raw))
 	for k, v := range raw {
-		out[k] = expand(v, raw)
+		e, err := x.expand(v)
+		if err != nil {
+			return nil, err
+		}
+		out[k] = e
 	}
-	return out
+	x.ents = out
+	return x, nil
+}
+
+// expander fills in the entities of one file and counts the text it puts
+// in, so entities that nest or repeat stop at maxExpansion.
+type expander struct {
+	ents map[string]string
+	left int
 }
 
 // expand replaces &name; with its entity, a few levels deep, and leaves an
 // unknown reference as written.
-func expand(s string, ents map[string]string) string {
+func (x *expander) expand(s string) (string, error) {
 	for range 8 {
+		over := false
 		next := refRE.ReplaceAllStringFunc(s, func(ref string) string {
-			if v, ok := ents[ref[1:len(ref)-1]]; ok {
-				return v
+			v, ok := x.ents[ref[1:len(ref)-1]]
+			if !ok || over {
+				return ref
 			}
-			return ref
+			if x.left -= len(v); x.left < 0 {
+				over = true
+				return ref
+			}
+			return v
 		})
+		if over {
+			return "", errExpansion
+		}
 		if next == s {
 			break
 		}
 		s = next
 	}
-	return s
+	return s, nil
 }
 
-var headingRE = regexp.MustCompile(`(?m)^\s*#{2,4}\s*v?([0-9][^\s#]*)\s*$`)
+// headingRE finds a version heading such as ###2026.10.12, ### v1.2.0 or
+// ###2026.08.29 - Hotfix.
+var headingRE = regexp.MustCompile(`(?m)^[ \t]*#{2,4}[ \t]*v?(\d+\.[\w.+-]*\w)(?:[^\w\n].*)?$`)
 
-// Newer keeps the release-note sections above the first version heading
-// (###2026.10.12) that does not sort after installed, as Unraid compares
-// versions. Notes run newest first, and stopping there keeps an old heading
-// with a typo in its year out. Notes without such headings come back whole.
-func Newer(changes, installed string) string {
+type section struct{ version, text string }
+
+// sections splits release notes at their version headings, newest first,
+// and reports whether the notes ran the other way. The order is what most
+// neighbouring headings say, so one old heading with a typo in its year
+// does not turn it. Text above the first heading is left out.
+func sections(changes string) (secs []section, oldestFirst bool) {
 	idx := headingRE.FindAllStringSubmatchIndex(changes, -1)
-	if len(idx) == 0 {
-		return changes
-	}
-	var keep []string
+	down := 0
 	for i, m := range idx {
 		end := len(changes)
 		if i+1 < len(idx) {
 			end = idx[i+1][0]
 		}
-		if strings.Compare(changes[m[2]:m[3]], installed) <= 0 {
+		secs = append(secs, section{changes[m[2]:m[3]], strings.TrimSpace(changes[m[0]:end])})
+		if i > 0 {
+			down += strings.Compare(secs[i-1].version, secs[i].version)
+		}
+	}
+	if down < 0 {
+		slices.Reverse(secs)
+		return secs, true
+	}
+	return secs, false
+}
+
+// Newer keeps the release-note sections newer than installed, from the
+// newest down to the first that does not sort after it, as Unraid compares
+// versions. Stopping there keeps an old heading with a typo in its year out.
+// The sections keep the order of the notes, and notes without version
+// headings come back whole.
+func Newer(changes, installed string) string {
+	secs, oldestFirst := sections(changes)
+	if len(secs) == 0 {
+		return changes
+	}
+	var keep []string
+	for _, s := range secs {
+		if strings.Compare(s.version, installed) <= 0 {
 			break
 		}
-		keep = append(keep, strings.TrimSpace(changes[m[0]:end]))
+		keep = append(keep, s.text)
+	}
+	if oldestFirst {
+		slices.Reverse(keep)
 	}
 	return strings.Join(keep, "\n\n")
 }
@@ -301,22 +390,16 @@ func Newer(changes, installed string) string {
 // newest section when none is headed with it. Notes without version headings
 // come back whole.
 func Running(changes, installed string) string {
-	idx := headingRE.FindAllStringSubmatchIndex(changes, -1)
-	if len(idx) == 0 {
+	secs, _ := sections(changes)
+	if len(secs) == 0 {
 		return changes
 	}
-	pick := 0
-	for i, m := range idx {
-		if changes[m[2]:m[3]] == installed {
-			pick = i
-			break
+	for _, s := range secs {
+		if s.version == installed {
+			return s.text
 		}
 	}
-	end := len(changes)
-	if pick+1 < len(idx) {
-		end = idx[pick+1][0]
-	}
-	return strings.TrimSpace(changes[idx[pick][0]:end])
+	return secs[0].text
 }
 
 var versionRE = regexp.MustCompile(`(?m)^version="?([^"\s]+)"?`)

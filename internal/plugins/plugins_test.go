@@ -1,8 +1,11 @@
 package plugins
 
 import (
+	"errors"
+	"fmt"
 	"os"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"testing"
 	"time"
@@ -92,6 +95,70 @@ func TestParseExpandsNestedEntities(t *testing.T) {
 	}
 	if !strings.Contains(m.Changes, "this & that") {
 		t.Errorf("changes = %q", m.Changes)
+	}
+}
+
+// entityPlg declares the given entities and uses them where the test says.
+func entityPlg(entities, attrs, notes string) string {
+	return "<?xml version='1.0'?>\n<!DOCTYPE PLUGIN [\n" + entities + "]>\n" +
+		`<PLUGIN name="demo" version="1.0" pluginURL="https://example.com/demo.plg"` + attrs + ">\n<CHANGES>\n" + notes + "\n</CHANGES>\n</PLUGIN>\n"
+}
+
+// laughs declares l0 to l<levels>, each ten of the one before.
+func laughs(levels int) string {
+	s := `<!ENTITY l0 "0123456789">` + "\n"
+	for i := 1; i <= levels; i++ {
+		s += fmt.Sprintf(`<!ENTITY l%d "%s">`, i, strings.Repeat(fmt.Sprintf("&l%d;", i-1), 10)) + "\n"
+	}
+	return s
+}
+
+func TestParseStopsEntitiesThatExpandPastTheLimit(t *testing.T) {
+	big := `<!ENTITY big "` + strings.Repeat("x", 2000) + `">` + "\n"
+	for _, c := range []struct {
+		name, plg string
+	}{
+		{"nested entities", entityPlg(laughs(6), ` support="&l6;"`, "")},
+		{"one entity repeated in the notes", entityPlg(big, "", strings.Repeat("&big;", 600))},
+		{"one entity repeated in an attribute", entityPlg(big, ` support="`+strings.Repeat("&big;", 600)+`"`, "")},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			if len(c.plg) > 1<<20 {
+				t.Fatalf("the file itself is %d bytes", len(c.plg))
+			}
+			if _, err := Parse([]byte(c.plg)); !errors.Is(err, errExpansion) {
+				t.Errorf("err = %v, want %v", err, errExpansion)
+			}
+		})
+	}
+}
+
+func TestParseExpandsEntitiesUpToTheLimit(t *testing.T) {
+	big := `<!ENTITY big "` + strings.Repeat("x", 2000) + `">` + "\n"
+	m, err := Parse([]byte(entityPlg(big, "", strings.Repeat("&big;", 400))))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(m.Changes) != 800000 {
+		t.Errorf("changes are %d bytes, want 800000", len(m.Changes))
+	}
+}
+
+func TestReadFileRefusesAManifestOverTheSizeLimit(t *testing.T) {
+	dir := t.TempDir()
+	line := "- Fixed: a long line of release notes\n"
+	write := func(name string, size int) string {
+		p := filepath.Join(dir, name)
+		if err := os.WriteFile(p, []byte(plg("2026.01.01", "", strings.Repeat(line, size/len(line)))), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		return p
+	}
+	if _, err := ReadFile(write("big.plg", maxManifest+1)); !errors.Is(err, errTooLarge) {
+		t.Errorf("over the limit: err = %v, want %v", err, errTooLarge)
+	}
+	if m, err := ReadFile(write("fits.plg", maxManifest-4096)); err != nil || m.Version != "2026.01.01" {
+		t.Errorf("under the limit: %v, version %q", err, m.Version)
 	}
 }
 
@@ -223,6 +290,111 @@ func TestTheNotesStopAtTheInstalledRelease(t *testing.T) {
 	notes := "###2026.10.12\n- New\n\n###2025.08.07\n- Installed\n\n###2033.02.18\n- Typo year"
 	if got, want := Newer(notes, "2025.08.07"), "###2026.10.12\n- New"; got != want {
 		t.Errorf("got %q, want %q", got, want)
+	}
+}
+
+// Shaped like user.scripts.enhanced: a title after each version.
+const titledNotes = `###2026.08.29 - Fixed duplicate section titles
+- Fixed section titles showing twice in Unraid's "Non-tabbed" page view
+- Fixed missing icon in plugin list
+
+###2026.08.09 - New Setting: Remove Limits and adjustments
+- Custom Class character limit raised from 30 to 40
+
+###2025.12.26 - Hotfix
+- Fixed an issue where the 'user.scripts.enhanced.cfg' file was missing
+
+###2025.12.24 - New Features and improvements
+- List View Separators: Adds line between each script in List View (optional)`
+
+// Shaped like the plugins that add each release at the bottom.
+const oldestFirstNotes = `##Disk Location
+###2024.01.05
+- Initial release
+
+###2024.03.10
+- Added: drive temperatures
+- Fixed: tray numbering & colours
+
+###2024.06.01
+- Fixed: crash on Unraid 6.12.10
+
+###2024.09.22b
+- Added: dark theme`
+
+// Shaped like tailscale: CDATA, sub-headings in a section, a closing line.
+const subheadedNotes = `
+### 2026.11.21.1758
+
+### 🧰 Maintenance
+
+- Update Tailscale to 1.104.7 ([#124](https://github.com/unraid/unraid-tailscale/pull/124))
+
+### 2026.11.11.1611
+
+### 🧰 Maintenance
+
+- Update Tailscale to 1.104.6 ([#123](https://github.com/unraid/unraid-tailscale/pull/123))
+
+For older releases, see https://github.com/unraid/unraid-tailscale/releases`
+
+var versionHeading = regexp.MustCompile(`^#{2,4} ?[0-9]`)
+
+func TestNewerKeepsTheSectionsAfterTheInstalledRelease(t *testing.T) {
+	for _, c := range []struct {
+		name, notes, installed string
+		want                   []string
+	}{
+		{"headings with a title", titledNotes, "2025.12.26", []string{
+			"###2026.08.29 - Fixed duplicate section titles",
+			"###2026.08.09 - New Setting: Remove Limits and adjustments",
+		}},
+		{"only the newest heading has a title", "###2026.10.12 - hotfix\n- Fixed: NVMe partitions\n\n###2026.09.15\n- Fixed: exFAT\n\n###2025.08.07\n- Installed",
+			"2025.08.07", []string{"###2026.10.12 - hotfix", "###2026.09.15"}},
+		{"oldest first", oldestFirstNotes, "2024.03.10", []string{"###2024.06.01", "###2024.09.22b"}},
+		{"oldest first with a typo in an old year", "###2022.01.01\n- One\n\n###2033.02.18\n- Typo\n\n###2023.01.01\n- Installed\n\n###2023.05.01\n- New",
+			"2023.01.01", []string{"###2023.05.01"}},
+		{"sub-headings inside a section", subheadedNotes, "2026.11.11.1611", []string{"### 2026.11.21.1758"}},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			got := Newer(c.notes, c.installed)
+			var heads []string
+			for _, l := range strings.Split(got, "\n") {
+				if versionHeading.MatchString(l) {
+					heads = append(heads, l)
+				}
+			}
+			if strings.Join(heads, "|") != strings.Join(c.want, "|") {
+				t.Errorf("headings = %q, want %q\nnotes:\n%s", heads, c.want, got)
+			}
+		})
+	}
+}
+
+func TestNewerKeepsEachSectionWhole(t *testing.T) {
+	got := Newer(oldestFirstNotes, "2024.01.05")
+	want := "###2024.03.10\n- Added: drive temperatures\n- Fixed: tray numbering & colours\n\n###2024.06.01\n- Fixed: crash on Unraid 6.12.10\n\n###2024.09.22b\n- Added: dark theme"
+	if got != want {
+		t.Errorf("got %q, want %q", got, want)
+	}
+	if got := Newer(subheadedNotes, "2026.11.11.1611"); !strings.Contains(got, "### 🧰 Maintenance\n\n- Update Tailscale to 1.104.7") || strings.Contains(got, "1.104.6") {
+		t.Errorf("sub-headed section = %q", got)
+	}
+}
+
+func TestRunningFindsTheInstalledSectionInEitherOrder(t *testing.T) {
+	for _, c := range []struct {
+		name, notes, installed, want string
+	}{
+		{"titled heading", titledNotes, "2025.12.26", "###2025.12.26 - Hotfix\n- Fixed an issue where the 'user.scripts.enhanced.cfg' file was missing"},
+		{"oldest first", oldestFirstNotes, "2024.06.01", "###2024.06.01\n- Fixed: crash on Unraid 6.12.10"},
+		{"oldest first falls back to the newest", oldestFirstNotes, "2025.01.01", "###2024.09.22b\n- Added: dark theme"},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			if got := Running(c.notes, c.installed); got != c.want {
+				t.Errorf("got %q, want %q", got, c.want)
+			}
+		})
 	}
 }
 
