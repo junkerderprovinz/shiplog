@@ -95,7 +95,7 @@
     const upd = p.state === "available";
     const ver = (upd || p.state === "incompatible") && p.latest
       ? `${esc(p.installed)} → <b>${esc(p.latest)}</b>` : `<b>${esc(p.installed)}</b>`;
-    const support = p.support
+    const support = /^https?:\/\//i.test(p.support || "")
       ? `<a class="sl-gh" href="${esc(p.support)}" target="_blank" rel="noopener" title="${esc(T("plgSupport"))}">${labelled(G.ExternalLink, T("plgSupport"))}</a>` : "";
     const update = upd
       ? `<a class="sl-upd" href="#" title="${esc(T("plgUpdateHint"))}">${labelled(G.Sync, T("updateNow"))}</a>` : "";
@@ -126,18 +126,18 @@
     open = null;
   }
 
-  // The row's own update link, the one Unraid's Status column shows while an
-  // update waits. It opens Unraid's dialog, alert check included.
-  function nativeUpdate(tr) {
-    if (!tr) return null;
-    for (const a of tr.querySelectorAll("a, span, input")) {
-      const on = String(a.getAttribute("onclick") || "");
-      if (/plugin update /.test(on) && !(a.closest && a.closest(".sl-chiprow"))) return a;
+  // Unraid's own update button for the plugin, which opens its dialog, alert
+  // check included. The list is redrawn after a check or an update, and a
+  // running update shows as pending instead, so the button is looked up on
+  // the page as it is when the click comes.
+  function nativeUpdate(file) {
+    for (const b of document.querySelectorAll("input.update")) {
+      if (b.getAttribute("data") === file) return b;
     }
     return null;
   }
 
-  function openFor(p, tr) {
+  function openFor(p) {
     close();
     const bd = el("div", "sl-backdrop");
     const b = el("div", "sl-bubble", windowHTML(p));
@@ -157,7 +157,7 @@
     const u = b.querySelector(".sl-upd");
     if (u) u.addEventListener("click", (e) => {
       e.preventDefault(); e.stopPropagation();
-      const a = nativeUpdate(tr);
+      const a = nativeUpdate(p.file);
       close();
       if (a) a.click();
     });
@@ -185,7 +185,7 @@
       const chip = el("a", "sl-chip", `${LOG_ICON}<span>${esc(T("changelog"))}</span><span class="sl-amp sl-${dot(p)}"></span>`);
       chip.href = "#";
       chip.title = `ShipLog: ${stateLabel(p)} · ${T("clickHint")}`;
-      chip.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); openFor(p, tr); });
+      chip.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); openFor(p); });
       const row = el("div", "sl-chiprow");
       row.appendChild(chip);
       cell.appendChild(row);

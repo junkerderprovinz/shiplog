@@ -2,6 +2,7 @@ package plugin
 
 import (
 	"encoding/json"
+	"os"
 	"os/exec"
 	"path/filepath"
 	"regexp"
@@ -90,6 +91,9 @@ const dots = () => list.children.map((tr) => { const r = tr.children[3].querySel
 func TestEveryPluginGetsAChangelogChipThatSurvivesUnraidsRewrite(t *testing.T) {
 	node, err := exec.LookPath("node")
 	if err != nil {
+		if os.Getenv("CI") != "" {
+			t.Fatal("node is not installed")
+		}
 		t.Skip("node is not installed")
 	}
 	script, err := filepath.Abs(filepath.Join(pluginDir, "scripts", "plugins.js"))
@@ -133,6 +137,21 @@ func TestEveryPluginGetsAChangelogChipThatSurvivesUnraidsRewrite(t *testing.T) {
 	}
 	if !strings.Contains(w[3], "Not checked yet") || !strings.Contains(w[3], "Check for Updates") {
 		t.Errorf("unchecked window = %s", w[3])
+	}
+}
+
+// TestThePluginsTabPassesItsNodeTests runs the suite that clicks through the
+// chip and its window while Unraid redraws the list underneath.
+func TestThePluginsTabPassesItsNodeTests(t *testing.T) {
+	node, err := exec.LookPath("node")
+	if err != nil {
+		if os.Getenv("CI") != "" {
+			t.Fatal("node is not installed")
+		}
+		t.Skip("node is not installed")
+	}
+	if out, err := exec.Command(node, "--test", filepath.Join("test", "plugins-tab.test.js")).CombinedOutput(); err != nil {
+		t.Fatalf("node --test: %v\n%s", err, out)
 	}
 }
 
