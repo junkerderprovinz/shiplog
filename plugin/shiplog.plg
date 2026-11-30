@@ -35,6 +35,19 @@ known vulnerabilities. Optional AI summaries (Ollama, llama-swap or OpenRouter),
 Unraid, Discord, Matrix and more, and an auto-update that backs up first when
 your fortress has a backup app.
 
+### 4.0.0
+ShipLog shows Unraid plugin updates in the Plugins tab and moves to GlimStone 5, and a grouped update message lists one update per line again.
+
+✨ **Added**
+- **Plugin updates in the Plugins tab.** Each plugin's version gets the changelog chip the Docker tab has, with a dot for its state: amber when an update waits, green when it's current, and grey when the newer release doesn't fit your Unraid or Unraid hasn't checked since boot. The chip opens the plugin's release notes, and Update now presses Unraid's own Update button. ShipLog only reads what Unraid's plugin check already fetched and installs nothing by itself. Thanks to @repires for the idea and the work ([#153](https://github.com/junkerderprovinz/shiplog/pull/153)).
+
+🎨 **Design**
+- **Built on GlimStone 5.0.0.** With TowerTorch, the risk badges in the changelog window show their colour as a soft wash under text in the same colour, with a small dot. Critical, unmaintained and demoted badges look the same way now and no longer sit on a solid fill. The result of a check on its button is a wash too, and a button you can't press yet keeps a faint background and dims only its words.
+- **An empty list of notification channels shows a bell in its own well** above its line, as tall as any other empty card.
+
+⚡ **Improved**
+- **One message per check lists each update on its own line** in every channel that shows more than one line. Unraid's notifications still put them on one line, which ParleyPort 1.3.9 takes care of now.
+
 ### 3.9.8
 The updates one check finds can arrive in a single message, and OpenRouter summaries fall back past a busy free model and are kept between checks.
 
