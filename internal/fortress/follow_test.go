@@ -111,6 +111,17 @@ func relayURL(t *testing.T) string {
 	return srv.URL
 }
 
+// waitForOldPhrase waits until BombVault answers the reopened ShipLog on the
+// phrase the fortress left. Once BombVault said the phrase moved on, the kit
+// no longer lists it online there, so that answer counts as reached too.
+func waitForOldPhrase(t *testing.T, d *Door, id string) {
+	t.Helper()
+	waitFor(t, "ShipLog to reach BombVault on the old phrase", func() bool {
+		f := d.current()
+		return seesOnline(d, id) || f != nil && f.PhraseChanged()
+	})
+}
+
 func seesOnline(d *Door, id string) bool {
 	for _, m := range d.Members() {
 		if m.ID == id && m.Online() {
@@ -153,7 +164,7 @@ func TestShipLogFollowsAPhraseChangeAndAsksAgain(t *testing.T) {
 	if err := d.Open(); err != nil {
 		t.Fatal(err)
 	}
-	waitFor(t, "ShipLog to reach BombVault on the old phrase", func() bool { return seesOnline(d, bv.id.ID()) })
+	waitForOldPhrase(t, d, bv.id.ID())
 
 	out, err := d.Act(context.Background(), bv.id.ID(), "backup.request", []byte(`{}`))
 	if err != nil || string(out) != `{"ok":true}` {
@@ -167,6 +178,44 @@ func TestShipLogFollowsAPhraseChangeAndAsksAgain(t *testing.T) {
 	}
 	if got := bv.shiplogs(); len(got) != 1 || got[0] != self {
 		t.Errorf("BombVault lists ShipLog as %v, want %s alone", got, self)
+	}
+}
+
+func TestShipLogFollowsWhenBombVaultToldItFirst(t *testing.T) {
+	url := relayURL(t)
+	secret, w, err := phrase.New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	bv := newBackupApp(t, url, secret, nil)
+	dir := filepath.Join(t.TempDir(), "fortress")
+	d := &Door{Dir: dir, App: shiplog, Device: "Tower", Relay: url}
+	t.Cleanup(func() { _ = d.Close() })
+	if err := d.Enter(w); err != nil {
+		t.Fatal(err)
+	}
+	waitFor(t, "BombVault to see ShipLog", func() bool { return len(bv.shiplogs()) == 1 })
+	if err := d.Close(); err != nil {
+		t.Fatal(err)
+	}
+	bv.changePhrase(secret)
+	if err := d.Open(); err != nil {
+		t.Fatal(err)
+	}
+	// The kit asks BombVault what it is as soon as it shows up, and the old
+	// phrase answers that it moved on.
+	waitFor(t, "BombVault to tell ShipLog the phrase changed", func() bool {
+		f := d.current()
+		return f != nil && f.PhraseChanged()
+	})
+	waitForOldPhrase(t, d, bv.id.ID())
+
+	out, err := d.Act(context.Background(), bv.id.ID(), "backup.request", []byte(`{}`))
+	if err != nil || string(out) != `{"ok":true}` {
+		t.Fatalf("act after the change = %s, %v", out, err)
+	}
+	if s := d.State(); !s.Joined || s.PhraseChanged {
+		t.Errorf("state = %+v, want joined under the new phrase", s)
 	}
 }
 
