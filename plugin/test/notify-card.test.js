@@ -601,7 +601,7 @@ test("an empty list reads as GlimStone's empty state over the foot with Add", as
   const root = p.el.children[0];
   assert.deepEqual(root.children.map((n) => n.className), ['glim-nc-empty', 'glim-nc-foot']);
   const empty = root.byClass('glim-nc-empty')[0];
-  assert.deepEqual(empty.children.map((n) => n.className), ['glim-nc-empty-glyph', 'glim-nc-empty-title'], 'the glyph in its well, then one title and no line under it');
+  assert.deepEqual(empty.children.map((n) => n.className), ['glim-nc-empty-glyph', 'glim-nc-empty-title'], 'the glyph, then one title and no line under it');
   assert.match(empty.children[0].html, /^<svg viewBox=/);
   assert.equal(empty.children[0].getAttribute('aria-hidden'), 'true');
   assert.equal(root.byClass('glim-nc-empty-title')[0].text, en.nc_empty);
@@ -609,7 +609,9 @@ test("an empty list reads as GlimStone's empty state over the foot with Add", as
   const css = fs.readFileSync(path.join(PLUGIN, 'styles', 'notify-card.css'), 'utf8');
   assert.match(css, /\.glim-nc \.glim-nc-empty-title \{[^}]*text-align: center;/, 'the line centres itself, since Unraid justifies every paragraph');
   assert.match(css, /\.glim-nc-empty \{[^}]*flex-direction: column;[^}]*min-height: 80px;/, 'an empty card is compact and of one height');
-  assert.match(css, /\.glim-nc-empty-glyph \{[^}]*width: 40px; height: 40px;[^}]*background: var\(--nc-sub\);[^}]*color: var\(--nc-dim\);/);
+  const glyph = css.match(/\.glim-nc-empty-glyph \{([^}]*)\}/)[1];
+  assert.match(glyph, /color: var\(--nc-dim\);/, 'the glyph takes the muted grey the title has');
+  assert.doesNotMatch(glyph, /background|width|height/, 'the glyph stands bare, with no tile behind it');
   assert.match(css, /\.glim-nc-foot \{ display: flex; flex-wrap: wrap; justify-content: flex-end;/);
 });
 

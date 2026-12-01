@@ -58,12 +58,12 @@ html.tt-popups-on .glim-nc {
   --nc-accent-ink: var(--tt-accent-text, #161616);
 }
 .glim-nc *, .glim-nc *::before, .glim-nc *::after { box-sizing: border-box; }
-/* GlimStone's empty state inside a card, which is its surface: the glyph in
-   a well of its own over one quiet title, compact and of one height, so an
-   empty card stands as tall as the next. Unraid justifies every paragraph, so
-   the title centres itself. */
+/* GlimStone's empty state inside a card, which is its surface: a bare glyph
+   over one quiet title, both in the muted grey, compact and of one height, so
+   an empty card stands as tall as the next and does not read as a message.
+   Unraid justifies every paragraph, so the title centres itself. */
 .glim-nc-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 80px; padding: 6px 24px; }
-.glim-nc-empty-glyph { display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: var(--nc-r-ctl); background: var(--nc-sub); color: var(--nc-dim); }
+.glim-nc-empty-glyph { display: inline-flex; color: var(--nc-dim); }
 .glim-nc-empty-glyph svg { display: block; width: 20px; height: 20px; }
 .glim-nc .glim-nc-empty-title { margin: 0; color: var(--nc-dim); font-size: 14px; line-height: 20px; text-align: center; }
 
