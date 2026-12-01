@@ -116,10 +116,14 @@ func newGuardedHost() *guardedHost {
 }
 
 func (g *guardedHost) run() Outcome {
-	e := NewExecutor(fakeLister{sts: []model.UpdateStatus{stWithDigest("nextcloud", newDigest)}}, g.fakeHost).
+	return g.runStatus(stWithDigest("nextcloud", newDigest), Policy{Digest: true})
+}
+
+func (g *guardedHost) runStatus(st model.UpdateStatus, p Policy) Outcome {
+	e := NewExecutor(fakeLister{sts: []model.UpdateStatus{st}}, g.fakeHost).
 		WithDocker(g.fakeHost).WithSafeguard(g.safe)
 	e.sleep = g.sleep
-	return e.Run(context.Background(), Policy{Digest: true}, false).Outcomes[0]
+	return e.Run(context.Background(), p, false).Outcomes[0]
 }
 
 func TestSafeguardWithoutABackupAppUpdatesAsBefore(t *testing.T) {
@@ -237,10 +241,21 @@ func TestSafeguardRollsBackAnUnhealthyUpdate(t *testing.T) {
 	}
 }
 
-func TestSafeguardRollsBackAnUpdateToAnUnexpectedImage(t *testing.T) {
+func TestSafeguardAcceptsAnUpdateToANewerDigest(t *testing.T) {
 	g := newGuardedHost()
 	g.pulled["nextcloud"] = []string{"sha256:z"}
 	o := g.run()
+	if !o.Updated || o.RolledBack || o.Err != nil {
+		t.Fatalf("outcome = %+v on %s, want updated without rollback", o, g.live["nextcloud"].Digest)
+	}
+}
+
+func TestSafeguardRollsBackAPatchUpdateWhoseTagMovedOn(t *testing.T) {
+	g := newGuardedHost()
+	g.pulled["nextcloud"] = []string{"sha256:z"}
+	st := stNamed("nextcloud", model.KindPatch)
+	st.NewestDigest = newDigest
+	o := g.runStatus(st, Policy{Level: LevelPatch})
 	if !o.RolledBack || g.live["nextcloud"].Digest != oldDigest {
 		t.Fatalf("outcome = %+v on %s, want rolled back to the old image", o, g.live["nextcloud"].Digest)
 	}
