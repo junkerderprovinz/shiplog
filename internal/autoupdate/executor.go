@@ -413,6 +413,10 @@ func sleep(ctx context.Context, d time.Duration) error {
 
 // verify checks that the container now runs the newest image the last check
 // found, or at least another image than before when that digest is unknown.
+// A digest-only update takes any newer image, since a rolling tag such as
+// :latest can move on between the check and the pull. A versioned update keeps
+// the mismatch: the tag may now point at a later release than the one the
+// policy approved.
 func verify(st model.UpdateStatus, before, after model.Container) error {
 	if st.NewestDigest != "" && after.HasDigest(st.NewestDigest) {
 		return nil
@@ -423,7 +427,13 @@ func verify(st model.UpdateStatus, before, after model.Container) error {
 	if st.NewestDigest == "" {
 		return nil
 	}
-	return fmt.Errorf("now runs %s instead of the expected %s", shortDigest(after.Digest), shortDigest(st.NewestDigest))
+	if after.Digest == "" && len(after.Digests) == 0 {
+		return fmt.Errorf("now runs %s instead of the expected %s", shortDigest(after.Digest), shortDigest(st.NewestDigest))
+	}
+	if st.Kind == model.KindDigest {
+		return nil
+	}
+	return fmt.Errorf("now runs %s instead of the expected %s; the tag moved on since the check", shortDigest(after.Digest), shortDigest(st.NewestDigest))
 }
 
 // running returns the named container as Docker sees it now. Without Docker it
