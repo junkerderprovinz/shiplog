@@ -582,6 +582,19 @@ func TestExecutorAcceptsAnUpdateToANewerDigest(t *testing.T) {
 	}
 }
 
+func TestExecutorFailsAPatchUpdateWhoseTagMovedOn(t *testing.T) {
+	h := newHost(map[string]string{"a": "sha256:a"})
+	h.pulled["a"] = []string{"sha256:c"} // :latest now points past the approved patch
+	st := stNamed("a", model.KindPatch)
+	st.NewestDigest = "sha256:b"
+	e := NewExecutor(fakeLister{sts: []model.UpdateStatus{st}}, h).WithDocker(h)
+	e.sleep = h.sleep
+	o := e.Run(context.Background(), Policy{Level: LevelPatch}, false).Outcomes[0]
+	if o.Updated || o.Err == nil || errors.Is(o.Err, ErrNoChange) || !strings.Contains(o.Err.Error(), "moved on since the check") {
+		t.Fatalf("outcome = %+v, want a mismatch error naming the moved tag", o)
+	}
+}
+
 func TestExecutorNeverUpdatesWhatItCannotInspect(t *testing.T) {
 	h := newHost(map[string]string{"a": "sha256:a"})
 	h.listErr = errors.New("docker socket gone")
