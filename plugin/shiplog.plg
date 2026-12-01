@@ -35,6 +35,12 @@ known vulnerabilities. Optional AI summaries (Ollama, llama-swap or OpenRouter),
 Unraid, Discord, Matrix and more, and an auto-update that backs up first when
 your fortress has a backup app.
 
+### 4.0.1
+ShipLog moves to GlimStone 5.0.3, and an empty list of notification channels turns quiet.
+
+🎨 **Design**
+- **Built on GlimStone 5.0.3.** An empty list of notification channels shows its bell on its own in the muted grey, without the tile behind it, so an empty card no longer looks like a message.
+
 ### 4.0.0
 ShipLog shows Unraid plugin updates in the Plugins tab, can write its AI summaries through OpenRouter, sends the updates of one check in a single message and moves to GlimStone 5.
 
