@@ -9,7 +9,7 @@
     {
       "name": "fortress card",
       "mode": "copy",
-      "version": "5.0.0",
+      "version": "5.0.1",
       "files": [
         {
           "from": "packages/core/vanilla/fortress-card.css",
