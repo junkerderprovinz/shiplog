@@ -237,12 +237,12 @@ func TestSafeguardRollsBackAnUnhealthyUpdate(t *testing.T) {
 	}
 }
 
-func TestSafeguardRollsBackAnUpdateToAnUnexpectedImage(t *testing.T) {
+func TestSafeguardAcceptsAnUpdateToANewerDigest(t *testing.T) {
 	g := newGuardedHost()
 	g.pulled["nextcloud"] = []string{"sha256:z"}
 	o := g.run()
-	if !o.RolledBack || g.live["nextcloud"].Digest != oldDigest {
-		t.Fatalf("outcome = %+v on %s, want rolled back to the old image", o, g.live["nextcloud"].Digest)
+	if !o.Updated || o.RolledBack || o.Err != nil {
+		t.Fatalf("outcome = %+v on %s, want updated without rollback", o, g.live["nextcloud"].Digest)
 	}
 }
 

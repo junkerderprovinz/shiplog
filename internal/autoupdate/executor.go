@@ -411,8 +411,9 @@ func sleep(ctx context.Context, d time.Duration) error {
 	}
 }
 
-// verify checks that the container now runs the newest image the last check
-// found, or at least another image than before when that digest is unknown.
+// verify checks that the container now runs a different image than before.
+// Ideally it matches the newest digest from the last check, though a rolling
+// tag can advance again between check time and pull time.
 func verify(st model.UpdateStatus, before, after model.Container) error {
 	if st.NewestDigest != "" && after.HasDigest(st.NewestDigest) {
 		return nil
@@ -420,10 +421,10 @@ func verify(st model.UpdateStatus, before, after model.Container) error {
 	if sharesImage(before, after) {
 		return ErrNoChange
 	}
-	if st.NewestDigest == "" {
-		return nil
+	if after.Digest == "" && len(after.Digests) == 0 && st.NewestDigest != "" {
+		return fmt.Errorf("now runs %s instead of the expected %s", shortDigest(after.Digest), shortDigest(st.NewestDigest))
 	}
-	return fmt.Errorf("now runs %s instead of the expected %s", shortDigest(after.Digest), shortDigest(st.NewestDigest))
+	return nil
 }
 
 // running returns the named container as Docker sees it now. Without Docker it

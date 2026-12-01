@@ -573,12 +573,12 @@ func TestExecutorLeavesAContainerOnTheNewestImageAlone(t *testing.T) {
 	}
 }
 
-func TestExecutorFailsAnUpdateToAnUnexpectedImage(t *testing.T) {
+func TestExecutorAcceptsAnUpdateToANewerDigest(t *testing.T) {
 	h := newHost(map[string]string{"a": "sha256:a"})
 	h.pulled["a"] = []string{"sha256:c"}
 	res := runHost(h, false, stWithDigest("a", "sha256:b"))
-	if o := res.Outcomes[0]; o.Updated || o.Err == nil || errors.Is(o.Err, ErrNoChange) {
-		t.Fatalf("outcome = %+v, want a mismatch error", o)
+	if o := res.Outcomes[0]; !o.Updated || o.Err != nil {
+		t.Fatalf("outcome = %+v, want updated without error", o)
 	}
 }
 
