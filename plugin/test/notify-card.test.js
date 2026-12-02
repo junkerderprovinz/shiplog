@@ -688,8 +688,14 @@ test('a row follows GlimStone 4.9.2: the switch keeps its distance from the butt
   const css = fs.readFileSync(path.join(PLUGIN, 'styles', 'notify-card.css'), 'utf8');
   const layer = css.slice(css.indexOf('@layer glim-notify-card'));
   assert.match(layer, /\.glim-nc-conn-actions > input\.glim-nc-sw:not\(:last-child\) \{ margin-inline-end: 12px !important; \}/);
-  assert.match(layer, /\.glim-nc-conn-actions button\.glim-nc-btn:not\(:disabled, \.glim-nc-tone-ok, \.glim-nc-tone-bad\):is\(:hover, :focus-visible\) \{\s*background: var\(--nc-accent\) !important; color: var\(--nc-accent-ink\) !important;/);
+  assert.match(layer, /\.glim-nc-conn-actions button\.glim-nc-btn:not\(:disabled, \.glim-nc-tone-ok, \.glim-nc-tone-bad\):is\(:hover, :focus-visible\) \{\s*background: var\(--nc-accent-raised\) !important; color: var\(--nc-accent-ink\) !important;/);
   assert.doesNotMatch(css, /glim-nc-badge/, 'the switch speaks for itself');
+});
+
+test('a hovered row button takes the raised accent of GlimStone 5.0.4, the plain accent where the theme has none', () => {
+  const css = fs.readFileSync(path.join(PLUGIN, 'styles', 'notify-card.css'), 'utf8');
+  assert.match(css, /\.glim-nc \{[^}]*--nc-accent-raised: var\(--nc-accent\);/);
+  assert.match(css, /html\.tt-popups-on \.glim-nc \{[^}]*--nc-accent-raised: var\(--tt-accent-raised, var\(--nc-accent\)\);/);
 });
 
 test('every string the card asks for is in every language', () => {
