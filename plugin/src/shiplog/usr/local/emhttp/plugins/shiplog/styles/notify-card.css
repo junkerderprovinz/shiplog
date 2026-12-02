@@ -19,6 +19,7 @@
   --nc-r-ctl: 4px;
   --nc-accent: var(--hover-button-background, #e22828);
   --nc-accent-ink: var(--hover-button-text-color, #fff);
+  --nc-accent-raised: var(--nc-accent);
   --nc-track: var(--checkbox-color, #8d8d8d);
   --nc-on: var(--link-text-color, #486dba);
   --nc-on-ink: #fff;
@@ -56,6 +57,8 @@ html.tt-popups-on .glim-nc {
   --nc-r-ctl: var(--tt-radius-control, 12px);
   --nc-accent: var(--tt-accent, #FCC419);
   --nc-accent-ink: var(--tt-accent-text, #161616);
+  /* A hovered row button rests on a lit row, which some accents stand too close to. */
+  --nc-accent-raised: var(--tt-accent-raised, var(--nc-accent));
 }
 .glim-nc *, .glim-nc *::before, .glim-nc *::after { box-sizing: border-box; }
 /* GlimStone's empty state inside a card, which is its surface: a bare glyph
@@ -459,7 +462,7 @@ html.tt-popups-on .glim-nc-wins button.glim-nc-win-btn:not(.glim-nc-key, .glim-n
   .glim-nc .glim-nc-conn-actions > input.glim-nc-sw:not(:last-child) { margin-inline-end: 12px !important; }
   html.tt-popups-on .glim-nc .glim-nc-conn-actions .glim-nc-btn:not(:hover, :focus-visible, .glim-nc-tone-ok, .glim-nc-tone-bad) { background: var(--nc-btn) !important; }
   html.tt-popups-on .glim-nc .glim-nc-conn-actions button.glim-nc-btn:not(:disabled, .glim-nc-tone-ok, .glim-nc-tone-bad):is(:hover, :focus-visible) {
-    background: var(--nc-accent) !important; color: var(--nc-accent-ink) !important;
+    background: var(--nc-accent-raised) !important; color: var(--nc-accent-ink) !important;
   }
   .glim-nc .glim-nc-conn-actions button.glim-nc-btn:is(.glim-nc-tone-ok, .glim-nc-tone-bad) { color: #161616 !important; }
   .glim-nc .glim-nc-conn-actions button.glim-nc-btn.glim-nc-tone-ok { background: var(--nc-ok) !important; }
