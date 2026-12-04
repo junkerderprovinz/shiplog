@@ -35,6 +35,12 @@ known vulnerabilities. Optional AI summaries (Ollama, llama-swap or OpenRouter),
 Unraid, Discord, Matrix and more, and an auto-update that backs up first when
 your fortress has a backup app.
 
+### 4.0.3
+ShipLog moves to ParleyPort 1.4.0, so every call between the members of your fortress is sealed for the one member it is for.
+
+⚡ **Improved**
+- **The fortress parts come from ParleyPort 1.4.0.** Each call ShipLog makes to another member, such as the backup before an auto-update or a notice it hands to TollRoll, is sealed for that member alone, and so is the answer. The keys are post-quantum hybrids (ML-KEM-768 with X25519) made from the keys every member already holds, so nobody pairs again. Members still on an older version keep working with ShipLog as before.
+
 ### 4.0.2
 An auto-update no longer reports a failure when `:latest` moves on between the check and the update, and ShipLog moves to GlimStone 5.0.4.
 
