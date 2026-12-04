@@ -158,6 +158,8 @@
   "s_cc_title": "Összetevők",
   "s_cc_hint": "Minden, amiből a(z) {app} áll, vagy amit magával hoz, a verziójával.",
   "s_cc_design": "Dizájnrendszer",
+  "s_cc_yggdrasil": "Akkor használja, amikor az eszközök közvetlenül a saját relayeden keresztül kapcsolódnak.",
+  "s_cc_age": "Lepecsételi a hívásokat annak az eszköznek, amelynek szólnak, posztkvantum kulcsokkal.",
   "s_help": "Súgó",
   "s_help_body": "Problémád, kívánságod vagy ötleted van? Nyiss nyugodtan egy issue-t a GitHubon, vagy ugorj be köszönni a Discordon.",
   "s_about": "Névjegy",

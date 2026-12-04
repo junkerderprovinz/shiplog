@@ -313,6 +313,12 @@ input[type="password"]::-ms-reveal, input[type="password"]::-ms-clear { display:
 .sl-vrow { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 8px; min-height: 44px; padding: 6px 0; }
 .sl-cfg .sl-vrow .sl-ver { margin-inline-start: auto; }
 .sl-vname { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
+/* A library's licence beside its name, quieter than the number. */
+#sl-cfg a.sl-vlic { min-width: 0; font-size: var(--tt-text-meta, 12px); color: var(--sl-dim) !important; text-decoration: none !important; overflow-wrap: anywhere; }
+#sl-cfg a.sl-vlic:focus-visible { color: var(--sl-focus) !important; }
+@media (hover: hover) {
+  #sl-cfg a.sl-vlic:hover { color: var(--sl-focus) !important; }
+}
 
 /* The give buttons, TowerTorch's README buttons unchanged: the mark and the name
    at rest, the brand's own colour and one sheen under the pointer. */

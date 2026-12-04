@@ -158,6 +158,8 @@
   "s_cc_title": "组件",
   "s_cc_hint": "{app} 由哪些部分组成或附带了什么，以及它们的版本。",
   "s_cc_design": "设计系统",
+  "s_cc_yggdrasil": "设备通过你自己的中继直接连接时使用。",
+  "s_cc_age": "用抗量子密钥为目标设备封存调用。",
   "s_help": "帮助",
   "s_help_body": "遇到问题、有愿望或建议？欢迎在 GitHub 上提 issue，或者来 Discord 打个招呼。",
   "s_about": "关于",
