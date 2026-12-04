@@ -158,6 +158,8 @@
   "s_cc_title": "Komponenty",
   "s_cc_hint": "Wszystko, z czego składa się {app} lub co przynosi ze sobą, z wersją.",
   "s_cc_design": "System projektowy",
+  "s_cc_yggdrasil": "Używany, gdy urządzenia łączą się bezpośrednio przez twój własny relay.",
+  "s_cc_age": "Pieczętuje wywołania dla urządzenia, dla którego są przeznaczone, kluczami postkwantowymi.",
   "s_help": "Pomoc",
   "s_help_body": "Problemy, życzenia albo pomysły? Śmiało otwórz zgłoszenie na GitHub albo wpadnij się przywitać na Discordzie.",
   "s_about": "O wtyczce",

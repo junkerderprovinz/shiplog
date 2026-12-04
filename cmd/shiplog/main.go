@@ -45,6 +45,12 @@ import (
 )
 
 func main() {
+	if len(os.Args) == 2 && os.Args[1] == "components" {
+		if err := writeComponents(os.Stdout); err != nil {
+			log.Fatalf("shiplog: %v", err)
+		}
+		return
+	}
 	bannerlog.Init(os.Stdout)
 	cfg := config.Load()
 

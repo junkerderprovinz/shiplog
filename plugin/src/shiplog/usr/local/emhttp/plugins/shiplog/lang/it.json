@@ -158,6 +158,8 @@
   "s_cc_title": "Componenti",
   "s_cc_hint": "Tutto ciò di cui è fatto {app} o che porta con sé, con la sua versione.",
   "s_cc_design": "Sistema di design",
+  "s_cc_yggdrasil": "Usato quando i dispositivi si collegano direttamente tramite il tuo relay.",
+  "s_cc_age": "Sigilla le chiamate per il dispositivo a cui sono destinate, con chiavi post-quantistiche.",
   "s_help": "Aiuto",
   "s_help_body": "Problemi, desideri o suggerimenti? Apri pure una issue su GitHub, oppure passa a salutare su Discord.",
   "s_about": "Informazioni",

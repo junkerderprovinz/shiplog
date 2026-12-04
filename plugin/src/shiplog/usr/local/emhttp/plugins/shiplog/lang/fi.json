@@ -158,6 +158,8 @@
   "s_cc_title": "Komponentit",
   "s_cc_hint": "Kaikki, mistä {app} koostuu tai mitä se tuo mukanaan, versioineen.",
   "s_cc_design": "Suunnittelujärjestelmä",
+  "s_cc_yggdrasil": "Käytetään, kun laitteet yhdistyvät suoraan oman välityspalvelimesi kautta.",
+  "s_cc_age": "Sinetöi kutsut laitteelle, jolle ne on tarkoitettu, kvanttiturvallisilla avaimilla.",
   "s_help": "Ohje",
   "s_help_body": "Ongelmia, toiveita tai ehdotuksia? Avaa ihmeessä issue GitHubissa tai tule moikkaamaan Discordiin.",
   "s_about": "Tietoja",

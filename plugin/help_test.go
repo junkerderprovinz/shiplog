@@ -5,6 +5,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"reflect"
 	"regexp"
 	"strings"
 	"testing"
@@ -88,6 +89,74 @@ func TestTheComponentsCardNamesTheGlimStoneItPorts(t *testing.T) {
 	}
 	if !strings.Contains(page, `$repo.'/releases/latest'`) {
 		t.Error("a version does not open its project's newest release")
+	}
+}
+
+// TestTheComponentsCardListsWhatTheEngineCarries takes the rows the engine's
+// components command prints, with the (i) from the locale files, and drops a
+// row it cannot link or an answer that is not a list.
+func TestTheComponentsCardListsWhatTheEngineCarries(t *testing.T) {
+	dir := t.TempDir()
+	engine := func(out string) string {
+		p := filepath.Join(dir, "engine.php")
+		if err := os.WriteFile(p, []byte(out), 0o600); err != nil {
+			t.Fatal(err)
+		}
+		return `escapeshellarg(PHP_BINARY).' '.escapeshellarg(` + phpString(p) + `)`
+	}
+	lang := `['s_cc_yggdrasil' => 'Direct', 's_cc_age' => 'Sealed']`
+	var rows []map[string]string
+	runPHP(t, "C", "components.php", `echo json_encode($C(`+engine(`[
+		{"name":"Yggdrasil","version":"v0.5.15","repoUrl":"https://github.com/yggdrasil-network/yggdrasil-go","license":"LGPL-3.0 with a linking exception","licenseUrl":"https://example.org/ygg"},
+		{"name":"age","version":"v1.4.0","repoUrl":"https://github.com/FiloSottile/age","license":"BSD-3-Clause","licenseUrl":"https://example.org/age"},
+		{"name":"broken","version":"v1.0.0"}
+	]`)+`, `+lang+`));`, &rows)
+	want := []map[string]string{
+		{"name": "Yggdrasil", "version": "v0.5.15", "repo": "https://github.com/yggdrasil-network/yggdrasil-go", "license": "LGPL-3.0 with a linking exception", "licenseUrl": "https://example.org/ygg", "hint": "Direct"},
+		{"name": "age", "version": "v1.4.0", "repo": "https://github.com/FiloSottile/age", "license": "BSD-3-Clause", "licenseUrl": "https://example.org/age", "hint": "Sealed"},
+	}
+	if !reflect.DeepEqual(rows, want) {
+		t.Errorf("rows = %v, want %v", rows, want)
+	}
+	var none []map[string]string
+	runPHP(t, "C", "components.php", `echo json_encode($C(`+engine("flag provided but not defined")+`, `+lang+`));`, &none)
+	if len(none) != 0 {
+		t.Errorf("an engine without the command gives %v", none)
+	}
+
+	page := read(t, "shiplog.page")
+	if !strings.Contains(page, `$slComponents = $C(escapeshellarg('/usr/local/emhttp/plugins/shiplog/bin/shiplog').' components 2>/dev/null', $L);`) {
+		t.Error("the page does not ask the engine for its components")
+	}
+	card := regexp.MustCompile(`(?s)aria-labelledby="sl-h-components">(.*?)</section>`).FindStringSubmatch(page)
+	if card == nil || !strings.Contains(card[1], `<?php foreach ($slComponents as $c): ?>`) ||
+		!strings.Contains(card[1], `<span><?=$slE($c['name'])?></span><?=$slInfo($c['hint'])?>`) ||
+		!strings.Contains(card[1], `<a class="sl-vlic" href="<?=$slE($c['licenseUrl'])?>" target="_blank" rel="noopener noreferrer"><?=$slE($c['license'])?></a>`) ||
+		!strings.Contains(card[1], `<?=$slNum($c['version'], $c['repo'])?>`) {
+		t.Errorf("the Components card has no row for each component: %v", card)
+	}
+
+	hints := map[string][2]string{
+		"en.json": {"Used when devices connect directly through your own relay.", "Seals calls for the device they are meant for, with post-quantum keys."},
+		"de.json": {"Wird genutzt, wenn Geräte über dein eigenes Relay direkt verbunden werden.", "Versiegelt Aufrufe für das Gerät, für das sie bestimmt sind, mit post-quanten-sicheren Schlüsseln."},
+	}
+	files, err := filepath.Glob(filepath.Join(pluginDir, "lang", "*.json"))
+	if err != nil || len(files) < 26 {
+		t.Fatalf("lang files = %d, %v", len(files), err)
+	}
+	for _, f := range files {
+		texts := map[string]any{}
+		if err := json.Unmarshal([]byte(read(t, filepath.Join("lang", filepath.Base(f)))), &texts); err != nil {
+			t.Fatalf("%s: %v", f, err)
+		}
+		ygg, _ := texts["s_cc_yggdrasil"].(string)
+		age, _ := texts["s_cc_age"].(string)
+		if ygg == "" || age == "" {
+			t.Errorf("%s: s_cc_yggdrasil = %q, s_cc_age = %q", filepath.Base(f), ygg, age)
+		}
+		if h, ok := hints[filepath.Base(f)]; ok && (ygg != h[0] || age != h[1]) {
+			t.Errorf("%s: s_cc_yggdrasil = %q, s_cc_age = %q", filepath.Base(f), ygg, age)
+		}
 	}
 }
 
@@ -378,8 +447,8 @@ func TestAVersionNeverLooksLikeAButton(t *testing.T) {
 	if n := strings.Count(page, `class="sl-ver`); n != 2 {
 		t.Fatalf("found %d version displays, want the link and the plain build in $slNum", n)
 	}
-	if strings.Count(page, "<?=$slNum(") != 2 {
-		t.Error("the app and GlimStone do not both show their number through $slNum")
+	if strings.Count(page, "<?=$slNum(") != 3 {
+		t.Error("the app, GlimStone and the engine's components do not all show their number through $slNum")
 	}
 	if regexp.MustCompile(`class="[^"]*button[^"]*sl-ver|class="[^"]*sl-ver[^"]*button`).MatchString(page) {
 		t.Error("a version wears Unraid's button class")

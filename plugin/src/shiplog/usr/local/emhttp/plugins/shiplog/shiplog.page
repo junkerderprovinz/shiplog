@@ -62,6 +62,8 @@ if ($lang !== 'en' && is_file("$langdir/$lang.json")) {
 $slVer = '';
 if (preg_match('/<!ENTITY\s+version\s+"([^"]+)"/', (string)@file_get_contents('/var/log/plugins/shiplog.plg'), $mv)) $slVer = $mv[1];
 $slGlimstoneVer = '5.0.4';
+$C = include '/usr/local/emhttp/plugins/shiplog/include/components.php';
+$slComponents = $C(escapeshellarg('/usr/local/emhttp/plugins/shiplog/bin/shiplog').' components 2>/dev/null', $L);
 $U = include '/usr/local/emhttp/plugins/shiplog/include/update.php';
 $slUpdate = $U();
 
@@ -425,6 +427,13 @@ $slWin = function ($id, $title, $intro, $body) use ($slE, $slBtn, $L) {
           <span class="sl-vname"><span>GlimStone</span><?=$slInfo($L['s_cc_design'])?></span>
           <?=$slNum($slGlimstoneVer, 'https://github.com/junkerderprovinz/glimstone')?>
         </li>
+<?php foreach ($slComponents as $c): ?>
+        <li class="sl-vrow">
+          <span class="sl-vname"><span><?=$slE($c['name'])?></span><?=$slInfo($c['hint'])?></span>
+          <a class="sl-vlic" href="<?=$slE($c['licenseUrl'])?>" target="_blank" rel="noopener noreferrer"><?=$slE($c['license'])?></a>
+          <?=$slNum($c['version'], $c['repo'])?>
+        </li>
+<?php endforeach; ?>
       </ul>
     </section>
 
