@@ -143,8 +143,8 @@ func TestTheComponentsCardListsWhatTheEngineCarries(t *testing.T) {
 	}
 
 	hints := map[string][2]string{
-		"en.json": {"Used when devices connect directly through your own relay.", "Seals calls for the device they are meant for, with post-quantum keys."},
-		"de.json": {"Wird genutzt, wenn Geräte über dein eigenes Relay direkt verbunden werden.", "Versiegelt Aufrufe für das Gerät, für das sie bestimmt sind, mit post-quanten-sicheren Schlüsseln."},
+		"en.json": {"Connects a group's devices directly where the network allows, on the project relay and on your own.", "Seals calls for the device they are meant for, with post-quantum keys."},
+		"de.json": {"Verbindet die Geräte einer Gruppe direkt, wo das Netz es zulässt, am Projekt-Relay und an deinem eigenen.", "Versiegelt Aufrufe für das Gerät, für das sie bestimmt sind, mit post-quanten-sicheren Schlüsseln."},
 	}
 	files, err := filepath.Glob(filepath.Join(pluginDir, "lang", "*.json"))
 	if err != nil || len(files) < 26 {
