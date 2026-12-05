@@ -35,6 +35,13 @@ known vulnerabilities. Optional AI summaries (Ollama, llama-swap or OpenRouter),
 Unraid, Discord, Matrix and more, and an auto-update that backs up first when
 your fortress has a backup app.
 
+### 4.0.5
+ShipLog moves to GlimStone 5.0.5. The coins and networks in the crypto window read as buttons, and the Components card names GlimStone's licence.
+
+🎨 **Design**
+- **Built on GlimStone 5.0.5.** In the crypto window the coins and networks rest as raised buttons, so they stand out from the card behind them. The one you pick takes the accent with its sheen and halo, and a screen reader names a coin by its ticker first, the word on its tile.
+- **The Components card names every licence.** GlimStone shows its licence before its number like the other rows, the programs ShipLog brings along come first in order of their names, and every (i) ends as a sentence.
+
 ### 4.0.4
 ShipLog moves to ParleyPort 1.4.7. Members on the project relay now link up over Yggdrasil too, and members behind strict routers find a direct path to each other more often.
 
