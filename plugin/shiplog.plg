@@ -35,6 +35,13 @@ known vulnerabilities. Optional AI summaries (Ollama, llama-swap or OpenRouter),
 Unraid, Discord, Matrix and more, and an auto-update that backs up first when
 your fortress has a backup app.
 
+### 4.0.4
+ShipLog moves to ParleyPort 1.4.7. Members on the project relay now link up over Yggdrasil too, and members behind strict routers find a direct path to each other more often.
+
+⚡ **Improved**
+- **Members on the project relay reach each other directly over Yggdrasil.** Until now only a fortress on a relay you host yourself could do this. A fortress on the project relay links up over Yggdrasil as well and takes a direct path wherever your router allows it. Whatever still goes through the relay counts against the limits it sets for each group.
+- **Direct paths behind strict routers.** Many mobile networks and some home routers give every destination a port of its own, so members behind them used to talk through the relay. ShipLog finds a direct path in most of these cases now. Two members that both sit behind such a router still go through the relay.
+
 ### 4.0.3
 ShipLog moves to ParleyPort 1.4.1. Every call between the members of your fortress is sealed with age for the one member it is for, and on your own relay the members can reach each other directly over Yggdrasil.
 
