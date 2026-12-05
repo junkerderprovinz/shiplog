@@ -158,7 +158,7 @@
   "s_cc_title": "Komponenter",
   "s_cc_hint": "Allt som {app} består av eller har med sig, med version.",
   "s_cc_design": "Designsystem.",
-  "s_cc_yggdrasil": "Används när enheter ansluter direkt via ditt eget relä.",
+  "s_cc_yggdrasil": "Kopplar ihop en grupps enheter direkt där nätverket tillåter det, på projektets relä och på ditt eget.",
   "s_cc_age": "Förseglar anrop till den enhet de är avsedda för, med postkvantnycklar.",
   "s_help": "Hjälp",
   "s_help_body": "Problem, önskemål eller förslag? Öppna gärna ett ärende på GitHub eller titta in och säg hej på Discord.",

@@ -158,7 +158,7 @@
   "s_cc_title": "Componente",
   "s_cc_hint": "Tot ce alcătuiește {app} sau aduce cu el, cu versiunea sa.",
   "s_cc_design": "Sistem de design.",
-  "s_cc_yggdrasil": "Folosit când dispozitivele se conectează direct prin propriul tău relay.",
+  "s_cc_yggdrasil": "Conectează direct dispozitivele unui grup acolo unde rețeaua permite, pe relay-ul proiectului și pe al tău.",
   "s_cc_age": "Sigilează apelurile pentru dispozitivul căruia îi sunt destinate, cu chei post-cuantice.",
   "s_help": "Ajutor",
   "s_help_body": "Probleme, dorințe sau sugestii? Deschide liniștit un issue pe GitHub sau treci să saluți pe Discord.",

@@ -158,7 +158,7 @@
   "s_cc_title": "Komponenty",
   "s_cc_hint": "Vše, z čeho se {app} skládá nebo co přináší, s verzí.",
   "s_cc_design": "Designový systém.",
-  "s_cc_yggdrasil": "Používá se, když se zařízení propojují přímo přes váš vlastní relay.",
+  "s_cc_yggdrasil": "Propojuje zařízení skupiny přímo, kde to síť dovolí, na relay projektu i na vašem vlastním.",
   "s_cc_age": "Zapečetí volání pro zařízení, kterému jsou určena, pomocí postkvantových klíčů.",
   "s_help": "Nápověda",
   "s_help_body": "Problémy, přání nebo nápady? Klidně založte issue na GitHubu, nebo se zastavte pozdravit na Discordu.",
