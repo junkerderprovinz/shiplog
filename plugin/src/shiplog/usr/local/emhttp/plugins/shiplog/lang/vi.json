@@ -157,7 +157,7 @@
   "s_vc_unreleased": "{version}, không phải bản phát hành",
   "s_cc_title": "Thành phần",
   "s_cc_hint": "Mọi thứ tạo nên {app} hoặc đi kèm, cùng phiên bản của chúng.",
-  "s_cc_design": "Hệ thống thiết kế",
+  "s_cc_design": "Hệ thống thiết kế.",
   "s_cc_yggdrasil": "Được dùng khi các thiết bị kết nối trực tiếp qua relay của riêng bạn.",
   "s_cc_age": "Niêm phong các lệnh gọi cho đúng thiết bị nhận, bằng khóa hậu lượng tử.",
   "s_help": "Trợ giúp",

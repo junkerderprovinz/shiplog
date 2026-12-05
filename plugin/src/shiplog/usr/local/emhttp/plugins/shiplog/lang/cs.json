@@ -157,7 +157,7 @@
   "s_vc_unreleased": "{version}, nevydaná verze",
   "s_cc_title": "Komponenty",
   "s_cc_hint": "Vše, z čeho se {app} skládá nebo co přináší, s verzí.",
-  "s_cc_design": "Designový systém",
+  "s_cc_design": "Designový systém.",
   "s_cc_yggdrasil": "Používá se, když se zařízení propojují přímo přes váš vlastní relay.",
   "s_cc_age": "Zapečetí volání pro zařízení, kterému jsou určena, pomocí postkvantových klíčů.",
   "s_help": "Nápověda",

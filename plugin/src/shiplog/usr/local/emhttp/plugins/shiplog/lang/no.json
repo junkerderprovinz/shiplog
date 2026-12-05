@@ -157,7 +157,7 @@
   "s_vc_unreleased": "{version}, ikke en utgitt versjon",
   "s_cc_title": "Komponenter",
   "s_cc_hint": "Alt {app} består av eller har med seg, med versjon.",
-  "s_cc_design": "Designsystem",
+  "s_cc_design": "Designsystem.",
   "s_cc_yggdrasil": "Brukes når enheter kobles direkte gjennom ditt eget relay.",
   "s_cc_age": "Forsegler kall til enheten de er ment for, med post-kvante-nøkler.",
   "s_help": "Hjelp",

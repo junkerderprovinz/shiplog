@@ -157,7 +157,7 @@
   "s_vc_unreleased": "{version}, kein veröffentlichter Stand",
   "s_cc_title": "Komponenten",
   "s_cc_hint": "Alles, woraus {app} besteht oder was es mitbringt, mit seiner Version.",
-  "s_cc_design": "Design-System",
+  "s_cc_design": "Design-System.",
   "s_cc_yggdrasil": "Wird genutzt, wenn Geräte über dein eigenes Relay direkt verbunden werden.",
   "s_cc_age": "Versiegelt Aufrufe für das Gerät, für das sie bestimmt sind, mit post-quanten-sicheren Schlüsseln.",
   "s_help": "Hilfe",
