@@ -35,6 +35,12 @@ known vulnerabilities. Optional AI summaries (Ollama, llama-swap or OpenRouter),
 Unraid, Discord, Matrix and more, and an auto-update that backs up first when
 your fortress has a backup app.
 
+### 4.0.6
+The (i) beside Yggdrasil in the Components card names the project relay too.
+
+🐛 **Fixed**
+- **Yggdrasil's (i) says where it works.** Since 4.0.4 the members of your fortress link up over Yggdrasil on the project relay as well as on a relay you host yourself, and the (i) in the Components card says so in every language.
+
 ### 4.0.5
 ShipLog moves to GlimStone 5.0.5. The coins and networks in the crypto window read as buttons, and the Components card names GlimStone's licence.
 
