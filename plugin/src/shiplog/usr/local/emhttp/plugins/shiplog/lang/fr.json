@@ -157,7 +157,7 @@
   "s_vc_unreleased": "{version}, pas une version publiée",
   "s_cc_title": "Composants",
   "s_cc_hint": "Tout ce dont {app} est fait ou qu'il apporte, avec sa version.",
-  "s_cc_design": "Système de design",
+  "s_cc_design": "Système de design.",
   "s_cc_yggdrasil": "Utilisé quand les appareils se connectent directement via ton propre relais.",
   "s_cc_age": "Scelle les appels pour l'appareil auquel ils sont destinés, avec des clés post-quantiques.",
   "s_help": "Aide",

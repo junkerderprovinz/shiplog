@@ -157,7 +157,7 @@
   "s_vc_unreleased": "{version}, not a released build",
   "s_cc_title": "Components",
   "s_cc_hint": "Everything {app} is made of or brings along, with its version.",
-  "s_cc_design": "Design system",
+  "s_cc_design": "Design system.",
   "s_cc_yggdrasil": "Used when devices connect directly through your own relay.",
   "s_cc_age": "Seals calls for the device they are meant for, with post-quantum keys.",
   "s_help": "Help",

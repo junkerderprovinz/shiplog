@@ -157,7 +157,7 @@
   "s_vc_unreleased": "{version}, inte en utgiven version",
   "s_cc_title": "Komponenter",
   "s_cc_hint": "Allt som {app} består av eller har med sig, med version.",
-  "s_cc_design": "Designsystem",
+  "s_cc_design": "Designsystem.",
   "s_cc_yggdrasil": "Används när enheter ansluter direkt via ditt eget relä.",
   "s_cc_age": "Förseglar anrop till den enhet de är avsedda för, med postkvantnycklar.",
   "s_help": "Hjälp",

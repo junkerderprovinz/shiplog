@@ -157,7 +157,7 @@
   "s_vc_unreleased": "{version}, yayımlanmamış sürüm",
   "s_cc_title": "Bileşenler",
   "s_cc_hint": "{app} uygulamasının oluştuğu ya da beraberinde getirdiği her şey, sürümüyle.",
-  "s_cc_design": "Tasarım sistemi",
+  "s_cc_design": "Tasarım sistemi.",
   "s_cc_yggdrasil": "Cihazlar kendi relay'in üzerinden doğrudan bağlandığında kullanılır.",
   "s_cc_age": "Çağrıları gittikleri cihaz için kuantum sonrası anahtarlarla mühürler.",
   "s_help": "Yardım",

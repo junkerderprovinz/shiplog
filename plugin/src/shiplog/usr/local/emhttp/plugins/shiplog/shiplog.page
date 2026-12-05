@@ -61,7 +61,7 @@ if ($lang !== 'en' && is_file("$langdir/$lang.json")) {
 
 $slVer = '';
 if (preg_match('/<!ENTITY\s+version\s+"([^"]+)"/', (string)@file_get_contents('/var/log/plugins/shiplog.plg'), $mv)) $slVer = $mv[1];
-$slGlimstoneVer = '5.0.4';
+$slGlimstoneVer = '5.0.5';
 $C = include '/usr/local/emhttp/plugins/shiplog/include/components.php';
 $slComponents = $C(escapeshellarg('/usr/local/emhttp/plugins/shiplog/bin/shiplog').' components 2>/dev/null', $L);
 $U = include '/usr/local/emhttp/plugins/shiplog/include/update.php';
@@ -423,10 +423,6 @@ $slWin = function ($id, $title, $intro, $body) use ($slE, $slBtn, $L) {
     <section class="sl-card" aria-labelledby="sl-h-components">
       <h3 class="sl-h"><span id="sl-h-components"><?=$slE($L['s_cc_title'])?></span><?=$slInfo($slApp($L['s_cc_hint']))?></h3>
       <ul class="sl-vrows">
-        <li class="sl-vrow">
-          <span class="sl-vname"><span>GlimStone</span><?=$slInfo($L['s_cc_design'])?></span>
-          <?=$slNum($slGlimstoneVer, 'https://github.com/junkerderprovinz/glimstone')?>
-        </li>
 <?php foreach ($slComponents as $c): ?>
         <li class="sl-vrow">
           <span class="sl-vname"><span><?=$slE($c['name'])?></span><?=$slInfo($c['hint'])?></span>
@@ -434,6 +430,11 @@ $slWin = function ($id, $title, $intro, $body) use ($slE, $slBtn, $L) {
           <?=$slNum($c['version'], $c['repo'])?>
         </li>
 <?php endforeach; ?>
+        <li class="sl-vrow">
+          <span class="sl-vname"><span>GlimStone</span><?=$slInfo($L['s_cc_design'])?></span>
+          <a class="sl-vlic" href="https://github.com/junkerderprovinz/glimstone/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">AGPL-3.0</a>
+          <?=$slNum($slGlimstoneVer, 'https://github.com/junkerderprovinz/glimstone')?>
+        </li>
       </ul>
     </section>
 
@@ -500,7 +501,7 @@ foreach ($GV['coins'] as $c) {
   }
   $slNets .= '</div>';
   $m = $c['mark'];
-  $slCoins .= '<button type="button" role="option" class="sl-coin" aria-selected="false" data-coin="'.$c['id'].'" aria-label="'.$slE($c['name'].' ('.$c['symbol'].')').'" title="'.$slE($c['name']).'"'
+  $slCoins .= '<button type="button" role="option" class="sl-coin" aria-selected="false" data-coin="'.$c['id'].'" aria-label="'.$slE($c['symbol'].', '.$c['name']).'" title="'.$slE($c['name']).'"'
             . ' style="--sl-tile: '.$c['tile'].'; --sl-tile-ink: '.$c['ink'].'; --sl-coin: '.$m['color'].'">'
             . '<span class="sl-coin-mark"><svg viewBox="'.$m['box'].'" aria-hidden="true" focusable="false"><path fill="var(--sl-mark-ink, currentColor)" d="'.$m['d'].'"/></svg></span>'
             . '<span class="sl-coin-tick">'.$slE($c['symbol']).'</span></button>';

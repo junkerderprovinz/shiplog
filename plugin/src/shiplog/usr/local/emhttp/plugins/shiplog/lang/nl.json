@@ -157,7 +157,7 @@
   "s_vc_unreleased": "{version}, geen uitgebrachte versie",
   "s_cc_title": "Onderdelen",
   "s_cc_hint": "Alles waaruit {app} bestaat of wat het meebrengt, met de versie.",
-  "s_cc_design": "Ontwerpsysteem",
+  "s_cc_design": "Ontwerpsysteem.",
   "s_cc_yggdrasil": "Gebruikt wanneer apparaten rechtstreeks verbinden via je eigen relay.",
   "s_cc_age": "Verzegelt aanroepen voor het apparaat waarvoor ze bedoeld zijn, met post-quantumsleutels.",
   "s_help": "Hulp",

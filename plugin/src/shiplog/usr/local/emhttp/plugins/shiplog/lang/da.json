@@ -157,7 +157,7 @@
   "s_vc_unreleased": "{version}, ikke en udgivet version",
   "s_cc_title": "Komponenter",
   "s_cc_hint": "Alt, hvad {app} består af eller har med, med sin version.",
-  "s_cc_design": "Designsystem",
+  "s_cc_design": "Designsystem.",
   "s_cc_yggdrasil": "Bruges, når enheder forbindes direkte gennem dit eget relay.",
   "s_cc_age": "Forsegler kald til den enhed, de er tiltænkt, med post-kvante-nøgler.",
   "s_help": "Hjælp",

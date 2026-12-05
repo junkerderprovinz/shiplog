@@ -74,18 +74,24 @@ func TestTheComponentsCardNamesTheGlimStoneItPorts(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, target := range cfg.Targets {
-		if target.Version != "5.0.4" {
-			t.Errorf("glimstone.json pins %s, want 5.0.4", target.Version)
+		if target.Version != "5.0.5" {
+			t.Errorf("glimstone.json pins %s, want 5.0.5", target.Version)
 		}
 	}
 	page := read(t, "shiplog.page")
-	if !strings.Contains(page, "$slGlimstoneVer = '5.0.4';") {
-		t.Error("the Components card does not name GlimStone 5.0.4")
+	if !strings.Contains(page, "$slGlimstoneVer = '5.0.5';") {
+		t.Error("the Components card does not name GlimStone 5.0.5")
 	}
 	card := regexp.MustCompile(`(?s)aria-labelledby="sl-h-components">(.*?)</section>`).FindStringSubmatch(page)
 	if card == nil || !strings.Contains(card[1], `<span>GlimStone</span><?=$slInfo($L['s_cc_design'])?>`) ||
 		!strings.Contains(card[1], `$slNum($slGlimstoneVer, 'https://github.com/junkerderprovinz/glimstone')`) {
 		t.Errorf("the Components card has no GlimStone row with its (i) and number: %v", card)
+	}
+	if card != nil && !strings.Contains(card[1], `<a class="sl-vlic" href="https://github.com/junkerderprovinz/glimstone/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">AGPL-3.0</a>`) {
+		t.Error("the GlimStone row does not name its licence")
+	}
+	if card != nil && strings.Index(card[1], "<span>GlimStone</span>") < strings.Index(card[1], "<?php endforeach; ?>") {
+		t.Error("GlimStone does not follow the programs the engine brings along")
 	}
 	if !strings.Contains(page, `$repo.'/releases/latest'`) {
 		t.Error("a version does not open its project's newest release")
@@ -112,8 +118,8 @@ func TestTheComponentsCardListsWhatTheEngineCarries(t *testing.T) {
 		{"name":"broken","version":"v1.0.0"}
 	]`)+`, `+lang+`));`, &rows)
 	want := []map[string]string{
-		{"name": "Yggdrasil", "version": "v0.5.15", "repo": "https://github.com/yggdrasil-network/yggdrasil-go", "license": "LGPL-3.0 with a linking exception", "licenseUrl": "https://example.org/ygg", "hint": "Direct"},
 		{"name": "age", "version": "v1.4.0", "repo": "https://github.com/FiloSottile/age", "license": "BSD-3-Clause", "licenseUrl": "https://example.org/age", "hint": "Sealed"},
+		{"name": "Yggdrasil", "version": "v0.5.15", "repo": "https://github.com/yggdrasil-network/yggdrasil-go", "license": "LGPL-3.0 with a linking exception", "licenseUrl": "https://example.org/ygg", "hint": "Direct"},
 	}
 	if !reflect.DeepEqual(rows, want) {
 		t.Errorf("rows = %v, want %v", rows, want)
@@ -156,6 +162,32 @@ func TestTheComponentsCardListsWhatTheEngineCarries(t *testing.T) {
 		}
 		if h, ok := hints[filepath.Base(f)]; ok && (ygg != h[0] || age != h[1]) {
 			t.Errorf("%s: s_cc_yggdrasil = %q, s_cc_age = %q", filepath.Base(f), ygg, age)
+		}
+	}
+}
+
+// TestEveryComponentHintIsASentence keeps each (i) of the Components card
+// closed by its language's full stop, as GlimStone closes its own.
+func TestEveryComponentHintIsASentence(t *testing.T) {
+	files, err := filepath.Glob(filepath.Join(pluginDir, "lang", "*.json"))
+	if err != nil || len(files) < 26 {
+		t.Fatalf("lang files = %d, %v", len(files), err)
+	}
+	closed := regexp.MustCompile(`\p{P}$`)
+	for _, f := range files {
+		// Thai closes a sentence with a space, so its hints carry no mark.
+		if filepath.Base(f) == "th.json" {
+			continue
+		}
+		texts := map[string]any{}
+		if err := json.Unmarshal([]byte(read(t, filepath.Join("lang", filepath.Base(f)))), &texts); err != nil {
+			t.Fatalf("%s: %v", f, err)
+		}
+		for _, key := range []string{"s_cc_design", "s_cc_yggdrasil", "s_cc_age"} {
+			hint, _ := texts[key].(string)
+			if !closed.MatchString(hint) {
+				t.Errorf("%s: %s = %q has no full stop", filepath.Base(f), key, hint)
+			}
 		}
 	}
 }
@@ -526,15 +558,16 @@ func TestTheAmountsPlaceholderReadsOnEveryFill(t *testing.T) {
 }
 
 // TestEveryHoverLightsInTowerTorchsHover follows GlimStone's --hover: a button,
-// a tab, a choice in a strip and a network all light in TowerTorch's one hover
-// colour, and only an older TowerTorch without it falls back to the tinted mix.
+// a tab and a choice in a strip all light in TowerTorch's one hover colour, and
+// only an older TowerTorch without it falls back to the tinted mix. A network
+// is a raised button and steps up to the raised hover instead.
 func TestEveryHoverLightsInTowerTorchsHover(t *testing.T) {
 	css := read(t, "styles/settings.css")
 	for _, want := range []string{
 		"--sl-w-hover: var(--tt-hover-dark);",
 		"--sl-w-hover: var(--tt-hover);",
 		"html.tt-popups-on .sl-win button.sl-win-btn:is(:hover, :focus-visible) { background: var(--sl-w-hover, color-mix(",
-		"html.tt-popups-on .sl-win :is(.sl-seg-opt:not([aria-checked=\"true\"]), .sl-net:not([aria-selected=\"true\"])):hover { background: var(--sl-w-hover, var(--sl-w-chip)); }",
+		"html.tt-popups-on .sl-win .sl-seg-opt:not([aria-checked=\"true\"]):hover { background: var(--sl-w-hover, var(--sl-w-chip)); }",
 		"html.tt-popups-on .sl-cfg .sl-tab:not([aria-selected=\"true\"]):hover { background: var(--tt-hover, var(--sl-tile)); box-shadow: none; }",
 	} {
 		if !strings.Contains(css, want) {

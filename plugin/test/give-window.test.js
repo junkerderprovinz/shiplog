@@ -1,0 +1,58 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const path = require('node:path');
+const fs = require('node:fs');
+
+const PLUGIN = path.join(__dirname, '..', 'src', 'shiplog', 'usr', 'local', 'emhttp', 'plugins', 'shiplog');
+const css = fs.readFileSync(path.join(PLUGIN, 'styles', 'settings.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+const page = fs.readFileSync(path.join(PLUGIN, 'shiplog.page'), 'utf8');
+
+const rule = (selector) => {
+  const at = css.indexOf(selector + ' {');
+  assert.ok(at >= 0, 'no rule for ' + selector);
+  return css.slice(at, css.indexOf('}', at));
+};
+
+test('a coin is announced by its ticker first, the word on its tile', () => {
+  assert.match(page, /aria-label="'\.\$slE\(\$c\['symbol'\]\.', '\.\$c\['name'\]\)\.'"/);
+  assert.doesNotMatch(page, /\$c\['name'\]\.' \('\.\$c\['symbol'\]\.'\)'/);
+});
+
+test('the coins and networks rest as buttons, with the raised fill and the control edge', () => {
+  for (const sel of ['.sl-win .sl-net', '.sl-win .sl-coin']) {
+    const r = rule(sel);
+    assert.match(r, /background: var\(--sl-w-raised\);/, sel);
+    assert.match(r, /box-shadow: var\(--sl-w-elev\);/, sel);
+  }
+});
+
+test('a chosen coin or network wears the accent with its sheen and halo', () => {
+  for (const sel of ['.sl-win .sl-net[aria-selected="true"]', '.sl-win .sl-coin[aria-selected="true"]']) {
+    const r = rule(sel);
+    assert.match(r, /background-color: var\(--sl-hue, var\(--sl-w-head\)\);/, sel);
+    assert.match(r, /background-image: var\(--sl-w-sheen\);/, sel);
+    assert.match(r, /box-shadow: var\(--sl-w-elev-accent\), var\(--sl-w-halo\);/, sel);
+  }
+});
+
+test('a network under the pointer steps up to the raised hover', () => {
+  assert.match(rule('.sl-win .sl-net:not([aria-selected="true"]):hover'), /background: var\(--sl-w-hover-raised\);/);
+  assert.doesNotMatch(css, /\.sl-net:not\(\[aria-selected="true"\]\)\):hover \{ background: var\(--sl-w-hover, var\(--sl-w-chip\)\); \}/);
+});
+
+test('the window takes the edge, sheen, halo and raised hover from TowerTorch, and none without it', () => {
+  const base = /#sl-wins \{([^}]*)\}/.exec(css)[1];
+  assert.match(base, /--sl-w-raised: color-mix\(in srgb, currentColor 12%, transparent\);/);
+  assert.match(base, /--sl-w-hover-raised: color-mix\(in srgb, currentColor 20%, transparent\);/);
+  assert.match(base, /--sl-w-elev: none;/);
+  assert.match(base, /--sl-w-elev-accent: 0 0 0 0 transparent;/);
+  assert.match(base, /--sl-w-sheen: none;/);
+  assert.match(base, /--sl-w-halo: 0 0 0 0 transparent;/);
+  const tt = /html\.tt-popups-on #sl-wins \{([^}]*)\}/.exec(css)[1];
+  assert.match(tt, /--sl-w-hover-raised: var\(--tt-hover-raised-dark, #383838\);/);
+  assert.match(tt, /--sl-w-elev: var\(--tt-elev-control, none\);/);
+  assert.match(tt, /--sl-w-elev-accent: var\(--tt-elev-accent, 0 0 0 0 transparent\);/);
+  assert.match(tt, /--sl-w-sheen: var\(--tt-light-sheen, none\);/);
+  assert.match(tt, /--sl-w-halo: var\(--tt-light-halo, 0 0 0 0 transparent\);/);
+});

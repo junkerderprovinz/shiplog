@@ -398,6 +398,12 @@ input[type="password"]::-ms-reveal, input[type="password"]::-ms-clear { display:
   --sl-w-r-ctl: 4px;
   --sl-w-r-pill: 4px;
   --sl-w-shadow: 0 12px 48px rgba(0, 0, 0, .55);
+  --sl-w-raised: color-mix(in srgb, currentColor 12%, transparent);
+  --sl-w-hover-raised: color-mix(in srgb, currentColor 20%, transparent);
+  --sl-w-elev: none;
+  --sl-w-elev-accent: 0 0 0 0 transparent;
+  --sl-w-sheen: none;
+  --sl-w-halo: 0 0 0 0 transparent;
   /* XRP's near-black vanishes on a dark tile, so there it rests in the white
      of its reversed logo. */
   --sl-coin-xrp: #fff;
@@ -411,6 +417,11 @@ html.tt-popups-on #sl-wins {
   --sl-w-raised: #2e2e2e;
   --sl-w-raised-hover: #383838;
   --sl-w-hover: var(--tt-hover-dark);
+  --sl-w-hover-raised: var(--tt-hover-raised-dark, #383838);
+  --sl-w-elev: var(--tt-elev-control, none);
+  --sl-w-elev-accent: var(--tt-elev-accent, 0 0 0 0 transparent);
+  --sl-w-sheen: var(--tt-light-sheen, none);
+  --sl-w-halo: var(--tt-light-halo, 0 0 0 0 transparent);
   --sl-w-head: var(--tt-accent, #FCC419);
   --sl-w-head-ink: var(--tt-accent-text, #161616);
   --sl-w-dim: #8a8a8a;
@@ -432,6 +443,7 @@ html.tt-popups-on[data-oled]:is(.Theme--black, .Theme--gray) #sl-wins {
   --sl-w-chip: var(--tt-surface-3, #262626);
   --sl-w-raised: var(--tt-surface-3, #262626);
   --sl-w-hover: var(--tt-hover);
+  --sl-w-hover-raised: var(--tt-hover-raised, #383838);
 }
 #sl-wins *, #sl-wins *::before, #sl-wins *::after { box-sizing: border-box; }
 #sl-wins [hidden] { display: none !important; }
@@ -551,33 +563,45 @@ html.tt-popups-on .sl-win { color: #e6e6e6; }
   width: 100%; margin: 0; text-align: center; overflow-wrap: anywhere; word-break: break-all;
   font-family: ui-monospace, "Cascadia Code", Consolas, monospace; font-size: 12px; font-variant-numeric: tabular-nums;
 }
+/* The networks and the coins are drawn as buttons, as GlimStone draws them: the
+   raised fill and the control's edge at rest, the accent with its sheen and halo
+   once picked, so on a card of the same lightness they still read as something
+   to press. */
 .sl-nets { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
 .sl-win .sl-net {
   min-width: 0; height: auto; margin: 0; padding: 4px 12px;
-  border: none; border-radius: var(--sl-w-r-pill); box-shadow: none; background: var(--sl-w-chip); color: var(--sl-w-dim);
+  border: none; border-radius: var(--sl-w-r-pill); box-shadow: var(--sl-w-elev); background: var(--sl-w-raised); color: var(--sl-w-dim);
   font-family: inherit; font-size: 12px; font-weight: 500; line-height: 1.4; letter-spacing: normal; text-transform: none; cursor: pointer;
 }
-.sl-win .sl-net:hover { background: var(--sl-w-chip); color: inherit; }
-.sl-win .sl-net[aria-selected="true"] { background: var(--sl-hue, var(--sl-w-head)); color: var(--sl-hue-ink, var(--sl-w-head-ink)); }
+@media (hover: hover) {
+  .sl-win .sl-net:not([aria-selected="true"]):hover { background: var(--sl-w-hover-raised); color: inherit; }
+}
+.sl-win .sl-net[aria-selected="true"] {
+  background-color: var(--sl-hue, var(--sl-w-head)); background-image: var(--sl-w-sheen); box-shadow: var(--sl-w-elev-accent), var(--sl-w-halo);
+  color: var(--sl-hue-ink, var(--sl-w-head-ink));
+}
 .sl-win .sl-note { margin: 0; color: var(--sl-w-warn); font-size: 12px; text-align: center; }
 .sl-win .sl-copy { margin: 0; }
 .sl-copy-src { position: fixed; top: 0; left: 0; width: 1px; height: 1px; opacity: 0; }
 
 /* The coins as square tiles, the mark half the tile. At rest each mark wears
    its coin's colour; under the pointer the tile lights up in that colour and
-   the mark turns its ink, and the picked one keeps the page's colour. */
+   the mark turns its ink, and the picked one takes the accent and its ink. */
 .sl-coins { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
 .sl-win .sl-coin {
   aspect-ratio: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
   min-width: 0; height: auto; margin: 0; padding: 0 8px;
-  border: none; border-radius: var(--sl-w-r-ctl); box-shadow: none; background: var(--sl-w-card); color: var(--sl-w-dim);
+  border: none; border-radius: var(--sl-w-r-ctl); box-shadow: var(--sl-w-elev); background: var(--sl-w-raised); color: var(--sl-w-dim);
   font-family: inherit; font-size: 12px; font-weight: 500; line-height: 1.4; letter-spacing: normal; text-transform: none; cursor: pointer;
 }
 .sl-coin-mark { flex: none; display: flex; align-items: center; justify-content: center; height: 50%; color: var(--sl-coin); }
 .sl-coin-mark svg { display: block; width: auto; height: 100%; }
 .sl-coin-tick { max-height: 1.4em; overflow: hidden; }
 .sl-win .sl-coin:is(:hover, :focus-visible):not([aria-selected="true"]) { background: var(--sl-tile); color: var(--sl-tile-ink); --sl-mark-ink: var(--sl-tile-ink); }
-.sl-win .sl-coin[aria-selected="true"] { background: var(--sl-hue, var(--sl-w-head)); color: var(--sl-hue-ink, var(--sl-w-head-ink)); }
+.sl-win .sl-coin[aria-selected="true"] {
+  background-color: var(--sl-hue, var(--sl-w-head)); background-image: var(--sl-w-sheen); box-shadow: var(--sl-w-elev-accent), var(--sl-w-halo);
+  color: var(--sl-hue-ink, var(--sl-w-head-ink));
+}
 .sl-win .sl-coin:is(:hover, :focus-visible, [aria-selected="true"]) .sl-coin-mark { color: inherit; }
 /* The tiles follow TowerTorch's label mode: the ticker alone, the mark alone,
    or the mark with the ticker opening under the pointer; a picked coin keeps
@@ -609,8 +633,8 @@ html.tt-popups-on .sl-win button.sl-win-btn {
    position. An older TowerTorch without the hover gives the ground 22% of the
    tint instead. */
 html.tt-popups-on .sl-win button.sl-win-btn:is(:hover, :focus-visible) { background: var(--sl-w-hover, color-mix(in srgb, var(--sl-w-raised), var(--sl-tint, var(--sl-w-head)) 22%)); color: #e6e6e6; }
-/* A choice in a strip and a network light in the same hover. */
-html.tt-popups-on .sl-win :is(.sl-seg-opt:not([aria-checked="true"]), .sl-net:not([aria-selected="true"])):hover { background: var(--sl-w-hover, var(--sl-w-chip)); }
+/* A choice in a strip lights in the same hover. */
+html.tt-popups-on .sl-win .sl-seg-opt:not([aria-checked="true"]):hover { background: var(--sl-w-hover, var(--sl-w-chip)); }
 html.tt-popups-on .sl-win button.sl-win-btn:is(:hover, :focus-visible) .sl-g { color: var(--sl-tint, var(--sl-w-head)); }
 html.tt-popups-on .sl-win input.sl-amount {
   height: 32px; padding: 7px 10px; border: none; border-radius: var(--sl-w-r-ctl); box-shadow: none;
