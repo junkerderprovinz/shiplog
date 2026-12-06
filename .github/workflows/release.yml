@@ -53,6 +53,20 @@ jobs:
             echo "version=0.0.0-dev" >> "$GITHUB_OUTPUT"
           fi
 
+      # Unraid compares plugin versions with strcmp, so 1.2.10 counts as older
+      # than 1.2.9 and installed servers never see it as an update.
+      - name: Check that Unraid sees the version as newer
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          LC_ALL: C
+          VERSION: ${{ steps.v.outputs.version }}
+        run: |
+          cur=$(sed -n 's/.*<!ENTITY version *"\([^"]*\)".*/\1/p' plugin/shiplog.plg)
+          if [[ "$VERSION" < "$cur" ]]; then
+            echo "::error::Unraid compares versions as text and takes $VERSION for older than $cur. Pick a number that sorts after it"
+            exit 1
+          fi
+
       - name: Build .txz package
         run: bash plugin/pkg_build.sh "${{ steps.v.outputs.version }}"
 
