@@ -35,6 +35,15 @@ known vulnerabilities. Optional AI summaries (Ollama, llama-swap or OpenRouter),
 Unraid, Discord, Matrix and more, and an auto-update that backs up first when
 your fortress has a backup app.
 
+### 4.0.7
+ShipLog moves to ParleyPort 1.4.9. A device joining your fortress no longer waits when a member leaves at the same moment.
+
+⚡ **Improved**
+- **Fresh building blocks.** golang.org/x/crypto moves to 0.60.0, and the Yggdrasil stack takes its MTU and shutdown fixes in the form upstream merged them.
+
+🐛 **Fixed**
+- **A member leaving no longer holds up a join.** If a member left your fortress while it was being asked about a newcomer, the newcomer waited out the 15 second timeout, and so did everyone joining after it. ShipLog gets that member's answer straight away now.
+
 ### 4.0.6
 The (i) beside Yggdrasil in the Components card names the project relay too.
 
