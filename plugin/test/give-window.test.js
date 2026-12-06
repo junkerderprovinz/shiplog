@@ -56,3 +56,22 @@ test('the window takes the edge, sheen, halo and raised hover from TowerTorch, a
   assert.match(tt, /--sl-w-sheen: var\(--tt-light-sheen, none\);/);
   assert.match(tt, /--sl-w-halo: var\(--tt-light-halo, 0 0 0 0 transparent\);/);
 });
+
+const give = fs.readFileSync(path.join(PLUGIN, 'include', 'give.php'), 'utf8');
+const wallet = (name) => (new RegExp('^\\$' + name + " = '([^']*)';", 'm').exec(give) || [])[1];
+const networksOf = (coin) => {
+  const start = give.indexOf("\n    array('id' => '" + coin + "'");
+  const block = give.slice(start, give.indexOf("\n    array('id' => ", start + 1));
+  return [...block.matchAll(/array\('id' => '([^']+)', 'name' => '[^']*', 'address' => \$(\w+)/g)].map((m) => ({ id: m[1], wallet: m[2] }));
+};
+
+test('Lightning sits under Bitcoin with a name@domain address', () => {
+  const nets = networksOf('btc');
+  assert.deepEqual(nets.map((n) => n.id), ['bitcoin', 'lightning']);
+  assert.match(wallet(nets[1].wallet), /^[a-z0-9._-]+@[a-z0-9-]+(\.[a-z0-9-]+)+$/);
+});
+
+test('every wallet a network names has its code drawn', () => {
+  const named = new Set([...give.matchAll(/'address' => \$(\w+)/g)].map((m) => m[1]));
+  for (const w of named) assert.match(give, new RegExp('^    \\$' + w + " => array\\(\\d+, 'M", 'm'), w);
+});
