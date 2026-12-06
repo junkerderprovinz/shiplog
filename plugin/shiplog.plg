@@ -35,6 +35,12 @@ known vulnerabilities. Optional AI summaries (Ollama, llama-swap or OpenRouter),
 Unraid, Discord, Matrix and more, and an auto-update that backs up first when
 your fortress has a backup app.
 
+### 4.0.8
+You can toss a coin over Lightning now, right from the crypto window.
+
+✨ **Added**
+- **Lightning under Bitcoin.** Open Crypto in the About card on the Info tab and pick Bitcoin. Lightning is the second network there, with the Lightning address junkerderprovinz@cake.cash, its QR code and the Copy button. Your wallet finds everything else from the address.
+
 ### 4.0.7
 ShipLog moves to ParleyPort 1.4.9. A device joining your fortress no longer waits when a member leaves at the same moment.
 
