@@ -46,6 +46,20 @@ html:is(.Theme--white, .Theme--azure) .glim-fc { --fc-ok: #0e6027; --fc-err: #da
 /* A row: the name, its (i) and a line under it at the start, the controls
    at the end. Where both do not fit, the controls move under the name and
    keep the end. */
+/* Outside a fortress: the empty state every empty card shows, its glyph and
+   title in the muted ink, and the card's button at its foot. */
+.glim-fc-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 58px; padding: 6px 0; color: var(--fc-dim); text-align: center; }
+.glim-fc-empty .glim-fc-g svg { width: 20px; height: 20px; }
+.glim-fc .glim-fc-empty-title { margin: 0; line-height: 20px; }
+.glim-fc-foot { display: flex; justify-content: flex-end; padding-top: 6px; }
+/* From a tablet's width the empty state takes the card's height, so its
+   glyph and title sit in the middle with the button under them in the corner. */
+@media (min-width: 40rem) {
+  .glim-fc-card:has(> .glim-fc-h:first-child + .glim-fc-empty + .glim-fc-foot:last-child) { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
+  .glim-fc-card:has(> .glim-fc-h:first-child + .glim-fc-empty + .glim-fc-foot:last-child) > :not(.glim-fc-h) { grid-area: 1 / 1; }
+  .glim-fc-card > .glim-fc-empty:has(+ .glim-fc-foot:last-child) { min-height: 120px; }
+  .glim-fc-card > .glim-fc-empty + .glim-fc-foot:last-child { align-self: end; padding-top: 0; }
+}
 .glim-fc-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 16px; min-height: 44px; padding: 6px 0; }
 .glim-fc-start { flex: 1 1 220px; min-width: 0; }
 .glim-fc-lbl { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
