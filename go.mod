@@ -2,10 +2,10 @@ module github.com/junkerderprovinz/shiplog
 
 go 1.26.10
 
-toolchain go1.27.4
+toolchain go1.27.5
 
 require (
-	github.com/junkerderprovinz/parleyport v1.4.9
+	github.com/junkerderprovinz/parleyport v1.5.0
 	modernc.org/sqlite v1.64.0
 )
 
