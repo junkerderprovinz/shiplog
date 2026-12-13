@@ -145,7 +145,10 @@ html:is(.Theme--white, .Theme--azure) .glim-art {
 .glim-empty .glim-empty-title { margin: 0; font-size: var(--tt-text-subline, 13px); line-height: 20px; color: var(--tt-text-dim, var(--alt-text-color, #8d8d8d)); text-align: center; }
 .glim-empty-art { display: inline-flex; }
 .glim-empty-art > svg { display: block; width: 96px; height: auto; overflow: visible; }
-html:not(.Theme--white, .Theme--azure) .glim-empty-art .glim-art { --art-stone: color-mix(in oklab, var(--art-cut) 56%, var(--art-deep)); }
+html:not(.Theme--white, .Theme--azure) .glim-empty-art .glim-art {
+  --art-stone: color-mix(in oklab, var(--art-cut) 66%, var(--art-deep));
+  --art-stone-shade: color-mix(in oklab, var(--art-stone) 72%, var(--art-deep));
+}
 
 /* A moving part leans a degree off square: Firefox snaps a translation or a
    scale to whole pixels unless the transform is clearly rotated, and a picture
