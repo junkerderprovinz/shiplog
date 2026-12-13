@@ -61,13 +61,13 @@ html.tt-popups-on .glim-nc {
   --nc-accent-raised: var(--tt-accent-raised, var(--nc-accent));
 }
 .glim-nc *, .glim-nc *::before, .glim-nc *::after { box-sizing: border-box; }
-/* GlimStone's empty state inside a card, which is its surface: a bare glyph
-   over one quiet title, both in the muted grey, compact and of one height, so
-   an empty card stands as tall as the next and does not read as a message.
-   Unraid justifies every paragraph, so the title centres itself. */
-.glim-nc-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 80px; padding: 6px 24px; }
-.glim-nc-empty-glyph { display: inline-flex; color: var(--nc-dim); }
-.glim-nc-empty-glyph svg { display: block; width: 20px; height: 20px; }
+/* GlimStone's empty state inside a card, which is its surface: the house
+   picture over one title in the muted ink, of one height, so an empty card
+   stands as tall as the next and does not read as a message. Unraid justifies
+   every paragraph, so the title centres itself. */
+.glim-nc-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 144px; padding: 6px 24px; }
+.glim-nc-empty .glim-empty-art { display: inline-flex; }
+.glim-nc-empty .glim-empty-art > svg { display: block; width: 6rem; height: auto; overflow: visible; }
 .glim-nc .glim-nc-empty-title { margin: 0; color: var(--nc-dim); font-size: 14px; line-height: 20px; text-align: center; }
 
 /* A channel as GlimStone's ConnectionRow: a flat group on the well's surface

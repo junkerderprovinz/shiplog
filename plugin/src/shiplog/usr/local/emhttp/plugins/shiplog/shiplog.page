@@ -126,6 +126,7 @@ $slWin = function ($id, $title, $intro, $body) use ($slE, $slBtn, $L) {
        . '</div>';
 };
 ?>
+<link type="text/css" rel="stylesheet" href="<?autov('/plugins/shiplog/styles/glim-art.css')?>">
 <link type="text/css" rel="stylesheet" href="<?autov('/plugins/shiplog/styles/settings.css')?>">
 <link type="text/css" rel="stylesheet" href="<?autov('/plugins/shiplog/styles/fortress-card.css')?>">
 <link type="text/css" rel="stylesheet" href="<?autov('/plugins/shiplog/styles/notify-card.css')?>">
@@ -239,6 +240,17 @@ $slWin = function ($id, $title, $intro, $body) use ($slE, $slBtn, $L) {
         <div class="sl-lbl"><span id="sl-au-ct-lbl"><?=$slE($L['s_au_containers'])?></span><?=$slInfo($L['s_au_containers_desc'].' '.$L['s_au_pinned_desc'])?></div>
         <div class="sl-wide">
           <span class="sl-hint" id="sl-au-ct-hint"></span>
+          <div class="glim-empty" id="sl-au-ct-empty" hidden>
+            <span class="glim-empty-art" aria-hidden="true">
+              <svg viewBox="24 2 152 140" class="glim-art glim-art-scene" aria-hidden="true" focusable="false">
+              <g data-part="water"><rect x="30" y="128" width="140" height="7" rx="3.5" class="glim-art-fill-stone-shade"/><rect x="44" y="137" width="24" height="4" rx="2" class="glim-art-fill-detail"/><rect x="118" y="137" width="30" height="4" rx="2" class="glim-art-fill-detail"/></g>
+              <g data-part="hull" class="glim-art-l1"><clipPath id="sl-art-ship-c1"><path d="M28 92H172L162 122Q160 128 154 128H46Q40 128 38 122Z"/></clipPath><path d="M28 92H172L162 122Q160 128 154 128H46Q40 128 38 122Z" class="glim-art-fill-stone-shade"/><path d="M28 92H172L28 128Z" clip-path="url(#sl-art-ship-c1)" class="glim-art-fill-stone"/><rect x="46" y="104" width="7" height="7" rx="3.5" class="glim-art-fill-deep"/><rect x="60" y="104" width="7" height="7" rx="3.5" class="glim-art-fill-deep"/><rect x="78" y="106" width="80" height="4" rx="2" class="glim-art-fill-detail"/></g>
+              <g data-part="bridge" class="glim-art-l2"><rect x="36" y="52" width="40" height="42" rx="6" class="glim-art-fill-stone-shade"/><path d="M74.29 53.8A6 6 0 0 0 70 52H42A6 6 0 0 0 36 58V88A6 6 0 0 0 37.71 92.2Z" class="glim-art-fill-stone"/><rect x="42" y="60" width="28" height="10" rx="5" class="glim-art-fill-deep"/><rect x="48" y="34" width="14" height="20" rx="4" class="glim-art-fill-stone-shade"/><path d="M61.03 35.39A4 4 0 0 0 58 34H52A4 4 0 0 0 48 38V50A4 4 0 0 0 48.97 52.61Z" class="glim-art-fill-stone"/><rect x="48" y="40" width="14" height="4" class="glim-art-fill-detail"/></g>
+              <g data-part="container" class="glim-art-l3"><g class="glim-art-pop glim-art-idle"><path d="M122 4V30" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="glim-art-stroke-detail"/><rect x="92" y="30" width="60" height="36" rx="4" class="glim-art-fill-accent-shade"/><path d="M150.52 30.89A4 4 0 0 0 148 30H96A4 4 0 0 0 92 34V62A4 4 0 0 0 93.48 65.11Z" class="glim-art-fill-accent"/><rect x="100" y="34" width="3.5" height="30" rx="1.75" class="glim-art-fill-accent-shade"/><rect x="108" y="34" width="3.5" height="30" rx="1.75" class="glim-art-fill-accent-shade"/><rect x="116" y="34" width="3.5" height="30" rx="1.75" class="glim-art-fill-accent-shade"/><rect x="124" y="34" width="3.5" height="30" rx="1.75" class="glim-art-fill-accent-shade"/><rect x="132" y="34" width="3.5" height="30" rx="1.75" class="glim-art-fill-accent-shade"/><rect x="142" y="35" width="3" height="26" rx="1.5" class="glim-art-fill-detail"/><rect x="147" y="35" width="3" height="26" rx="1.5" class="glim-art-fill-detail"/></g></g>
+              </svg>
+            </span>
+            <p class="glim-empty-title"><?=$slE($L['s_au_ct_none'])?></p>
+          </div>
           <div class="sl-ct" id="sl-au-ct" role="group" aria-labelledby="sl-au-ct-lbl"></div>
           <input type="hidden" name="AUTOUPDATE_EXCLUDE_CONTAINERS" id="sl-au-skip" value="<?=$slE($auSkip)?>">
         </div>

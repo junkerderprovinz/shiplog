@@ -751,9 +751,9 @@
     var msg = "";
     if (loadState === "loading") msg = T.s_au_ct_loading;
     else if (loadState === "down") msg = T.s_unreachable + " " + T.s_unreachable_hint;
-    else if (!box.children.length) msg = T.s_au_ct_none;
     hint.textContent = String(msg || "").replace(/^[✓✗]\s*/, "");
     hint.hidden = !msg;
+    byId("sl-au-ct-empty").hidden = !!msg || box.children.length > 0;
   }
   (function () {
     var seen = {};

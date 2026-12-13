@@ -42,6 +42,15 @@
     notifications: "<svg viewBox=\"0 0 14 14\" fill=\"currentColor\" aria-hidden=\"true\" focusable=\"false\"><g> <path fill=\"currentColor\" fill-rule=\"evenodd\" d=\"M3.76302 0.3125c0.24163 0.336438 0.16476 0.80505 -0.17167 1.04667 -0.64676 0.46449 -1.17372 1.07619 -1.53736 1.78457 -0.36365 0.70838 -0.55354 1.49311 -0.55399 2.28938 -0.00023 0.41421 -0.33621 0.74981 -0.750425 0.74957C0.335362 6.18246 -0.000234425 5.84648 0 5.43227c0.000585794 -1.03423 0.247225 -2.05348 0.719545 -2.97356C1.19186 1.53863 1.87631 0.744126 2.71635 0.140825c0.33643 -0.241624 0.80505 -0.1647628 1.04667 0.171675Zm0.055 2.25552C4.66193 1.72411 5.80653 1.25 7 1.25c1.19347 0 2.33807 0.47411 3.182 1.31802 0.8439 0.84391 1.318 1.98851 1.318 3.18198v3.5c0 0.26522 0.1054 0.51957 0.2929 0.70711 0.1875 0.18749 0.4419 0.29289 0.7071 0.29289 0.2761 0 0.5 0.2239 0.5 0.5s-0.2239 0.5 -0.5 0.5h-11c-0.27614 0 -0.5 -0.2239 -0.5 -0.5s0.22386 -0.5 0.5 -0.5c0.26522 0 0.51957 -0.1054 0.70711 -0.29289C2.39464 9.76957 2.5 9.51522 2.5 9.25v-3.5c0 -1.19347 0.47411 -2.33807 1.31802 -3.18198ZM5.25 13.25c0 -0.4142 0.33579 -0.75 0.75 -0.75h2c0.41421 0 0.75 0.3358 0.75 0.75S8.41421 14 8 14H6c-0.41421 0 -0.75 -0.3358 -0.75 -0.75ZM11.2837 0.140825c-0.3365 -0.241624 -0.8051 -0.1647628 -1.0467 0.171675 -0.24164 0.336438 -0.1648 0.80505 0.1717 1.04667 0.6467 0.46449 1.1737 1.07619 1.5373 1.78457 0.3637 0.70838 0.5536 1.49311 0.554 2.28938 0.0002 0.41421 0.3362 0.74981 0.7504 0.74957 0.4142 -0.00023 0.7498 -0.33621 0.7496 -0.75042 -0.0006 -1.03423 -0.2472 -2.05348 -0.7195 -2.97356 -0.4724 -0.92008 -1.1568 -1.714584 -1.9968 -2.317885Z\" clip-rule=\"evenodd\" stroke-width=\"1\"></path> </g></svg>"
   };
 
+  // The picture of a card with no channel yet, in GlimStone's house style: a
+  // bell at rest on its plinth, its clapper swinging.
+  var EMPTY_ART =
+    '<svg viewBox="34 6 136 140" class="glim-art glim-art-scene" focusable="false">' +
+    '<g data-part="plinth"><rect x="63.6" y="139.92" width="83.2" height="6" rx="3" class="glim-art-fill-stone-shade"/></g>' +
+    '<g data-part="bell" class="glim-art-l1"><circle cx="100" cy="18" r="7" class="glim-art-fill-detail"/><clipPath id="glim-nc-empty-c1"><path d="M100 20Q66 20 64 62L60 98Q56 108 46 110H154Q144 108 140 98L136 62Q134 20 100 20Z"/></clipPath><path d="M100 20Q66 20 64 62L60 98Q56 108 46 110H154Q144 108 140 98L136 62Q134 20 100 20Z" class="glim-art-fill-stone-shade"/><path d="M46 20H154L46 110Z" clip-path="url(#glim-nc-empty-c1)" class="glim-art-fill-stone"/><rect x="40" y="106" width="120" height="13" rx="6.5" class="glim-art-fill-stone-shade"/><path d="M155.87 106.45A6.5 6.5 0 0 0 153.5 106H46.5A6.5 6.5 0 0 0 40 112.5V112.5A6.5 6.5 0 0 0 44.13 118.55Z" class="glim-art-fill-stone"/></g>' +
+    '<g data-part="clapper" class="glim-art-l2"><g class="glim-art-pop glim-art-idle glim-art-idle-x"><circle cx="100" cy="128" r="10" class="glim-art-fill-accent-shade"/><path d="M92.93 135.07A10 10 0 0 1 107.07 120.93Z" class="glim-art-fill-accent"/></g></g>' +
+    '</svg>';
+
   /* GlimStone's NOTIFY_PROVIDERS (@glimstone/core/notifyProviders) without
    * the marks, which notify-marks.js carries. The services keep their own
    * names in every language, and mail and webhooks go by the page's words. */
@@ -818,9 +827,9 @@
       el.textContent = '';
       var root = h('div', { class: 'glim-nc' });
       if (!list.length) {
-        var well = h('span', { class: 'glim-nc-empty-glyph', 'aria-hidden': 'true' });
-        well.innerHTML = GLYPHS.notifications;
-        root.appendChild(h('div', { class: 'glim-nc-empty' }, [well, h('p', { class: 'glim-nc-empty-title', text: t.nc_empty })]));
+        var art = h('span', { class: 'glim-empty-art', 'aria-hidden': 'true' });
+        art.innerHTML = EMPTY_ART;
+        root.appendChild(h('div', { class: 'glim-nc-empty' }, [art, h('p', { class: 'glim-nc-empty-title', text: t.nc_empty })]));
       }
       edits = {};
       switches = {};

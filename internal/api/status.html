@@ -46,7 +46,14 @@
   .suptoggle:hover{color:var(--txt);border-color:var(--dim)}
   .suptoggle[data-active="1"]{color:var(--mid);border-color:var(--mid)}
   .supmsg{font-size:11px;color:var(--dim2)}
-  .empty{color:var(--dim2);text-align:center;padding:60px}
+  .empty{display:flex;flex-direction:column;align-items:center;gap:12px;color:var(--dim2);text-align:center;padding:60px}
+  /* The house picture of no containers, in GlimStone's palette on this page's colours. */
+  .empty svg{display:block;width:8rem;height:auto}
+  .glim-art{--art-accent:#f5bd1f;--art-accent-shade:color-mix(in oklab,var(--art-accent) 76%,black);--art-stone:color-mix(in oklab,#393939,var(--txt) 30%);
+    --art-stone-shade:color-mix(in oklab,var(--art-stone) 55%,var(--bg));--art-deep:var(--bg);--art-detail:var(--dim)}
+  .glim-art-fill-accent{fill:var(--art-accent)}.glim-art-fill-accent-shade{fill:var(--art-accent-shade)}
+  .glim-art-fill-stone{fill:var(--art-stone)}.glim-art-fill-stone-shade{fill:var(--art-stone-shade)}
+  .glim-art-fill-deep{fill:var(--art-deep)}.glim-art-fill-detail{fill:var(--art-detail)}.glim-art-stroke-detail{stroke:var(--art-detail)}
   footer{max-width:1180px;margin:18px auto 0;padding:0 28px;color:var(--dim2);font-size:12px}
   /* On a phone each container becomes a card, its cells stacked under their column's name. */
   @media (max-width: 720px) {
@@ -109,7 +116,15 @@
     </tbody>
   </table>
 {{else}}
-  <div class="empty">No containers yet. The first poll is running, refresh in a moment.</div>
+  <div class="empty">
+    <svg viewBox="24 2 152 140" class="glim-art glim-art-scene" aria-hidden="true">
+    <g data-part="water"><rect x="30" y="128" width="140" height="7" rx="3.5" class="glim-art-fill-stone-shade"/><rect x="44" y="137" width="24" height="4" rx="2" class="glim-art-fill-detail"/><rect x="118" y="137" width="30" height="4" rx="2" class="glim-art-fill-detail"/></g>
+    <g data-part="hull" class="glim-art-l1"><clipPath id="sl-art-ship-c1"><path d="M28 92H172L162 122Q160 128 154 128H46Q40 128 38 122Z"/></clipPath><path d="M28 92H172L162 122Q160 128 154 128H46Q40 128 38 122Z" class="glim-art-fill-stone-shade"/><path d="M28 92H172L28 128Z" clip-path="url(#sl-art-ship-c1)" class="glim-art-fill-stone"/><rect x="46" y="104" width="7" height="7" rx="3.5" class="glim-art-fill-deep"/><rect x="60" y="104" width="7" height="7" rx="3.5" class="glim-art-fill-deep"/><rect x="78" y="106" width="80" height="4" rx="2" class="glim-art-fill-detail"/></g>
+    <g data-part="bridge" class="glim-art-l2"><rect x="36" y="52" width="40" height="42" rx="6" class="glim-art-fill-stone-shade"/><path d="M74.29 53.8A6 6 0 0 0 70 52H42A6 6 0 0 0 36 58V88A6 6 0 0 0 37.71 92.2Z" class="glim-art-fill-stone"/><rect x="42" y="60" width="28" height="10" rx="5" class="glim-art-fill-deep"/><rect x="48" y="34" width="14" height="20" rx="4" class="glim-art-fill-stone-shade"/><path d="M61.03 35.39A4 4 0 0 0 58 34H52A4 4 0 0 0 48 38V50A4 4 0 0 0 48.97 52.61Z" class="glim-art-fill-stone"/><rect x="48" y="40" width="14" height="4" class="glim-art-fill-detail"/></g>
+    <g data-part="container" class="glim-art-l3"><g class="glim-art-pop glim-art-idle"><path d="M122 4V30" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="glim-art-stroke-detail"/><rect x="92" y="30" width="60" height="36" rx="4" class="glim-art-fill-accent-shade"/><path d="M150.52 30.89A4 4 0 0 0 148 30H96A4 4 0 0 0 92 34V62A4 4 0 0 0 93.48 65.11Z" class="glim-art-fill-accent"/><rect x="100" y="34" width="3.5" height="30" rx="1.75" class="glim-art-fill-accent-shade"/><rect x="108" y="34" width="3.5" height="30" rx="1.75" class="glim-art-fill-accent-shade"/><rect x="116" y="34" width="3.5" height="30" rx="1.75" class="glim-art-fill-accent-shade"/><rect x="124" y="34" width="3.5" height="30" rx="1.75" class="glim-art-fill-accent-shade"/><rect x="132" y="34" width="3.5" height="30" rx="1.75" class="glim-art-fill-accent-shade"/><rect x="142" y="35" width="3" height="26" rx="1.5" class="glim-art-fill-detail"/><rect x="147" y="35" width="3" height="26" rx="1.5" class="glim-art-fill-detail"/></g></g>
+    </svg>
+    <p>No containers yet. The first poll is running, refresh in a moment.</p>
+  </div>
 {{end}}
 </main>
 <footer>ShipLog is read-only; apply updates in Unraid as usual. Risk is derived from the version jump; changelog summaries (when configured) are AI-generated and marked as such. Wrong or missing changelog link? Click <b>source</b> on a row to point it at the right GitHub repo, or at a changelog file such as CHANGELOG.md.</footer>
