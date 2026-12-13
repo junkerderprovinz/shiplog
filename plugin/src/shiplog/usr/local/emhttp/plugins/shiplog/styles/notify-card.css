@@ -67,7 +67,7 @@ html.tt-popups-on .glim-nc {
    every paragraph, so the title centres itself. */
 .glim-nc-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 144px; padding: 6px 24px; }
 .glim-nc-empty .glim-empty-art { display: inline-flex; }
-.glim-nc-empty .glim-empty-art > svg { display: block; width: 6rem; height: auto; overflow: visible; }
+.glim-nc-empty .glim-empty-art > svg { display: block; width: 96px; height: auto; overflow: visible; }
 .glim-nc .glim-nc-empty-title { margin: 0; color: var(--nc-dim); font-size: 14px; line-height: 20px; text-align: center; }
 
 /* A channel as GlimStone's ConnectionRow: a flat group on the well's surface

@@ -135,13 +135,17 @@ html:is(.Theme--white, .Theme--azure) .glim-art {
 .glim-art-l6 { --layer: 6; }
 .glim-art-l7 { --layer: 7; }
 
-/* An empty card: its picture where a glyph would stand, 6rem wide, over one
-   title in the muted text colour. */
+/* An empty card: its picture where a glyph would stand, as wide as GlimStone's
+   6rem slot, over one title in the muted text colour. The width is in pixels
+   because Unraid sets the root font to 10px. On the dark ramps the picture's
+   stone takes more of the text colour than a tile's, since a small body on a
+   card has no frame around it to stand out against. */
 .glim-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 16px 12px; text-align: center; }
 .glim-empty[hidden] { display: none; }
 .glim-empty .glim-empty-title { margin: 0; font-size: var(--tt-text-subline, 13px); line-height: 20px; color: var(--tt-text-dim, var(--alt-text-color, #8d8d8d)); text-align: center; }
 .glim-empty-art { display: inline-flex; }
-.glim-empty-art > svg { display: block; width: 6rem; height: auto; overflow: visible; }
+.glim-empty-art > svg { display: block; width: 96px; height: auto; overflow: visible; }
+html:not(.Theme--white, .Theme--azure) .glim-empty-art .glim-art { --art-stone: color-mix(in oklab, var(--art-cut) 56%, var(--art-deep)); }
 
 /* A moving part leans a degree off square: Firefox snaps a translation or a
    scale to whole pixels unless the transform is clearly rotated, and a picture

@@ -614,7 +614,7 @@ test("an empty list shows GlimStone's empty picture and one title over the foot 
   const css = fs.readFileSync(path.join(PLUGIN, 'styles', 'notify-card.css'), 'utf8');
   assert.match(css, /\.glim-nc \.glim-nc-empty-title \{[^}]*color: var\(--nc-dim\);[^}]*text-align: center;/, 'the title is muted and centres itself, since Unraid justifies every paragraph');
   assert.match(css, /\.glim-nc-empty \{[^}]*flex-direction: column;[^}]*min-height: 144px;/, 'an empty card is of one height, with room for the picture');
-  assert.match(css, /\.glim-nc-empty \.glim-empty-art > svg \{[^}]*width: 6rem; height: auto;/, 'the picture stands 6rem wide');
+  assert.match(css, /\.glim-nc-empty \.glim-empty-art > svg \{[^}]*width: 96px; height: auto;/, 'the picture fills a 96px slot');
   assert.doesNotMatch(css, /glim-nc-empty-glyph/, 'no glyph stands in for the picture');
   assert.match(css, /\.glim-nc-foot \{ display: flex; flex-wrap: wrap; justify-content: flex-end;/);
 });
