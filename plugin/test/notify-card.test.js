@@ -3,6 +3,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const fs = require('node:fs');
+const { glimstoneFile } = require('./glimstone-source');
 
 const PLUGIN = path.join(__dirname, '..', 'src', 'shiplog', 'usr', 'local', 'emhttp', 'plugins', 'shiplog');
 const card = require(path.join(PLUGIN, 'scripts', 'notify-card.js'));
@@ -103,10 +104,7 @@ test('a search narrows the tiles by name or kind, accents and hyphens aside', ()
 // read from its source: one entry to a line, the Shoutrrr words in a list.
 async function glimstoneCatalog() {
   const { version } = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', 'glimstone.json'), 'utf8')).targets.find((t) => t.name === 'plugin');
-  const url = `https://raw.githubusercontent.com/junkerderprovinz/glimstone/v${version}/packages/core/src/notifyProviders.ts`;
-  const res = await fetch(url);
-  assert.ok(res.ok, `${url} answered ${res.status}`);
-  const src = await res.text();
+  const src = (await glimstoneFile(version, 'packages/core/src/notifyProviders.ts')).body.toString();
   const words = (list) => [...list.matchAll(/"([^"]+)"/g)].map((m) => m[1]);
   const named = { SHOUTRRR: words(/const SHOUTRRR = \[([^\]]*)\]/.exec(src)[1]) };
   return [...src.matchAll(/^\s*\{ id: "([^"]+)".*\},?$/gm)].map(([line, id]) => {
