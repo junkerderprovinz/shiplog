@@ -168,24 +168,64 @@ func TestTheFortressCardIsGlimStonesOwnUnchanged(t *testing.T) {
 	}
 }
 
-// glimstoneFile reads path from GlimStone's tag v<version>, falling back to
-// the branch rel/<version> until that release is tagged.
+// glimstoneFile reads path from GlimStone's release version: at its tag, on
+// rel/<version> until it is tagged, and once the tag is gone because its
+// patches were folded into the next minor, at the commit npm names as the one
+// the version was published from.
 func glimstoneFile(client *http.Client, version, path string) ([]byte, string, error) {
+	raw := func(ref string) ([]byte, int, error) {
+		return get(client, "https://raw.githubusercontent.com/junkerderprovinz/glimstone/"+ref+"/"+path)
+	}
 	for _, ref := range []string{"v" + version, "rel/" + version} {
-		url := "https://raw.githubusercontent.com/junkerderprovinz/glimstone/" + ref + "/" + path
-		resp, err := client.Get(url)
+		body, status, err := raw(ref)
 		if err != nil {
 			return nil, ref, err
 		}
-		body, err := io.ReadAll(resp.Body)
-		_ = resp.Body.Close()
-		if resp.StatusCode == http.StatusNotFound {
-			continue
+		if status == http.StatusOK {
+			return body, ref, nil
 		}
-		if err != nil || resp.StatusCode != http.StatusOK {
-			return nil, ref, fmt.Errorf("%s: %s, %v", url, resp.Status, err)
+		if status != http.StatusNotFound {
+			return nil, ref, fmt.Errorf("GlimStone %s at %s answered %d", path, ref, status)
 		}
-		return body, ref, nil
 	}
-	return nil, "", fmt.Errorf("GlimStone has %s neither at v%s nor on rel/%s", path, version, version)
+	if head := publishedCommit(client, version); head != "" {
+		if body, status, err := raw(head); err == nil && status == http.StatusOK {
+			return body, head, nil
+		}
+	}
+	return nil, "", fmt.Errorf("GlimStone %s has no %s at its tag, on its rel/ branch or at the commit npm names", version, path)
+}
+
+// publishedCommit is the GlimStone commit npm records for @glimstone/core at
+// version, or "" if npm has none.
+func publishedCommit(client *http.Client, version string) string {
+	var meta struct {
+		GitHead string `json:"gitHead"`
+	}
+	body, status, err := get(client, "https://registry.npmjs.org/@glimstone/core/"+version)
+	if err != nil || status != http.StatusOK || json.Unmarshal(body, &meta) != nil {
+		return ""
+	}
+	return meta.GitHead
+}
+
+func get(client *http.Client, url string) ([]byte, int, error) {
+	resp, err := client.Get(url)
+	if err != nil {
+		return nil, 0, err
+	}
+	body, err := io.ReadAll(resp.Body)
+	_ = resp.Body.Close()
+	return body, resp.StatusCode, err
+}
+
+func TestAReleaseWhoseTagWasFoldedIsReadAtItsPublishedCommit(t *testing.T) {
+	client := &http.Client{Timeout: 30 * time.Second}
+	body, ref, err := glimstoneFile(client, "5.0.6", "packages/core/src/notifyProviders.ts")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if ref != "3027dc89cab744555f6011dbe78f40fb2e53dc04" || !bytes.Contains(body, []byte("NOTIFY_PROVIDERS")) {
+		t.Errorf("GlimStone 5.0.6 read at %s, %d bytes", ref, len(body))
+	}
 }
