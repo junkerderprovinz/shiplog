@@ -23,6 +23,7 @@ same `folder.view.Docker.page` → `scripts/docker.js` and `server/*.php` patter
 ```
 plugin/
   unraid/shiplog.plg          installer: fetch the .txz from the GitHub release, start the daemon
+  shiplog.plg                 4.0.9 bridge at the old address: installs the same release, then swaps in unraid/shiplog.plg
   pkg_build.sh                build the engine binary + package the .txz (+ sha256)
   spike/docker-tab-inject.js  the feasibility spike (paste-in-console; proven on a real box)
   src/shiplog/usr/local/emhttp/plugins/shiplog/
