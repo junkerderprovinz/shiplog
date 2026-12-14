@@ -136,8 +136,8 @@ jobs:
             || { echo "::error::SHA256 not written into shiplog.plg"; exit 1; }
           grep -qE "<!ENTITY version[[:space:]]+\"${ver}\">" plugin/unraid/shiplog.plg \
             || { echo "::error::version not written into shiplog.plg"; exit 1; }
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config user.name "junkerderprovinz"
+          git config user.email "jdp@braethoria.com"
           if git diff --quiet -- plugin/unraid/shiplog.plg; then
             echo "shiplog.plg already current, nothing to commit"
           else
