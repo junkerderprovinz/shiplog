@@ -334,7 +334,7 @@ find &plgPath; -maxdepth 1 -name '&slug;-*.txz' ! -name '&txz;' -delete 2>/dev/n
 -->
 <FILE Name="&plgPath;/&txz;" Run="/sbin/upgradepkg --install-new --reinstall">
   <URL>&pkgURL;/&txz;</URL>
-  <SHA256>819f71ac2573f49b5a7b3555c7102a91a050481237c996b538a0f07c8ea588bf</SHA256>
+  <SHA256>b2776f58dc254dec64122386d9669b92b7352cd0ac32f4477324f4f3d947da67</SHA256>
 </FILE>
 
 <!-- Post-install: (re)start the engine daemon immediately, no reboot needed. -->
