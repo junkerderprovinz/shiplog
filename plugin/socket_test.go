@@ -29,7 +29,7 @@ func TestEngineAndProxyShareTheSocket(t *testing.T) {
 		t.Error("status.php still reaches the engine over TCP")
 	}
 
-	plg, err := os.ReadFile("shiplog.plg")
+	plg, err := os.ReadFile("unraid/shiplog.plg")
 	if err != nil {
 		t.Fatal(err)
 	}

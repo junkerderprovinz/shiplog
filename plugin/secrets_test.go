@@ -63,7 +63,7 @@ func TestTheSettingsFileIsForRootAlone(t *testing.T) {
 	if !strings.Contains(page, `@chmod('/boot/config/plugins/shiplog/shiplog.cfg', 0600);`) {
 		t.Error("the settings page leaves the cfg as update.php created it")
 	}
-	raw, err := os.ReadFile("shiplog.plg")
+	raw, err := os.ReadFile("unraid/shiplog.plg")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -77,7 +77,7 @@ func TestTheSettingsFileIsForRootAlone(t *testing.T) {
 // TestUninstallTakesTheOpenRouterKey deletes the key with the plugin and
 // keeps the other settings, as before.
 func TestUninstallTakesTheOpenRouterKey(t *testing.T) {
-	raw, err := os.ReadFile("shiplog.plg")
+	raw, err := os.ReadFile("unraid/shiplog.plg")
 	if err != nil {
 		t.Fatal(err)
 	}

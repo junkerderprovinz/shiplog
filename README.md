@@ -119,7 +119,7 @@ In the Docker tab and the changelog window, the containers, release notes and vu
 On Unraid, install ShipLog from [Community Applications](https://ca.unraid.net/apps/shiplog-1lpuit5150ztw5). It is a plugin, not a container. You can also paste this address under **Plugins → Install Plugin**:
 
 ```
-https://raw.githubusercontent.com/junkerderprovinz/shiplog/main/plugin/shiplog.plg
+https://raw.githubusercontent.com/junkerderprovinz/shiplog/main/plugin/unraid/shiplog.plg
 ```
 
 The chips appear in the Docker tab after the first check. The settings are under **Settings → ShipLog**, where a GitHub token raises the rate limit for release notes, the auto-update is switched on and the status page opens.

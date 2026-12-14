@@ -22,7 +22,7 @@ same `folder.view.Docker.page` → `scripts/docker.js` and `server/*.php` patter
 
 ```
 plugin/
-  shiplog.plg                 installer: fetch the .txz from the GitHub release, start the daemon
+  unraid/shiplog.plg          installer: fetch the .txz from the GitHub release, start the daemon
   pkg_build.sh                build the engine binary + package the .txz (+ sha256)
   spike/docker-tab-inject.js  the feasibility spike (paste-in-console; proven on a real box)
   src/shiplog/usr/local/emhttp/plugins/shiplog/
@@ -57,7 +57,7 @@ plugin/pkg_build.sh 2026.06.15            # → plugin/out/shiplog-2026.06.15-x8
 ```
 
 The release workflow attaches the `.txz` to a `v<version>` GitHub release
-and injects its SHA256 into `shiplog.plg`. Users install by pasting the raw
+and injects its SHA256 into `unraid/shiplog.plg`. Users install by pasting the raw
 `shiplog.plg` URL into Unraid **Plugins → Install Plugin** (later: the CA plugins
 section).
 

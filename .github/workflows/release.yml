@@ -1,11 +1,11 @@
 name: Release
 
-# Cuts a plugin release from a v* tag. Unraid reads plugin/shiplog.plg from main
+# Cuts a plugin release from a v* tag. Unraid reads plugin/unraid/shiplog.plg from main
 # and checks the .txz against its <SHA256>, so version and hash on main change
 # only after the release asset is live. A failure before that leaves the
 # previous version advertised, and rerunning the tag finishes the release.
 #
-# To release, add a "### X.Y.Z" block to <CHANGES> in plugin/shiplog.plg and tag
+# To release, add a "### X.Y.Z" block to <CHANGES> in plugin/unraid/shiplog.plg and tag
 # vX.Y.Z on main. CI bumps <!ENTITY version>; bumping it by hand advertises the
 # version before its asset exists.
 #
@@ -85,9 +85,9 @@ jobs:
         run: |
           ver="${{ steps.v.outputs.version }}"
           awk -v v="### $ver" '$0==v{grab=1;next} grab&&/^### /{exit} grab{print}' \
-            plugin/shiplog.plg > release-notes.md
+            plugin/unraid/shiplog.plg > release-notes.md
           if [ ! -s release-notes.md ]; then
-            echo "::error::no '### $ver' block in plugin/shiplog.plg <CHANGES>; add it before tagging"
+            echo "::error::no '### $ver' block in plugin/unraid/shiplog.plg <CHANGES>; add it before tagging"
             exit 1
           fi
           # Unraid's changelog viewer mishandles '#', so the .plg keeps category
@@ -130,18 +130,18 @@ jobs:
           txz="plugin/out/shiplog-${ver}-x86_64-1.txz"
           sha="$(sha256sum "$txz" | awk '{print $1}')"
           echo "package sha256 = $sha"
-          sed -i -E "s#(<!ENTITY version[[:space:]]+\")[^\"]*(\">)#\1${ver}\2#" plugin/shiplog.plg
-          sed -i -E "s#<SHA256>[0-9a-fA-F]{64}</SHA256>#<SHA256>${sha}</SHA256>#" plugin/shiplog.plg
-          grep -q "<SHA256>${sha}</SHA256>" plugin/shiplog.plg \
+          sed -i -E "s#(<!ENTITY version[[:space:]]+\")[^\"]*(\">)#\1${ver}\2#" plugin/unraid/shiplog.plg
+          sed -i -E "s#<SHA256>[0-9a-fA-F]{64}</SHA256>#<SHA256>${sha}</SHA256>#" plugin/unraid/shiplog.plg
+          grep -q "<SHA256>${sha}</SHA256>" plugin/unraid/shiplog.plg \
             || { echo "::error::SHA256 not written into shiplog.plg"; exit 1; }
-          grep -qE "<!ENTITY version[[:space:]]+\"${ver}\">" plugin/shiplog.plg \
+          grep -qE "<!ENTITY version[[:space:]]+\"${ver}\">" plugin/unraid/shiplog.plg \
             || { echo "::error::version not written into shiplog.plg"; exit 1; }
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          if git diff --quiet -- plugin/shiplog.plg; then
+          if git diff --quiet -- plugin/unraid/shiplog.plg; then
             echo "shiplog.plg already current, nothing to commit"
           else
-            git add plugin/shiplog.plg
+            git add plugin/unraid/shiplog.plg
             git commit -m "ci: release v${ver}, pin version and package SHA256 [skip ci]"
             git pull --rebase origin main
             git push origin HEAD:main

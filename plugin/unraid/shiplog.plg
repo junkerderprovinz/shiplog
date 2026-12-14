@@ -1,0 +1,383 @@
+<?xml version='1.0' standalone='yes'?>
+<!DOCTYPE PLUGIN [
+  <!ENTITY name      "shiplog">
+  <!ENTITY slug      "shiplog">
+  <!ENTITY author    "Junker der Provinz">
+  <!ENTITY version   "1.7.0">
+  <!ENTITY launch    "Settings/shiplog">
+  <!ENTITY gitURL    "https://raw.githubusercontent.com/junkerderprovinz/shiplog/main/plugin/unraid">
+  <!ENTITY pluginURL "&gitURL;/&slug;.plg">
+  <!ENTITY pkgURL    "https://github.com/junkerderprovinz/shiplog/releases/download/v&version;">
+  <!ENTITY emhttp    "/usr/local/emhttp/plugins/&slug;">
+  <!ENTITY plgPath   "/boot/config/plugins/&slug;">
+  <!ENTITY txz       "&slug;-&version;-x86_64-1.txz">
+]>
+
+<PLUGIN name="&name;"
+        author="&author;"
+        version="&version;"
+        launch="&launch;"
+        pluginURL="&pluginURL;"
+        min="6.10.0"
+        support="https://forums.unraid.net/topic/199510-support-junkerderprovinz-shiplog/">
+
+<!-- The name is the lowercase slug, so Unraid finds the logo
+     (plugins/<slug>/images/<slug>.png) and the Plugins-tab description
+     (plugins/<slug>/README.md), which carries the display name. -->
+<ICON>
+/usr/local/emhttp/plugins/&slug;/images/&slug;.png
+</ICON>
+
+<CHANGES>
+Shows the changelog of your installed Docker containers, right in the Docker tab:
+what changed from your running image to the newest, with a risk badge and the
+known vulnerabilities. Optional AI summaries (Ollama, llama-swap or OpenRouter), alerts on
+Unraid, Discord, Matrix and more, and an auto-update that backs up first when
+your fortress has a backup app.
+
+### 1.7.0
+Calls between the members of your fortress are sealed with age and take a direct path over Yggdrasil, you can toss a coin over Lightning, and empty lists get pictures of their own.
+
+✨ **Added**
+- **Lightning under Bitcoin.** Open Crypto in the About card on the Info tab and pick Bitcoin. Lightning is the second network there, with the address junkerderprovinz@cake.cash, its QR code and a Copy button.
+- **The Components card lists Yggdrasil and age.** Each row shows the version this build carries and a link to its licence. Its (i) says what the program is for and where it works.
+
+🎨 **Design**
+- **Pictures for empty lists.** Until the first check finds a container, the auto-update list and the engine's status page show a ship waiting for its cargo. While no notification channel is set up, the Notifications card shows a bell. Both take your theme's colours and sway gently on the settings page unless motion is turned off.
+- **Built on GlimStone 5.0.6.** Outside a fortress, the Fortress card is an empty card like the others. It reads Not in a fortress yet, its (i) says what joining brings, and Enter phrase sits at its foot.
+- **Coins and networks read as buttons.** In the crypto window they rest as raised buttons, and the one you pick takes the accent with its sheen and halo. A screen reader names a coin by its ticker first.
+- **The Components card names every licence.** GlimStone shows its licence before its number like the other rows, and the programs ShipLog brings along follow in order of their names.
+- **Channel buttons stand off the lit row.** With TowerTorch, a notification channel's button under the pointer takes TowerTorch's raised accent, so an accent such as Sunflower stays visible.
+
+⚡ **Improved**
+- **Every call between the members of your fortress is sealed with age.** Each call ShipLog makes to another member, such as the backup before an auto-update or a notice it hands to TollRoll, is sealed for that member alone, and so is the answer. The keys are post-quantum hybrids made from the keys every member already holds, so nobody has to pair again.
+- **Members reach each other directly over Yggdrasil.** On the project relay and on a relay you host yourself, ShipLog links up with the other members over Yggdrasil and takes a direct path wherever your router allows it. A call tries your own network first, then Yggdrasil, and uses the relay only when neither gets through.
+- **Direct paths behind strict routers.** Many mobile networks and some home routers give every destination a port of its own, and ShipLog finds a direct path through most of them. Only two members that both sit behind such a router still talk through the relay.
+- **Fresh building blocks.** ShipLog runs on ParleyPort 1.5.2 for the fortress and the notifications and is built with Go 1.27.5. golang.org/x/crypto is at 0.60.0, and the Yggdrasil stack carries its MTU and shutdown fixes as upstream merged them.
+
+🐛 **Fixed**
+- **A digest-only auto-update accepts the newer image a moved tag brings.** When a tag such as `:latest` moved on between the check and the update, the run reported a failure and rolled the container back, although it ran a newer image. A patch, minor or major update still stops there and says the tag moved on, since the tag may point past what your settings allow. Thanks to @repires for the report and the fix ([#167](https://github.com/junkerderprovinz/shiplog/issues/167)).
+- **A member leaving no longer holds up a join.** If a member left your fortress while it was being asked about a newcomer, the newcomer waited out a 15 second timeout, and so did everyone joining after it. ShipLog takes that member's answer straight away.
+
+### 1.6.0
+ShipLog shows Unraid plugin updates in the Plugins tab, can write its AI summaries through OpenRouter, sends the updates of one check in a single message and moves to GlimStone 5.
+
+✨ **Added**
+- **Plugin updates in the Plugins tab.** Each plugin's version gets the changelog chip the Docker tab has, with a dot that is amber when an update waits, green when it's current, and grey when the newer release doesn't fit your Unraid or Unraid hasn't checked since boot. The chip opens the plugin's release notes, and Update now presses Unraid's own Update button, so ShipLog installs nothing by itself. Thanks to @repires for the idea and the work ([#153](https://github.com/junkerderprovinz/shiplog/pull/153)).
+- **The updates one check finds can arrive in a single message.** Turn on One message per check under Settings → ShipLog → Notifications → Update notices, and ShipLog sends them together, the riskiest first, each on its own line. A webhook or another channel that lists its events gets this message as `update.batch`, so add that event kind to it. Thanks to @repires for the idea and the work ([#150](https://github.com/junkerderprovinz/shiplog/issues/150)).
+- **Lowest risk to announce.** An update below the risk you pick still shows in the Docker tab but sends no message, while an update of unknown risk always goes out. The message follows once a later check finds the update at the risk you picked.
+- **The Update notices card names TollRoll.** While TollRoll is your fortress's hub, the card says so. TollRoll takes each update on its own and sends it its own way, and the lowest risk still applies.
+- **OpenRouter for AI summaries.** Under Settings → ShipLog → Sources, pick Local (Ollama or llama-swap, the default) or OpenRouter with a model from its public list and an API key. A note beside the choice says what leaves your server with OpenRouter: the changelog text, the image name and the running and new version. Thanks to @repires for the idea.
+- **OpenRouter falls back past a busy free model and keeps its summaries.** Several models separated by commas are tried in order, and a list of only free models ends with openrouter/free. A summary stays from one check to the next while the notes and the model stay the same, so a free model's daily allowance lasts. Thanks to @repires for the report and the fix ([#154](https://github.com/junkerderprovinz/shiplog/issues/154)).
+- **Two checks that answer apart.** One asks OpenRouter whether it takes the key and lists the model, the other runs one small real summary. Each names what went wrong: a refused key, no credit left, a model that isn't offered right now, rate limiting or no connection.
+- **The key stays on your server.** ShipLog keeps it in a file on the flash drive that only root can read, and the page shows only its last four characters. The key goes to openrouter.ai alone, never into a URL, a log line or an error, and uninstalling ShipLog deletes it.
+- **A Version card on the Info tab.** It shows ShipLog's number and where its updates stand, as Unraid's Plugins tab sees them, and says Not checked yet until Unraid has looked once. Check for updates runs the same check, and once a new version is out, What's new opens its notes and a button takes you to the Plugins tab.
+- **A Components card.** GlimStone, the design system ShipLog is drawn with, has its row there, with an (i) that says what it is.
+- **Each notification channel switches on and off in its row,** next to Send a test, Edit and Remove, and flipping it saves right away. A test also works on a channel that is switched off and shows its result on the button and in the channel's line. A switch the service refuses opens the channel's form with the reason.
+
+🎨 **Design**
+- **Built on GlimStone 5.0.0.** With TowerTorch, the risk badges in the changelog window show their colour as a soft wash under text of the same colour, with a small dot, and critical, unmaintained and demoted badges follow suit. A check's result on its button is a wash too, and a button you can't press yet dims only its words.
+- **Notification channels as connection rows.** Each channel is one row as in the other apps of the house: the service's logo on its tile, the name, what it sends and where, then its switch and buttons. Edit opens the channel in a window that keeps its buttons in one row and puts a long test result on a line of its own.
+- **An empty list of notification channels shows a bell in its own well,** as tall as any other empty card.
+- **The Info tab has the four cards of the other apps of the house,** in their order: Version, Components, Help and About.
+- **Version numbers are plain text that opens the newest release.** Each number on the Info tab takes the accent's ink under the pointer and opens its project's newest release, and a build that is not a release says so and links nowhere. A long number, such as a test build's, moves under ShipLog's name on a phone.
+- **Labels keep their shapes.** The bottom of a g, p or y stays whole in tile names and on the Help and About buttons, Arabic letters keep their tails, and a logo drawn to the edge of its tile keeps its soft edge.
+
+⚡ **Improved**
+- **Vulnerabilities with a fix stand apart from those without one.** The chip on the Docker tab counts the critical and high ones a fixed version exists for and adds the rest dimmed beside them, as in "· 3 no fix yet". Only the first kind colours the chip, so a chip with nothing but unfixed ones stays a quiet grey.
+- **Both numbers wherever vulnerabilities show.** The changelog window lists the ones with a fix first and tags the others "no fix yet", and the status page and the notifications give both counts. A flaw the update closes counts as fixed, even when the database knows no fixed version, as when the newest image drops the package.
+- **The fortress and notification parts come from ParleyPort 1.3.9.** Your fortress, your notification channels and your settings carry over as they are, and Unraid's notifications show a grouped message on one line.
+- **ShipLog is an Unraid plugin only.** The Docker image for other hosts is gone, and the plugin works as before.
+- **Picking a model from the list adds it to the models already in the field** instead of replacing them.
+
+🐛 **Fixed**
+- **Changelog files come only from the public internet.** A changelog source can no longer point ShipLog at an address in your own network or on the server itself. A source like that, saved earlier, is skipped and named once in the log.
+- **Your GitHub and Docker Hub tokens stay private.** The checks on the settings page sent them in a URL, which ends up in the web server's access log, and they travel in the body of a request instead. The settings file that holds them is readable by root alone, and installing ShipLog corrects a file that was readable by everyone.
+- **ShipLog starts even when its data folder is mounted a little late.** If the folder wasn't there yet when the array finished starting, ShipLog stayed stopped until the next array start. It waits up to a minute for the folder. Thanks to @repires for the report and the fix ([#157](https://github.com/junkerderprovinz/shiplog/issues/157)).
+- **The CA Auto Update warning shows only when it updates containers too.** It appeared whenever CA Auto Update was installed, also when it only updated plugins, and it says what to do. Thanks to @repires for pointing it out ([#152](https://github.com/junkerderprovinz/shiplog/issues/152)).
+- **The backup before an update reaches the backup app while it reconnects, and runs only once.** A request to a backup app that had just joined again or changed its name could fail, and a request whose answer got lost could start a second backup.
+- **A channel you remove comes back when the save fails.** It vanished from the page although nothing was saved.
+- **The status page fits a phone.** On a narrow screen each container becomes a card with its versions, risk and changelog stacked, so nothing scrolls sideways. The field for a changelog source stays folded until you click **source**.
+- **No underline on the Docker tab chips.** Unraid underlined the changelog and vulnerability chips, the Update all button and the buttons in the changelog window under the pointer.
+- **Buttons on the settings page fit their labels.** With TowerTorch's reactive or glyph-only labels, the channel card's buttons stopped the script that sizes the page's labels, so the other buttons kept their plain width and showed no tip.
+
+🌐 **Translations**
+- **Every new text in all 26 languages,** with clearer wording for the update notices in Romanian, Chinese, Korean, Finnish, Hungarian, Spanish, Portuguese, Russian and Ukrainian. Hebrew uses the same word for a session as the other apps.
+
+### 1.5.0
+ShipLog names the known vulnerabilities in your running images, can hand its notifications to TollRoll, and checks a new container within a minute.
+
+✨ **Added**
+- **Known vulnerabilities of running images.** ShipLog looks up the packages of each running image in the open vulnerability database at osv.dev, and only package names and versions leave your server. A chip beside the container on the Docker tab counts the known critical and high ones, and the changelog window lists them, says when they were checked and how many the newest image closes. The check is on by default and can be switched off under Settings → ShipLog → Updates → Known vulnerabilities.
+- **An update that closes a critical vulnerability moves its risk badge up a step.** The changelog window and the auto-update summary name what it closes.
+- **The status page and notifications name the known vulnerabilities** of a container.
+- **Advice when no update closes them.** The changelog window suggests asking the project for a fixed image or switching to another tag or image.
+- **A new channel card on the Notifications tab.** You add a channel from the services' tiles: Unraid, Discord, Slack, ntfy, Gotify, Matrix, Apprise, email over SMTP and webhooks. Each channel has its own switch, a choice of what it sends and a test that works before you save, and the channels you had come along as they are.
+- **Notifications through TollRoll.** When a TollRoll in your fortress takes over the notifications of its apps, ShipLog hands its messages to it, and the Notifications tab says so. TollRoll hears when a container runs the update a message offered, and if TollRoll stops taking messages, ShipLog's own channels send again.
+- **Discord on the Help card.** The card offers GitHub and the ShipLog Discord server in place of the forum.
+
+🎨 **Design**
+- **GlimStone 4.6.0.** Buttons, tabs and tiles light in a soft tint of your accent under the pointer, and quiet buttons keep their label readable on it. With TowerTorch they take its hover colour, like TowerTorch's own rows and buttons.
+- **Open dropdowns come from TowerTorch.** With TowerTorch, a list on the settings page opens as plain rows with a check on the chosen option, drawn the way TowerTorch draws its own.
+- **A focus ring you can see.** Keyboard focus is a solid ring in the accent's ink instead of a faint halo, 2px wide and 3px when your system asks for more contrast.
+- **Placeholders you can read.** The hint in an empty field reaches 4.5:1 contrast on every background.
+- **Reactive buttons keep their width.** In TowerTorch's reactive mode, the buttons in the coffee, PayPal and crypto windows and in the changelog window are as wide as their glyph and words, and the words open inside them instead of the button growing under the pointer.
+
+⚡ **Improved**
+- **Vulnerabilities count as your distribution rates them.** A distribution's own priority for a flaw comes before the raw CVSS score. Packages built from the kernel are left out, since a container runs the host's kernel.
+- **The reason for a risk badge in your language, in full.** The changelog window gives it in your Unraid's language on a line of its own under the version and the buttons, so a longer translation is never cut short.
+- **Unraid's leftover update entry, explained.** When Unraid still lists an update the container already runs, the changelog window says so and tells you to click Check for Updates at the bottom of the Docker tab.
+- **Screen readers announce the changelog window as a modal dialog** and leave the page behind it alone.
+
+🐛 **Fixed**
+- **A new or recreated container gets its changelog chip right away.** A container installed from a template, or one Unraid recreates under a new ID after an update, used to wait for the next sweep. ShipLog checks it as soon as it starts, and a look once a minute catches any start it missed. Thanks to @repires ([#131](https://github.com/junkerderprovinz/shiplog/issues/131), [#130](https://github.com/junkerderprovinz/shiplog/issues/130)).
+- **The changelog chip shows on containers in folders.** A folder plugin rebuilds the rows of the containers it groups, and the rebuilt rows lost the chip. ShipLog tags such a row again. Thanks to @repires ([#124](https://github.com/junkerderprovinz/shiplog/issues/124), [#123](https://github.com/junkerderprovinz/shiplog/issues/123)).
+- **A fresh install from Community Applications goes through again.** Its first step tidied old packages in a folder a new install does not have yet, and the failed lookup stopped the install. Thanks to @Revan335 ([#117](https://github.com/junkerderprovinz/shiplog/issues/117)).
+- **golang.org/x/net 0.63.0.** It closes the 17 advisories a security scan found in ShipLog's engine, among them a denial of service in the HTML parser.
+- **The fortress kit is at 1.0.5.** An app holding the phrase could announce an address that sent ShipLog's direct call to another page of a host on your network, and the call always goes where it belongs now. Two apps that first meet while one of them restarts find each other again, and the home network service starts on a host with a single network interface.
+
+🌐 **Translations**
+- **The vulnerability texts, the channel card and the TollRoll note** are there in all 26 languages.
+- **The Help sentence names GitHub and Discord in all 26 languages**, and French readers are addressed with tu.
+
+### 1.4.0
+ShipLog moves into the fortress: a backup before every auto-update, and a way back when one goes sideways.
+
+✨ **Added**
+- **Every auto-update is backed up first.** When ShipLog is in a fortress with a backup app on the same server, it asks that app to back up each container before the update and waits until the backup is done, 30 minutes at most by default. If the backup fails or the app doesn't answer, the update waits and ShipLog tells you why. For a container that needs no backup, turn on Update without a backup in its ShipLog window.
+- **A failed auto-update goes back to the old image.** If the new image fails its check, turns unhealthy or stops, ShipLog points the template at the old image and recreates the container from it. Your appdata stays as it is, and the message names the backup from before the update. Without a backup app in your fortress, auto-updates run as they always did.
+- **ShipLog joins your fortress with the phrase.** The Fortress tab, just above Info, takes the twelve words, and ShipLog keeps only its own keys, never the phrase. When the fortress gets a new phrase, ShipLog follows along, and if it can't, the card asks you for the new words.
+- **You can take another app out of your fortress.** The Fortress card lists the other apps, each with Remove, and ShipLog then offers to change the phrase in an app that keeps it. Until you do, your fortress takes no new app and the card names the apps you removed.
+- **The fortress looks the same in every plugin.** ShipLog, TowerTorch, FireSquire and TollRoll share one fortress card in a Fortress tab of their own. From there ShipLog can also leave the fortress and show how another plugin is doing, and the backup app can go by any name, since ShipLog finds it by the server it runs on.
+- **ShipLog tells the other apps of your fortress how it is doing.** Members can read how many containers have an update, which are a major jump or a breaking change, and how the auto-update is going, and nobody else can. At home they reach ShipLog directly on a port that lets in fortress members only, and Open on ShipLog's card in another app shows it all in a window.
+- **Other apps of your fortress can have ShipLog update containers.** A maintenance plan names the containers it wants, or none for every container with an update, and ShipLog updates them one at a time with the same backup and rollback. A backup app can also ask which containers ShipLog's auto-update looks after, so the two never update the same one.
+- **Each release gets its own card in the changelog window,** headed by its version, with its date beside it and a link to its page in the corner.
+- **Longer AI summaries that cover the whole jump.** When an update skips releases, the summary reads every one of them and lists up to ten changes, each with a sentence on what it means for the container. A container on a rolling tag such as `latest` is summarised from its newest release, since its recent releases can belong to other channels.
+
+🎨 **Design**
+- **GlimStone 4.4.1.** Update now and Update all show the two arrows of the sync glyph. With TowerTorch, the links in the changelog window and the buttons in the coffee, PayPal and crypto windows take the accent under the pointer, and a colour of their own under its rainbow. A held or rolled back update shows in warning orange, and the badges keep readable text on every accent.
+- **Ready for OLED screens.** When TowerTorch puts its dark look on true black, the changelog window and the coffee, PayPal and crypto windows step down with it.
+- **The versions at the top of the changelog window are larger,** with the newest version in bold.
+- **The auto-update switch in the changelog window only shows while the scheduled auto-update is on.**
+
+⚡ **Improved**
+- **Saving says so.** A switch in the changelog window shows Saved for a moment. With TowerTorch, a setting that couldn't be saved tells you why in a toast.
+- **Fewer, more useful notifications.** An update that auto-update will apply anyway appears only in its run summary. Critical updates and updates auto-update will not apply still notify you straight away.
+- **Notifications have a file of their own.** On its first start, ShipLog moves your Matrix, Apprise and Unraid settings from shiplog.cfg to notify.json next to it. A channel that was only partly filled in comes over switched off, so nothing you typed is lost.
+- **A message that does not get through is tried three times.** ShipLog no longer follows a redirect to another host, because the request can carry your token.
+- **Unraid shows a failed update as a warning,** both for an auto-update run in which an update failed and for an update that did not apply. Apprise messages carry a title.
+- **`latest` follows releases.** The container image's `latest` tag is always the newest release, the tip of development is published as `edge`, and each release also gets version tags.
+- **Made for TowerTorch 1.4.1 and newer.** ShipLog follows TowerTorch's new internal names, so please update both together to keep the shared look.
+
+🐛 **Fixed**
+- **Only the Unraid web UI reaches ShipLog's engine.** The engine answered on port 8484 to anyone on your network without a login, so any device there could start a check or change a changelog source. It listens on a local socket, the Docker tab, the settings page and the status page reach it through your Unraid login, and the port setting is gone.
+- **Auto-update keeps your containers.** If a container is missing after Unraid's update script has run, or disappears a few minutes later, ShipLog recreates it from its template. A container that was running is started again, and a stopped one stays stopped.
+- **The update script's output goes to the log** whenever an update does not go through cleanly, so a failed update can be traced.
+- **Built with Go 1.27.4.** Release builds had used the older Go version named in go.mod, and the new one brings Go's fix for a crash in its web server.
+- **No more false critical alerts on a rebuild.** An image rebuilt without a new release could turn critical because of a word in older release notes. When the running version is unknown, ShipLog reads only the notes of a version the image is proven to be.
+- **Notifications name only a version they can vouch for.** A rebuilt image reads New image for latest instead of naming a release it does not contain, and the changelog window's header follows the same rule. A rolling tag whose version is unknown shows the tag, not the newest release.
+- **ShipLog comes back after a reboot without network.** Installing ShipLog removed its own package from the flash drive. Unraid installs every plugin again at boot, often before the network is up, so ShipLog went missing.
+- **The settings page saves again.** A name clash in the crypto window kept the page from saving anything once it had loaded.
+- **The name in the banner reads on a phone.** Below 600 px it runs across the watermark instead of shrinking to two letters.
+- **The AI model chip reads again with TowerTorch.** Beside Summary it showed grey on the accent colour, and it takes the badge's text colour now.
+
+🌐 **Translations**
+- **The notification help and the new fortress, backup and rollback texts** are there in all 26 languages.
+- **The same words as the other apps.** Fortress, phrase, member and backup read the same in ShipLog as in the rest of your fortress, in every language.
+
+### 1.3.0
+ShipLog warns you about apps that have reached a dead end, gets a new settings page that saves as you go, and makes sure an update really landed. Many of these changes started in @nphil's fork, tests included. Thank you!
+
+✨ **Added**
+- **Discontinued apps get a warning.** When an app's template was pulled from Community Applications, its image was deleted from the registry or its source repository was archived, a red Discontinued button replaces the changelog chip in the Docker tab. Click it for the reason and the last changelog, and a single notification goes out when an app first turns discontinued. ShipLog checks removals against Community Applications' own catalog and counts one only when it holds over two crawls, so a renamed listing or a network hiccup never flags anything.
+- **Apps deprecated in Community Applications get an amber button.** Some apps are hidden from search with a note that points at a better maintained alternative, while they still install and update. Their chip turns into an amber button, the milder of the two warnings, and the changelog window shows the note.
+- **Only apps Community Applications lists get its verdicts.** A self-built app, a container without a template, or one with your own changelog source is never called discontinued for being missing from the catalog. A renamed or multi-instance container is found by its repository and template, and an app from a template repository that moved is looked up by its image. Thanks to @nphil for finding and fixing part of this.
+- **A mute switch for the warning.** On the status page, next to **source**, you can silence the Discontinued warning for an image for good, whatever triggered it.
+- **A changelog file can be the changelog source.** Some projects keep a CHANGELOG.md or History.txt instead of GitHub releases. Click **source** on the status page and paste the file's URL, and the changelog window shows the sections between your running and the newest version. Thanks to reinv for the idea.
+- **Leave single containers out of the auto-update.** Switch them off under Settings → Updates → Containers or in a container's changelog window. An excluded container shows an Auto-update off pill next to its chip, and the auto-update log lists it as skipped.
+- **Summaries from llama-swap or any OpenAI-compatible server,** such as LM Studio or vLLM, with a Check button in the settings. Without a llama-swap URL, Ollama works as before.
+- **Private images resolve** with the registry logins in Docker's config.json, the same logins Unraid's own update check uses.
+- **A hint for pinned version tags.** A container pinned to a version tag gets a blue hint when a newer version exists, since pulling the same tag again cannot reach it, and the hint tells you to change the tag.
+- **Apprise as a notification channel.** Enter the address of an Apprise API server or an Apprise URL on the Notifications tab and send a test message. ShipLog then sends the same messages as to Matrix, which reaches more than 100 services.
+- **Coffee, PayPal and crypto windows in the page.** The giving buttons on the Info tab open a window inside the settings page instead of a new tab, with each coin's logo in its own colour.
+
+🎨 **Design**
+- **A new settings page** on GlimStone 3.8.0, laid out like TowerTorch's: tabs on the left, cards with a title badge, the label on the left and the control on the right. A banner with the logo heads the page, and the Info tab has Version, Help and About cards, with the Version card naming ShipLog's and GlimStone's versions.
+- **Settings save as you change them.** Done and Apply are gone. A switch saves at once and springs back if saving fails, a text field saves shortly after you stop typing, and the engine picks up the change without a restart.
+- **Glyphs on the settings page and in the changelog window.** Buttons, links and warnings show a glyph where they had a text arrow or symbol. With TowerTorch, buttons follow its label mode, and the pulse, the scrolling line and the fade behind the window stop when its Motion is set to Off.
+- **The changelog window matches TowerTorch's own update window.** With TowerTorch, every section sits on its own card with a filled accent badge for a title, set on the card's top edge like a form legend, and nothing draws a border line. The window follows TowerTorch whenever its theming is on, and stays light in a light theme.
+- **A tidier header in the changelog window.** Update now and Repository always sit at the top right, a critical badge shows its warning triangle alone, and a long risk reason scrolls instead of being cut short.
+- **A new logo**, an anchor in a silver ring that reads on light and dark themes. It shows on the settings page, in the Unraid menu and in the Community Applications icon.
+- **A shorter README** with new pictures of the changelog window and the status page, and buttons to install ShipLog from Community Applications or download the source.
+
+⚡ **Improved**
+- **Auto-update leaves a container alone when it already runs the newest image,** and a dry run that only skipped excluded containers says it was a dry run.
+- **The Docker tab stays responsive during an update.** ShipLog gathers bursts of page changes into one pass, so a streaming update log no longer adds work on a busy tab.
+
+🐛 **Fixed**
+- **No more phantom updates.** Whether a container has an update depends only on the image behind its own tag. ShipLog used to compare against the highest version tag in the registry, which was often an old date tag, a beta channel or a label inherited from the base image.
+- **An update counts as done only when the container runs the new image.** Unraid's update script ends without an error even when the pull fails, so auto-update reported the same container as updated night after night. ShipLog checks the running image after every update, from auto-update or the Docker tab, and notifies you of a miss.
+- **A critical badge needs a new version.** A rebuild of the same version, or a note from a release you already run, could turn an update critical. ShipLog reads breaking-change wording only in releases newer than the one you run.
+- **A pulled but not yet applied update keeps its badge.** Docker lists such a container by image ID only, so ShipLog reads the image name from the container's own settings.
+- **A `v` or `release-` prefix counts as the same version,** so ShipLog no longer offers an update to the release you already run.
+- **A version label inherited from an Ubuntu base image no longer passes for the app's version.**
+- **A stale update verdict is explained.** When Unraid still lists an update that ShipLog already saw installed, the changelog window says so, and for an image without a source repository it says where to set one.
+- **The Docker Hub login reaches the engine.** The username and token from the settings never got there, so Docker Hub images stayed on the anonymous rate limit.
+- **The engine survives a quick restart.** It could exit because the previous instance still held the database, and it waits for the lock now.
+
+🌐 **Translations**
+- **Every new text in the settings, the Docker tab and the changelog window** is there in all 26 languages, including Repository.
+
+### 1.2.0
+ShipLog spots breaking changes and rates them critical, can send its alerts through Unraid's own notifications, and finds a real changelog for many more containers.
+
+✨ **Added**
+- **A critical risk level for breaking updates.** When a release note flags a breaking change, such as a required database migration or a dropped API, ShipLog marks the update critical with a red badge, even on a rolling `:latest` tag. A critical update raises an Unraid alert, the level above a major update's warning, so a swap like Immich moving from pgvecto.rs to VectorChord no longer slips past.
+- **Native Unraid notifications.** Turn them on under Settings → Notifications, and ShipLog also sends its alerts through Unraid's own notification system, which reaches every agent you set up there, such as email, Discord or Telegram. Off by default, a community request.
+- **Ignore third-party containers.** Under Settings → General, ShipLog can track only containers created from an Unraid template and skip anything started by Docker Compose, Dockhand or a plain `docker run`, the same distinction CA Auto Update makes. Off by default, a community request.
+- **Never if changelog mentions.** A comma-separated word list, such as "breaking, migration required", stops an otherwise eligible auto-update when the pending release notes contain one of the words. Blocked updates still show in the run summary, in a dry run too, so you can watch the switch work before you trust it. A community suggestion.
+- **Override the changelog source per image.** On the status page, click **source** on a row and point it at the right GitHub repository when an image's label names a packaging wrapper, a base image or nothing at all. ShipLog checks the repository when you save, so a typo is caught right away.
+
+🎨 **Design**
+- **The settings page looks native to Unraid** by default, with Unraid's own font, inputs and buttons. With TowerTorch installed it turns into cards, wells, pill tabs and toggles in your accent colour.
+- **Help behind an (i).** Each field's help text sits behind a small info icon next to its label, the same as in the other plugins, and stays visible when scripting is off.
+- **Token and password fields** carry a reveal eye inside the field, are as wide as every other field, and have their check button on the line below.
+- **The silent-update spinner is easy to see,** with a translucent white veil over the container's logo and a ring with more contrast.
+
+⚡ **Improved**
+- **The changelog covers the whole jump.** It spans every release between your running version and the newest, newest first, so the release in between that carries the breaking note shows up too. Rolling images and digest-only updates show the five most recent releases, each with its tag and date.
+- **Changelogs load far more reliably.** ShipLog fetches each repository's release list once and caches it, so a scan over many containers barely touches GitHub's limit of 60 anonymous requests an hour. When the limit is reached anyway, the changelog window says so and points you to the GitHub token field.
+- **More containers show a real changelog.** Containers on a bare image ID, a locally built image or a digest pin read the image's source label, and the template's Project link joins the chain after your own override and ShipLog's curated list.
+- **More images know their source out of the box,** among them Redis, MariaDB, Ollama, MinIO, jlesage FileBot and HandBrake, Storj, Nginx Proxy Manager, MySpeed and ClamAV. Common LinuxServer apps such as Radarr, Sonarr, Lidarr, Prowlarr, Readarr, Whisparr and Bazarr point at their upstream project instead of the wrapper's log.
+- **A version-only row links to the releases page** of the source repository instead of a compare link that often failed.
+- **Uninstalling keeps your version history** in /mnt/user/appdata/shiplog, so a reinstall picks up where it left off. The removal message says where the folder lives if you want it gone.
+
+🐛 **Fixed**
+- **The settings page uses Unraid's font** instead of forcing its own.
+- **The changelog window keeps tight corners** when TowerTorch's shape is set to pill, at most 14px, like the other TowerTorch popups.
+- **Gone containers leave the list.** A container recreated with a new ID, or removed, no longer leaves a stale row behind.
+- **The changelog window keeps its size.** It grew by a couple of pixels each time you opened it.
+- **No start message in Unraid's footer.** The engine's start line goes to the ShipLog log only, and real errors still show.
+- **Changelogs render as formatted text,** with headings, bold, code, links and lists, and stray HTML entities no longer show literally. Everything is escaped first, so no HTML from upstream runs in the page.
+
+🌐 **Translations**
+- **The new settings and messages** are there in all 26 languages.
+
+### 1.1.0
+ShipLog can update your containers for you on a schedule, only up to the level you allow, and it speaks your Unraid language.
+
+✨ **Added**
+- **Scheduled auto-update, gated by version level.** Pick Patch, Minor or Major, and ShipLog applies updates up to that level daily at a set time, once at boot or every few hours or days. Tags without a version are never touched, rolling `:latest` moves have their own switch, and a dry run only reports what would update. Each update goes through Unraid's own update path, so the container comes back exactly as after a manual update.
+- **Update now and Update all.** The changelog window gets an Update now button, and an Update all (N) button sits left of the Basic/Advanced toggle whenever updates are pending. Both press Unraid's own update, so ShipLog itself never writes to the Docker socket.
+- **Ask before updating and Silent update.** With the question off, an update starts right away, and Silent update hides Unraid's download log window and shows a spinner over the container's logo until it finishes. Both apply to ShipLog's buttons and Unraid's own update controls, and with the question on you get Unraid's prompt untouched.
+- **A warning when CA Auto Update is installed too,** so you don't arm both and update your containers twice.
+- **The installed version, not just "latest".** ShipLog reads the version an image declares about itself and remembers each container's running version once the digest proves it. A rolling `:latest` container shows a real jump such as 1.7 → 1.8.
+- **Docker Hub credentials.** An optional username and token lift Docker Hub's rate limit, so docker.io images show a version and changelog, with a Check button to test them.
+- **Checks and helpers in the settings.** The GitHub token has a Check button that shows your hourly limit, Ollama has an Autodetect button that also finds it in a container, and every token field has a Show switch. An engine status line works over the myunraid.net address too.
+- **Folder View 3 support.** The changelog chip finds containers that Folder View groups into folders.
+
+🎨 **Design**
+- **A new logo.** A gold anchor in a double ring reads on every Unraid theme, in the Plugins tab with ShipLog's name and description, in the Settings menu, on the settings page and on the status page.
+- **A settings page in tabs:** General, Updates, Notifications and Sources, on a flat, borderless look with cards set apart by a lighter fill.
+- **Buttons follow Unraid's theme.** Update now and Repository use Unraid's accent, an orange outline that fills on hover, and the switches use it too. Enable is an on/off switch labelled in your Unraid language.
+- **A risk dot you can read at a glance.** Green is up to date, orange a minor update, red a major one, and grey means ShipLog could not resolve a version. A rolling `:latest` update is graded by its real version jump.
+- **Dates read DD.MM.YYYY,** and installing or removing ShipLog prints its ASCII banner.
+
+⚡ **Improved**
+- **ShipLog agrees with the Docker tab.** Its update verdict follows Unraid's own status for each container, and ShipLog adds the version, changelog and risk on top.
+- **Kinder to registries.** ShipLog caches tokens, looks up an image shared by several containers once, and backs off a registry that rate-limits while keeping its last known result. ShipLog reuses your GitHub token for ghcr.io and lscr.io, and a ghcr.io image finds its changelog even without a source label.
+- **The changelog shows the pending release's own notes,** which takes fewer calls and so shows something more often.
+- **Clearer logs.** A GitHub rate limit is logged once with its cause and fix, and an empty AI summary logs the exact reason.
+- **A clean uninstall.** Removing ShipLog stops the engine and removes its package, files and version history, and keeps your settings on the flash drive.
+
+🐛 **Fixed**
+- **Pinned and local images show what they are.** A digest-pinned container shows a neutral pinned state, a locally built image is labelled local instead of matching a stranger's Docker Hub repository, and an image pulled through a mirror shows no phantom change.
+- **ShipLog survives a reboot.** The engine waits until the array is mounted, so its version history is kept and it can't hold up the user share.
+- **The settings page and changelog window always load.** Files built on Windows had line endings that made Unraid skip them without an error.
+- **Installing keeps your SSH login working.** The package forces root ownership on every file, which a Windows build had broken. Thanks to @jesposito.
+- **Uninstalling really removes ShipLog,** and an update clears out old plugin files first.
+- **Apply wakes up after Ollama Autodetect.** It stayed greyed out after the fields were filled in.
+
+🌐 **Translations**
+- **ShipLog speaks your Unraid language.** The settings page and the changelog window follow it across 26 languages.
+
+### 1.0.0
+🎨 **Design**
+- Card settings page; the bubble follows Unraid's light/dark theme and language.
+
+⚡ **Improved**
+- A changelog control next to every container in Unraid's native Docker tab: the
+  version jump, a deterministic risk badge, the release notes, and a DEPRECATED
+  badge when the upstream repo is archived. Up-to-date containers show the notes
+  of the version they're running.
+- Optional AI summaries via a local Ollama and Matrix notifications on new
+  updates  -  each with a live "Check" button in the settings.
+- Read-only by construction (read-only Docker socket); the engine runs as a host
+  daemon, no separate container.
+</CHANGES>
+
+<!-- Pre-install: installpkg never deletes files a newer version dropped, so the
+     plugin dir is wiped first. Appdata and the .cfg on the flash stay, and so does
+     this version's package: Unraid installs every .plg again at boot, often before
+     the network is up. -->
+<FILE Run="/bin/bash">
+<INLINE>
+&emhttp;/scripts/rc.shiplog stop 2>/dev/null
+rm -rf &emhttp;
+find &plgPath; -maxdepth 1 -name '&slug;-*.txz' ! -name '&txz;' -delete 2>/dev/null || true
+</INLINE>
+</FILE>
+
+<!--
+  plugin/pkg_build.sh builds the package for the GitHub release "v&version;";
+  the release workflow fills in the SHA256.
+-->
+<FILE Name="&plgPath;/&txz;" Run="/sbin/upgradepkg --install-new --reinstall">
+  <URL>&pkgURL;/&txz;</URL>
+  <SHA256>819f71ac2573f49b5a7b3555c7102a91a050481237c996b538a0f07c8ea588bf</SHA256>
+</FILE>
+
+<!-- Post-install: (re)start the engine daemon immediately, no reboot needed. -->
+<FILE Run="/bin/bash">
+<INLINE>
+chmod +x &emhttp;/bin/shiplog &emhttp;/scripts/rc.shiplog &emhttp;/event/* 2>/dev/null
+# The cfg holds tokens, and update.php creates it readable by everyone.
+if [ -f &plgPath;/&slug;.cfg ]; then chmod 600 &plgPath;/&slug;.cfg; fi
+&emhttp;/scripts/rc.shiplog restart
+echo ""
+cat &emhttp;/banner.txt 2>/dev/null
+echo ""
+echo "ShipLog ist ready!"
+</INLINE>
+</FILE>
+
+<!-- Unraid's plugin manager runs only <FILE> elements and ignores a bare <REMOVE>,
+     so removal is a <FILE Method="remove"> block. It has to exit 0, or Unraid
+     keeps the .plg on the flash and reinstalls it on boot. 'pkill -f &slug;'
+     would also kill this script and its `plugin remove` parent, so a stray
+     daemon is matched by its full binary path. The flash .cfg stays. -->
+<FILE Run="/bin/bash" Method="remove">
+<INLINE>
+# The banner has to print while its file still exists.
+cat &emhttp;/banner.txt 2>/dev/null
+echo ""
+echo "Bye!"
+echo ""
+&emhttp;/scripts/rc.shiplog stop 2>/dev/null
+for p in $(pgrep -f '&emhttp;/bin/&slug;' 2>/dev/null); do kill -9 "$p" 2>/dev/null; done
+pkg=$(ls /var/log/packages/ 2>/dev/null | grep -E "^&slug;(-[^-]+-[^-]+-[^-]+)?$" | head -n1)
+if [ -n "$pkg" ]; then removepkg "$pkg" 2>/dev/null; fi
+rm -rf &emhttp;
+rm -f &plgPath;/*.txz &plgPath;/*.txz.md5 /var/run/&slug;.pid /var/run/&slug;.sock
+# The OpenRouter key goes with the plugin. A key left behind is one nobody remembers to revoke.
+rm -f &plgPath;/openrouter.key
+# The appdata with the version history stays: a read-only advisor should not
+# delete a folder the user can see, and a reinstall resumes with the history.
+echo "ShipLog removed, and with it the OpenRouter key. Settings (flash .cfg) and the version history at"
+echo "/mnt/user/appdata/&slug; were kept; delete that folder manually if you"
+echo "don't plan to reinstall."
+exit 0
+</INLINE>
+</FILE>
+
+</PLUGIN>

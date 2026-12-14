@@ -35,16 +35,6 @@ known vulnerabilities. Optional AI summaries (Ollama, llama-swap or OpenRouter),
 Unraid, Discord, Matrix and more, and an auto-update that backs up first when
 your fortress has a backup app.
 
-### 4.0.9
-Empty lists in ShipLog get pictures of their own, and ShipLog moves to GlimStone 5.0.6.
-
-🎨 **Design**
-- **Pictures for empty lists.** Until the first check finds a container, the auto-update container list and the engine's status page show a ship waiting for its cargo, a container hanging above the deck. While no notification channel is set up, the Notifications card shows a bell. Both take your theme's colours, and on the settings page the container and the clapper sway gently unless motion is turned off.
-- **Built on GlimStone 5.0.6.** Outside a fortress, the Fortress card is an empty card like the others. It reads Not in a fortress yet, the (i) beside its name says what joining brings, and Enter phrase sits at its foot.
-
-⚡ **Improved**
-- **Fresh building blocks.** ShipLog moves to ParleyPort 1.5.2 for the fortress and the notifications, and is built with Go 1.27.5.
-
 ### 4.0.8
 You can toss a coin over Lightning now, right from the crypto window.
 

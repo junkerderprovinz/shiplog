@@ -68,7 +68,7 @@ func TestAnInstallKeepsThePackageItIsAboutToInstall(t *testing.T) {
 	if _, err := exec.LookPath("bash"); err != nil {
 		t.Skip("needs bash")
 	}
-	raw, err := os.ReadFile("shiplog.plg")
+	raw, err := os.ReadFile("unraid/shiplog.plg")
 	if err != nil {
 		t.Fatal(err)
 	}
