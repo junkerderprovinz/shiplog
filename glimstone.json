@@ -3,7 +3,7 @@
     {
       "name": "plugin",
       "mode": "port",
-      "version": "5.0.5",
+      "version": "5.0.6",
       "versionFile": "plugin/src/shiplog/usr/local/emhttp/plugins/shiplog/shiplog.page"
     },
     {

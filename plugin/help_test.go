@@ -74,13 +74,13 @@ func TestTheComponentsCardNamesTheGlimStoneItPorts(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, target := range cfg.Targets {
-		if target.Version != "5.0.5" {
-			t.Errorf("glimstone.json pins %s, want 5.0.5", target.Version)
+		if target.Version != "5.0.6" {
+			t.Errorf("glimstone.json pins %s, want 5.0.6", target.Version)
 		}
 	}
 	page := read(t, "shiplog.page")
-	if !strings.Contains(page, "$slGlimstoneVer = '5.0.5';") {
-		t.Error("the Components card does not name GlimStone 5.0.5")
+	if !strings.Contains(page, "$slGlimstoneVer = '5.0.6';") {
+		t.Error("the Components card does not name GlimStone 5.0.6")
 	}
 	card := regexp.MustCompile(`(?s)aria-labelledby="sl-h-components">(.*?)</section>`).FindStringSubmatch(page)
 	if card == nil || !strings.Contains(card[1], `<span>GlimStone</span><?=$slInfo($L['s_cc_design'])?>`) ||
