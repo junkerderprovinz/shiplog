@@ -43,10 +43,9 @@
   };
 
   // The picture of a card with no channel yet, in GlimStone's house style: a
-  // bell at rest on its plinth, its clapper swinging.
+  // bell at rest, its clapper swinging.
   var EMPTY_ART =
-    '<svg viewBox="34 6 136 140" class="glim-art glim-art-scene" focusable="false">' +
-    '<g data-part="plinth"><rect x="63.6" y="139.92" width="83.2" height="6" rx="3" class="glim-art-fill-stone-shade"/></g>' +
+    '<svg viewBox="32 6 136 136" class="glim-art glim-art-scene" focusable="false">' +
     '<g data-part="bell" class="glim-art-l1"><circle cx="100" cy="18" r="7" class="glim-art-fill-detail"/><clipPath id="glim-nc-empty-c1"><path d="M100 20Q66 20 64 62L60 98Q56 108 46 110H154Q144 108 140 98L136 62Q134 20 100 20Z"/></clipPath><path d="M100 20Q66 20 64 62L60 98Q56 108 46 110H154Q144 108 140 98L136 62Q134 20 100 20Z" class="glim-art-fill-stone-shade"/><path d="M46 20H154L46 110Z" clip-path="url(#glim-nc-empty-c1)" class="glim-art-fill-stone"/><rect x="40" y="106" width="120" height="13" rx="6.5" class="glim-art-fill-stone-shade"/><path d="M155.87 106.45A6.5 6.5 0 0 0 153.5 106H46.5A6.5 6.5 0 0 0 40 112.5V112.5A6.5 6.5 0 0 0 44.13 118.55Z" class="glim-art-fill-stone"/></g>' +
     '<g data-part="clapper" class="glim-art-l2"><g class="glim-art-pop glim-art-idle glim-art-idle-x"><circle cx="100" cy="128" r="10" class="glim-art-fill-accent-shade"/><path d="M92.93 135.07A10 10 0 0 1 107.07 120.93Z" class="glim-art-fill-accent"/></g></g>' +
     '</svg>';

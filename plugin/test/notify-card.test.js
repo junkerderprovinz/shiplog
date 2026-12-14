@@ -604,7 +604,7 @@ test("an empty list shows GlimStone's empty picture and one title over the foot 
   assert.equal(art.getAttribute('aria-hidden'), 'true');
   assert.match(art.html, /^<svg viewBox="[\d. ]+" class="glim-art glim-art-scene" focusable="false">/, 'a house picture that comes together on the motion engine');
   const parts = [...art.html.matchAll(/<g data-part="([\w-]+)"( class="([^"]*)")?>/g)];
-  assert.deepEqual(parts.map((m) => m[1]), ['plinth', 'bell', 'clapper'], 'the ground first, then the bell and its clapper, and no stray spark');
+  assert.deepEqual(parts.map((m) => m[1]), ['bell', 'clapper'], 'the bell and its clapper on nothing, and no stray spark');
   assert.ok(parts.every((m) => !m[3] || /^glim-art-l[1-7]$/.test(m[3])), 'a part carries only its layer');
   assert.match(art.html, /data-part="clapper"[^]*glim-art-pop glim-art-idle glim-art-idle-x/, 'the clapper pops in and swings on');
   assert.equal(root.byClass('glim-nc-empty-title')[0].text, en.nc_empty);
