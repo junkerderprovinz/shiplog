@@ -24,7 +24,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
         with:
-          go-version: "1.27.4"
+          go-version: "1.27.5"
           check-latest: true
       - name: gofmt
         run: |
@@ -44,7 +44,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
         with:
-          go-version: "1.27.4"
+          go-version: "1.27.5"
           check-latest: true
       # The action's prebuilt binary lags behind the Go version go.mod targets.
       - name: Install golangci-lint
@@ -61,7 +61,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
         with:
-          go-version: "1.27.4"
+          go-version: "1.27.5"
           check-latest: true
       - name: Build the package
         run: bash plugin/pkg_build.sh 0.0.0-ci
