@@ -11,8 +11,8 @@ import (
 var artPart = regexp.MustCompile(`<g data-part="([\w-]+)"( class="([^"]*)")?>`)
 
 // checkHousePicture holds a picture to GlimStone's house style: it comes together on the motion
-// engine, its parts carry only their layer and rise in order, it stands on no plinth or shadow
-// band, and it keeps moving once it has landed without a stray spark.
+// engine, its parts carry only their layer and rise in order, it stands on no plinth, shadow
+// band or water line, and it keeps moving once it has landed without a stray spark.
 func checkHousePicture(t *testing.T, where, svg string) {
 	t.Helper()
 	if !regexp.MustCompile(`<svg viewBox="[\d. ]+" class="glim-art glim-art-scene"`).MatchString(svg) {
@@ -40,7 +40,7 @@ func checkHousePicture(t *testing.T, where, svg string) {
 	if !strings.Contains(svg, "glim-art-pop glim-art-idle") {
 		t.Errorf("%s: nothing keeps moving once the picture has landed", where)
 	}
-	if m := regexp.MustCompile(`data-part="(plinth|shadow|ground)"`).FindString(svg); m != "" {
+	if m := regexp.MustCompile(`data-part="(plinth|shadow|ground|water)"`).FindString(svg); m != "" {
 		t.Errorf("%s: the picture stands on %s", where, m)
 	}
 	if strings.Contains(svg, `data-part="mote`) || strings.Contains(svg, "orbit-keep") {
@@ -53,7 +53,7 @@ func shipPicture(t *testing.T, where, page string) string {
 	t.Helper()
 	svg := regexp.MustCompile(`(?s)<svg viewBox="[^"]*" class="glim-art glim-art-scene".*?</svg>`).FindString(page)
 	checkHousePicture(t, where, svg)
-	for _, name := range []string{"water", "hull", "bridge", "container"} {
+	for _, name := range []string{"hull", "bridge", "container"} {
 		if !strings.Contains(svg, `data-part="`+name+`"`) {
 			t.Errorf("%s: the ship picture has no %s", where, name)
 		}
