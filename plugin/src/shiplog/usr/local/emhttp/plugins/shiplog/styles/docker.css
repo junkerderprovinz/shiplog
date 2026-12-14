@@ -72,10 +72,10 @@ html.tt-popups-on .sl-autoff.sl-vuln.sl-vuln-quiet{color:#8a8a8a;background:rgba
 .sl-pill .sl-g{display:inline-flex;line-height:0}
 .sl-pill .sl-g svg{width:11px;height:11px}
 /* With TowerTorch, a pill is GlimStone's badge: a wash of its state's hue
-   under the hue's own ink and a 6px dot, without an outline, and a problem
-   state wears its wash like every other. A critical change keeps its pulse. */
+   under the hue's own ink, without an outline or a dot, and a problem state
+   wears its wash like every other. */
 html.tt-popups-on .sl-pill{border:none;background:color-mix(in srgb, currentColor 17%, transparent)}
-html.tt-popups-on .sl-pill .sl-dot{width:6px;height:6px;background:currentColor}
+html.tt-popups-on .sl-pill .sl-dot{display:none}
 html.tt-popups-on .sl-pill.sl-low{color:var(--tt-ok-ink);background:color-mix(in srgb,var(--tt-ok) 17%,transparent)}
 html.tt-popups-on .sl-pill.sl-ok{color:var(--tt-ok-ink);background:color-mix(in srgb,var(--tt-ok) 17%,transparent)}
 html.tt-popups-on .sl-pill.sl-mid{color:var(--tt-warn-ink);background:color-mix(in srgb,var(--tt-warn) 17%,transparent)}
@@ -85,10 +85,6 @@ html.tt-popups-on .sl-pill.sl-crit{color:var(--tt-err-ink);background:color-mix(
 html.tt-popups-on .sl-pill.sl-unmaint{color:var(--tt-err-ink);background:color-mix(in srgb,var(--tt-err) 17%,transparent)}
 html.tt-popups-on .sl-pill.sl-grey{color:var(--tt-text-dim);background:color-mix(in srgb,var(--tt-text-dim) 17%,transparent)}
 html.tt-popups-on .sl-pill.sl-info{color:var(--tt-info);background:color-mix(in srgb,var(--tt-info) 17%,transparent)}
-html.tt-popups-on .sl-pill.sl-info .sl-dot{background:transparent;border-color:currentColor}
-@media (prefers-reduced-motion:no-preference){
-  html.tt-popups-on:not([data-tt-motion="off"]) .sl-pill.sl-crit .sl-dot{animation:sl-pulse 1.6s ease-in-out infinite}
-}
 
 /* An unmaintained app is a problem independent of update risk, so it gets a
    static filled red marker, with or without TowerTorch. */

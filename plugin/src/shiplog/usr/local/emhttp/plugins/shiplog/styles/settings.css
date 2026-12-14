@@ -555,8 +555,11 @@ html.tt-popups-on .sl-win { color: #e6e6e6; }
 .sl-qrpanel { display: flex; flex-direction: column; align-items: center; gap: 12px; width: 100%; }
 /* Black on white in every theme: an inverted code is outside the standard, and
    the wallets a donor holds are the scanners that refuse one. The plate takes
-   the card radius; the quiet zone keeps its rounded corners white. */
-.sl-qr { flex: none; width: 192px; height: 192px; padding: 12px; border-radius: var(--sl-w-r-card); background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .25); }
+   the card radius; the quiet zone keeps its rounded corners white. On a short
+   window the code gives up height first, so the window fits without scrolling,
+   and keeps enough size for a camera; 37rem is what the rest of the window
+   takes around it. */
+.sl-qr { flex: none; width: clamp(8rem, 85vh - 37rem, 15rem); max-width: 100%; height: auto; aspect-ratio: 1; padding: 12px; border-radius: var(--sl-w-r-card); background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .25); }
 .sl-qr svg { display: block; width: 100%; height: 100%; }
 /* Never shortened: an address is read back by eye before somebody sends to it. */
 .sl-win .sl-addr {
@@ -586,7 +589,9 @@ html.tt-popups-on .sl-win { color: #e6e6e6; }
 
 /* The coins as square tiles, the mark half the tile. At rest each mark wears
    its coin's colour; under the pointer the tile lights up in that colour and
-   the mark turns its ink, and the picked one takes the accent and its ink. */
+   the mark turns its ink. The picked one keeps its coin's colour, so the tile
+   still names the coin, and lifts like an accent without the halo, which would
+   ring it in a second colour. */
 .sl-coins { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
 .sl-win .sl-coin {
   aspect-ratio: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
@@ -599,8 +604,8 @@ html.tt-popups-on .sl-win { color: #e6e6e6; }
 .sl-coin-tick { max-height: 1.4em; overflow: hidden; }
 .sl-win .sl-coin:is(:hover, :focus-visible):not([aria-selected="true"]) { background: var(--sl-tile); color: var(--sl-tile-ink); --sl-mark-ink: var(--sl-tile-ink); }
 .sl-win .sl-coin[aria-selected="true"] {
-  background-color: var(--sl-hue, var(--sl-w-head)); background-image: var(--sl-w-sheen); box-shadow: var(--sl-w-elev-accent), var(--sl-w-halo);
-  color: var(--sl-hue-ink, var(--sl-w-head-ink));
+  background-color: var(--sl-tile); background-image: var(--sl-w-sheen); box-shadow: var(--sl-w-elev-accent);
+  color: var(--sl-tile-ink); --sl-mark-ink: var(--sl-tile-ink);
 }
 .sl-win .sl-coin:is(:hover, :focus-visible, [aria-selected="true"]) .sl-coin-mark { color: inherit; }
 /* The tiles follow TowerTorch's label mode: the ticker alone, the mark alone,
@@ -682,6 +687,17 @@ html.tt-popups-on .sl-bubble {
   background: var(--sl-bubble-bg); color: var(--tt-text, #e6e6e6);
   border-radius: var(--tt-radius-control, 12px); box-shadow: var(--tt-elev-2, 0 10px 28px rgba(0, 0, 0, .38));
 }
+
+/* A hint inside a card is GlimStone's notice: the card's radius, the soft wash
+   of its state and its words in the text colour, with the glyph keeping the
+   state's hue. */
+html.tt-popups-on .sl-cfg :is(.sl-warn, .sl-hubnote, .sl-notice) { padding: 12px 16px; border-radius: var(--sl-r-card); color: var(--tt-text, #e6e6e6); font-size: var(--tt-text-body, 14px); line-height: 20px; }
+html.tt-popups-on .sl-cfg .sl-warn { background: color-mix(in srgb, var(--tt-warn, #ff832b) 6%, transparent); }
+html.tt-popups-on:is(.Theme--white, .Theme--azure) .sl-cfg .sl-warn { background: color-mix(in srgb, var(--tt-warn, #ba4e00) 5%, transparent); }
+html.tt-popups-on .sl-cfg :is(.sl-hubnote, .sl-notice) { background: rgb(255 255 255 / .05); }
+html.tt-popups-on:is(.Theme--white, .Theme--azure) .sl-cfg :is(.sl-hubnote, .sl-notice) { background: rgb(0 0 0 / .045); }
+html.tt-popups-on .sl-cfg .sl-warn .sl-g { color: var(--sl-warn); }
+html.tt-popups-on .sl-cfg :is(.sl-hubnote, .sl-notice) .sl-g { color: var(--sl-dim); }
 
 /* TowerTorch's sheets reach every button, switch and focus ring on a settings
    page with !important. An important declaration in a cascade layer outranks

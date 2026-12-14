@@ -65,7 +65,7 @@ func TestTheSwitchesMoveOnTheMotionTokens(t *testing.T) {
 
 // TestEveryPillOfAStateWearsItsWashAndInk follows GlimStone 5's badges under
 // TowerTorch: a pill of one state is a wash of its hue under the hue's own ink
-// with a 6px dot, the problem states included, and its colours come from
+// without a dot, the problem states included, and its colours come from
 // TowerTorch's tokens.
 func TestEveryPillOfAStateWearsItsWashAndInk(t *testing.T) {
 	css := read(t, "styles/docker.css")
@@ -78,10 +78,9 @@ func TestEveryPillOfAStateWearsItsWashAndInk(t *testing.T) {
 		}
 	}
 	for _, want := range []string{
-		"html.tt-popups-on .sl-pill .sl-dot{width:6px;height:6px;background:currentColor}",
+		"html.tt-popups-on .sl-pill .sl-dot{display:none}",
 		"html.tt-popups-on .sl-pill.sl-grey{color:var(--tt-text-dim);background:color-mix(in srgb,var(--tt-text-dim) 17%,transparent)}",
 		"html.tt-popups-on .sl-pill.sl-info{color:var(--tt-info);background:color-mix(in srgb,var(--tt-info) 17%,transparent)}",
-		"html.tt-popups-on .sl-pill.sl-info .sl-dot{background:transparent;border-color:currentColor}",
 	} {
 		if !strings.Contains(css, want) {
 			t.Errorf("docker.css is missing %q", want)
@@ -104,6 +103,23 @@ func TestAProblemMarkInTheListIsAWash(t *testing.T) {
 			if !strings.Contains(css, want) {
 				t.Errorf("docker.css is missing %q", want)
 			}
+		}
+	}
+}
+
+// TestAHintInACardIsANotice follows GlimStone's notice under TowerTorch: a hint
+// inside a card takes the card's radius and the soft wash of its state, and its
+// words keep the text colour.
+func TestAHintInACardIsANotice(t *testing.T) {
+	css := read(t, "styles/settings.css")
+	for _, want := range []string{
+		"html.tt-popups-on .sl-cfg :is(.sl-warn, .sl-hubnote, .sl-notice) { padding: 12px 16px; border-radius: var(--sl-r-card); color: var(--tt-text, #e6e6e6);",
+		"html.tt-popups-on .sl-cfg .sl-warn { background: color-mix(in srgb, var(--tt-warn, #ff832b) 6%, transparent); }",
+		"html.tt-popups-on .sl-cfg :is(.sl-hubnote, .sl-notice) { background: rgb(255 255 255 / .05); }",
+		"html.tt-popups-on .sl-cfg .sl-warn .sl-g { color: var(--sl-warn); }",
+	} {
+		if !strings.Contains(css, want) {
+			t.Errorf("settings.css is missing %q", want)
 		}
 	}
 }

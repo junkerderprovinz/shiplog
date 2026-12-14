@@ -27,13 +27,23 @@ test('the coins and networks rest as buttons, with the raised fill and the contr
   }
 });
 
-test('a chosen coin or network wears the accent with its sheen and halo', () => {
-  for (const sel of ['.sl-win .sl-net[aria-selected="true"]', '.sl-win .sl-coin[aria-selected="true"]']) {
-    const r = rule(sel);
-    assert.match(r, /background-color: var\(--sl-hue, var\(--sl-w-head\)\);/, sel);
-    assert.match(r, /background-image: var\(--sl-w-sheen\);/, sel);
-    assert.match(r, /box-shadow: var\(--sl-w-elev-accent\), var\(--sl-w-halo\);/, sel);
-  }
+test('a chosen network wears the accent with its sheen and halo', () => {
+  const r = rule('.sl-win .sl-net[aria-selected="true"]');
+  assert.match(r, /background-color: var\(--sl-hue, var\(--sl-w-head\)\);/);
+  assert.match(r, /background-image: var\(--sl-w-sheen\);/);
+  assert.match(r, /box-shadow: var\(--sl-w-elev-accent\), var\(--sl-w-halo\);/);
+});
+
+test('a chosen coin keeps its own colour and lifts without the halo', () => {
+  const r = rule('.sl-win .sl-coin[aria-selected="true"]');
+  assert.match(r, /background-color: var\(--sl-tile\);/);
+  assert.match(r, /box-shadow: var\(--sl-w-elev-accent\);/);
+  assert.match(r, /color: var\(--sl-tile-ink\); --sl-mark-ink: var\(--sl-tile-ink\);/);
+  assert.doesNotMatch(r, /--sl-w-halo|--sl-hue/);
+});
+
+test('the QR code gives up height on a short window but stays large enough for a camera', () => {
+  assert.match(rule('.sl-qr'), /width: clamp\(8rem, 85vh - 37rem, 15rem\); max-width: 100%; height: auto; aspect-ratio: 1;/);
 });
 
 test('a network under the pointer steps up to the raised hover', () => {

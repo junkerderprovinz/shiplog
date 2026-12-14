@@ -220,9 +220,11 @@
     return n;
   }
 
+  // Parsed as XML rather than written as HTML, so a browser extension's linter
+  // takes the file as it is.
   function glyph(name) {
     const s = h("span", { class: "glim-fc-g", "aria-hidden": "true" });
-    s.innerHTML = GLYPHS[name] || "";
+    if (GLYPHS[name]) s.appendChild(document.importNode(new DOMParser().parseFromString(GLYPHS[name], "image/svg+xml").documentElement, true));
     return s;
   }
 
