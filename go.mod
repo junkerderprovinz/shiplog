@@ -5,7 +5,7 @@ go 1.26.10
 toolchain go1.27.5
 
 require (
-	github.com/junkerderprovinz/parleyport v1.5.2
+	github.com/junkerderprovinz/parleyport v1.5.4
 	modernc.org/sqlite v1.64.0
 )
 
@@ -31,13 +31,13 @@ require (
 	github.com/quic-go/quic-go v0.66.0 // indirect
 	github.com/remyoudompheng/bigfft v0.0.0-20230129092748-24d4a6f8daec // indirect
 	github.com/santhosh-tekuri/jsonschema/v6 v6.0.3 // indirect
-	golang.org/x/crypto v0.60.0 // indirect
+	golang.org/x/crypto v0.61.0 // indirect
 	golang.org/x/exp v0.0.0-20250711185948-6ae5c78190dc // indirect
-	golang.org/x/mod v0.43.0 // indirect
-	golang.org/x/net v0.64.0 // indirect
+	golang.org/x/mod v0.44.0 // indirect
+	golang.org/x/net v0.65.0 // indirect
 	golang.org/x/sync v0.25.0 // indirect
-	golang.org/x/sys v0.50.0 // indirect
-	golang.org/x/text v0.44.0 // indirect
+	golang.org/x/sys v0.51.0 // indirect
+	golang.org/x/text v0.45.0 // indirect
 	golang.org/x/time v0.16.0 // indirect
 	gvisor.dev/gvisor v0.0.0-20261008000517-3b87f090dbda // indirect
 	modernc.org/libc v1.80.1 // indirect
