@@ -14,6 +14,8 @@
     '<line x1="5.4" y1="5.5" x2="10.6" y2="5.5"/><line x1="5.4" y1="8" x2="10.6" y2="8"/>' +
     '<line x1="5.4" y1="10.5" x2="9" y2="10.5"/></svg>';
   const G = window.shiplogGlyphs || {};
+  const WARN_ICON = (G.Warning || "").replace("<svg ", '<svg class="sl-ico" ');
+  const WARN_G = `<span class="sl-g">${G.Warning || ""}</span>`;
   const I18N = (window.shiplogI18n && typeof window.shiplogI18n === "object") ? window.shiplogI18n : {};
   const EN = {
     changelog: "Changelog", clickHint: "click for the changelog", uptodate: "up to date",
@@ -26,6 +28,9 @@
     plgUncheckedHint: "Unraid has not checked this plugin for updates since boot. Click Check for Updates at the top of the Plugins tab.",
     plgNoNotes: "This plugin ships no release notes.",
     plgSupport: "Support thread",
+    plgRemoved: "Removed from Community Applications",
+    deprecated: "DEPRECATED", unmaintained: "Discontinued",
+    unmaintainedHint: "No more updates. Consider migrating to a maintained alternative.",
   };
   function T(k) { return I18N["d_" + k] || EN[k] || k; }
 
@@ -87,6 +92,21 @@
     }
     return T("uptodate");
   }
+  // What Community Applications said of the plugin, as the Docker tab words it
+  // for a container: a removal reads as discontinued, with CA's reason.
+  function removedWhy(p) {
+    return p.caNote ? `${T("plgRemoved")}: ${p.caNote}` : T("plgRemoved");
+  }
+  function caPill(p) {
+    if (p.ca === "removed") return `<span class="sl-pill sl-unmaint" title="${esc(removedWhy(p))}">${WARN_G}${esc(T("unmaintained"))}</span>`;
+    if (p.ca === "deprecated") return `<span class="sl-pill sl-dep" title="${esc(p.caNote || T("deprecated"))}">${WARN_G}${esc(T("deprecated"))}</span>`;
+    return "";
+  }
+  function caNote(p) {
+    if (p.ca === "removed") return `<div class="sl-unmaint-note"><h4>${WARN_G}${esc(T("unmaintained"))}</h4>${esc(removedWhy(p))}. ${esc(T("unmaintainedHint"))}</div>`;
+    if (p.ca === "deprecated") return `<div class="sl-unmaint-note sl-dep-note"><h4>${WARN_G}${esc(T("deprecated"))}</h4>${esc(p.caNote || T("deprecated"))}</div>`;
+    return "";
+  }
   function range(p) {
     return [p.min ? "≥ " + p.min : "", p.max ? "≤ " + p.max : ""].filter(Boolean).join(", ");
   }
@@ -112,10 +132,11 @@
       <div class="sl-bh">
         <span class="sl-ver">${ver}</span>
         <span class="sl-pill sl-${dot(p)}"><span class="sl-dot"></span>${esc(stateLabel(p))}</span>
+        ${caPill(p)}
         <span class="sl-jump" title="${esc(p.name)}">${esc(p.name)}</span>
         <span class="sl-bh-right">${update}${support}<span class="sl-x" role="button" tabindex="0" aria-label="${esc(T("close"))}" title="${esc(T("close"))}">${G.Close || "×"}</span></span>
       </div>
-      ${note}${notes}`;
+      ${caNote(p)}${note}${notes}`;
   }
 
   let open = null;
@@ -182,9 +203,20 @@
       if (!p || !tr) continue;
       const cell = cells(tr)[3];
       if (!cell || cell.querySelector(":scope > .sl-chiprow")) continue;
-      const chip = el("a", "sl-chip", `${LOG_ICON}<span>${esc(T("changelog"))}</span><span class="sl-amp sl-${dot(p)}"></span>`);
+      // A plugin CA removed or demoted gets the warning chip in place of the
+      // changelog chip, as a container does, and it still opens the window.
+      let chip;
+      if (p.ca === "removed") {
+        chip = el("a", "sl-chip sl-unmaint", `${WARN_ICON}<span>${esc(T("unmaintained"))}</span>`);
+        chip.title = `ShipLog: ${removedWhy(p)}`;
+      } else if (p.ca === "deprecated") {
+        chip = el("a", "sl-chip sl-dep", `${WARN_ICON}<span>${esc(T("deprecated"))}</span>`);
+        chip.title = `ShipLog: ${p.caNote || T("deprecated")}`;
+      } else {
+        chip = el("a", "sl-chip", `${LOG_ICON}<span>${esc(T("changelog"))}</span><span class="sl-amp sl-${dot(p)}"></span>`);
+        chip.title = `ShipLog: ${stateLabel(p)} · ${T("clickHint")}`;
+      }
       chip.href = "#";
-      chip.title = `ShipLog: ${stateLabel(p)} · ${T("clickHint")}`;
       chip.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); openFor(p); });
       const row = el("div", "sl-chiprow");
       row.appendChild(chip);

@@ -18,6 +18,8 @@ import (
 	"sort"
 	"strings"
 	"time"
+
+	"github.com/junkerderprovinz/shiplog/internal/cafeed"
 )
 
 // The places Unraid keeps the plugins and its own version.
@@ -42,6 +44,13 @@ const (
 	StateUnchecked State = "unchecked"
 )
 
+// What Community Applications says of a plugin, when it says more than that
+// the plugin is listed.
+const (
+	CADeprecated = "deprecated"
+	CARemoved    = "removed"
+)
+
 // Plugin is one installed plugin.
 type Plugin struct {
 	// File is the .plg file name, which `plugin update` takes.
@@ -60,6 +69,21 @@ type Plugin struct {
 	// an update waits, and the notes of the installed release otherwise.
 	Changes   string    `json:"changes,omitempty"`
 	CheckedAt time.Time `json:"checkedAt,omitzero"`
+	// CA is CADeprecated or CARemoved, and CANote the moderator's reason.
+	CA     string `json:"ca,omitempty"`
+	CANote string `json:"caNote,omitempty"`
+}
+
+func caVerdict(res cafeed.Result, ok bool) (string, string) {
+	switch {
+	case !ok:
+		return "", ""
+	case !res.Listed:
+		return CARemoved, res.Note
+	case res.Deprecated:
+		return CADeprecated, res.Note
+	}
+	return "", ""
 }
 
 // HasUpdate reports whether a newer release is known, installable or not.
@@ -71,6 +95,10 @@ type Scanner struct {
 	Fetched   string // FetchedDir
 	// Unraid returns the running Unraid version, empty when unknown.
 	Unraid func() string
+	// CA answers from the Community Applications feed, if one is kept.
+	CA interface {
+		LookupPlugin(pluginURL string) (cafeed.Result, bool)
+	}
 }
 
 // Default is the scanner for this host, or nil when it is not Unraid.
@@ -129,6 +157,9 @@ func (s *Scanner) Scan() ([]Plugin, error) {
 					p.Changes = Newer(latest.Changes, inst.Version)
 				}
 			}
+		}
+		if s.CA != nil {
+			p.CA, p.CANote = caVerdict(s.CA.LookupPlugin(p.URL))
 		}
 		out = append(out, p)
 	}

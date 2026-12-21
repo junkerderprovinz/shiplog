@@ -22,6 +22,7 @@ import (
 	"github.com/junkerderprovinz/shiplog/internal/publicnet"
 	"github.com/junkerderprovinz/shiplog/internal/sources"
 	"github.com/junkerderprovinz/shiplog/internal/store"
+	"github.com/junkerderprovinz/shiplog/internal/templates"
 )
 
 //go:embed status.html
@@ -92,6 +93,8 @@ type API struct {
 	channels   Channels
 	openRouter *openRouterRoutes
 	plugins    PluginScanner
+	mine       TemplateReader
+	caTmpl     CATemplates
 }
 
 // New builds the API. ghToken, if set, is used to check a manual source repo
@@ -127,6 +130,46 @@ func (a *API) listPlugins(w http.ResponseWriter, _ *http.Request) {
 		return
 	}
 	writeJSON(w, http.StatusOK, ps)
+}
+
+// TemplateReader reads a container's installed template, as
+// templates.Folder does.
+type TemplateReader interface {
+	Options(name string) (string, []templates.Option, error)
+}
+
+// CATemplates gives the options of the template Community Applications lists
+// at a URL, as cafeed.Cache does.
+type CATemplates interface {
+	TemplateOptions(templateURL string) ([]templates.Option, bool)
+}
+
+// WithTemplates enables /api/template/{name}, which compares a container's
+// installed template with the newer one CA lists at the same URL.
+func (a *API) WithTemplates(mine TemplateReader, ca CATemplates) *API {
+	a.mine, a.caTmpl = mine, ca
+	return a
+}
+
+// templateDrift answers 204 when there is nothing to tell: no template, one
+// CA does not list, or one that offers the options CA's does.
+func (a *API) templateDrift(w http.ResponseWriter, r *http.Request) {
+	url, mine, err := a.mine.Options(r.PathValue("name"))
+	if err != nil || url == "" {
+		w.WriteHeader(http.StatusNoContent)
+		return
+	}
+	ca, ok := a.caTmpl.TemplateOptions(url)
+	if !ok {
+		w.WriteHeader(http.StatusNoContent)
+		return
+	}
+	added, gone := templates.Compare(mine, ca)
+	if len(added) == 0 && len(gone) == 0 {
+		w.WriteHeader(http.StatusNoContent)
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string][]templates.Option{"added": added, "gone": gone})
 }
 
 // WithUpdateCheck enables /api/applied, which reads the containers from docker
@@ -217,6 +260,9 @@ func (a *API) Handler() http.Handler {
 	mux.HandleFunc("GET /api/notify-hub", a.notifyHub)
 	if a.plugins != nil {
 		mux.HandleFunc("GET /api/plugins", a.listPlugins)
+	}
+	if a.mine != nil {
+		mux.HandleFunc("GET /api/template/{name}", a.templateDrift)
 	}
 	if a.channels != nil {
 		mux.HandleFunc("GET /api/notify", a.listChannels)

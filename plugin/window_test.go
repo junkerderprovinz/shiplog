@@ -4,6 +4,7 @@ package plugin
 import (
 	"encoding/json"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"regexp"
 	"strings"
@@ -433,5 +434,57 @@ func TestBubbleNamesOnlyAVouchedVersion(t *testing.T) {
 	}
 	if strings.Contains(m[1], "newestRel") || strings.Contains(m[1], "entries") {
 		t.Errorf("the next version reads a changelog entry: %s", m[1])
+	}
+}
+
+func TestTheContainerWindowNamesANewerTemplate(t *testing.T) {
+	proxy := read(t, filepath.Join("server", "status.php"))
+	if !strings.Contains(proxy, `'template' => '/api/template/'`) ||
+		!strings.Contains(proxy, `$url .= rawurlencode(preg_replace('/[^A-Za-z0-9_.\-]/', '', (string) $_GET['name']));`) {
+		t.Error("status.php does not pass path=template with a cleaned name to /api/template/{name}")
+	}
+	page := read(t, "shiplog.Docker.page")
+	modAt := strings.Index(page, `<script defer src="<?autov('/plugins/shiplog/scripts/template-drift.js')?>"></script>`)
+	if modAt < 0 || modAt > strings.Index(page, "scripts/docker.js") {
+		t.Error("shiplog.Docker.page does not load template-drift.js before docker.js")
+	}
+	js := read(t, filepath.Join("scripts", "docker.js"))
+	for _, want := range []string{`"?path=template&name=" + encodeURIComponent(`, "window.ShipLogTemplateDrift.html(", "res.status !== 200"} {
+		if !strings.Contains(js, want) {
+			t.Errorf("docker.js lacks %s", want)
+		}
+	}
+	files, err := filepath.Glob(filepath.Join(pluginDir, "lang", "*.json"))
+	if err != nil || len(files) < 26 {
+		t.Fatalf("lang files = %d, %v", len(files), err)
+	}
+	for _, f := range files {
+		var texts map[string]any
+		if err := json.Unmarshal([]byte(read(t, filepath.Join("lang", filepath.Base(f)))), &texts); err != nil {
+			t.Fatalf("%s: %v", f, err)
+		}
+		for _, k := range []string{"tplTitle", "tplLead", "tplAdded", "tplGone"} {
+			v, _ := texts["d_"+k].(string)
+			if strings.TrimSpace(v) == "" {
+				t.Errorf("%s lacks d_%s", filepath.Base(f), k)
+				continue
+			}
+			if filepath.Base(f) == "en.json" {
+				quoted, _ := json.Marshal(v)
+				if !strings.Contains(js, k+": "+string(quoted)) {
+					t.Errorf("docker.js falls back to another English %s than en.json's %s", k, quoted)
+				}
+			}
+		}
+	}
+	node, err := exec.LookPath("node")
+	if err != nil {
+		if os.Getenv("CI") != "" {
+			t.Fatal("node is not installed")
+		}
+		t.Skip("node is not installed")
+	}
+	if out, err := exec.Command(node, "--test", filepath.Join("test", "template-drift.test.js")).CombinedOutput(); err != nil {
+		t.Fatalf("node --test: %v\n%s", err, out)
 	}
 }

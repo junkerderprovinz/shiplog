@@ -85,13 +85,13 @@ const plugins = [
   { file: 'b.plg', name: 'b', installed: '2026.01.01', latest: '2026.03.01', state: 'available', changes: '' },
 ];
 
-async function opened(rows) {
+async function opened(rows, list = plugins) {
   const doc = tab();
   for (const [file, opts] of rows) doc.row(file, opts);
   const win = { document: doc, console: { log() {} }, setTimeout, clearTimeout, setInterval, clearInterval,
     MutationObserver: class { observe() {} },
     getComputedStyle: () => ({ backgroundColor: 'rgb(0,0,0)' }),
-    fetch: () => Promise.resolve({ ok: true, json: () => Promise.resolve(plugins) }) };
+    fetch: () => Promise.resolve({ ok: true, json: () => Promise.resolve(list) }) };
   win.window = win;
   vm.runInNewContext(SRC, win);
   for (let i = 0; i < 20; i++) await new Promise((r) => setImmediate(r));
@@ -131,4 +131,34 @@ test('the support thread is linked only when it is a web address', async () => {
     assert.doesNotMatch(w, /sl-gh/, bad);
     assert.doesNotMatch(w, /href="(?!#)/, bad);
   }
+});
+
+test('a plugin CA deprecated wears the deprecated chip and gives the reason in its window', async () => {
+  const dep = { ...plugins[0], state: 'current', ca: 'deprecated', caNote: 'Use the NG plugin' };
+  const { doc, win } = await opened([['a.plg', { update: false }]], [dep]);
+  const chip = doc.querySelector('a.sl-chip');
+  assert.ok(chip.classList.contains('sl-dep'), chip.className);
+  assert.match(chip.title, /Use the NG plugin/);
+  const html = win.shiplogPlugins.windowHTML(dep);
+  assert.match(html, /class="sl-pill sl-dep"/);
+  assert.match(html, /class="sl-unmaint-note sl-dep-note"><h4>.*DEPRECATED<\/h4>Use the NG plugin/s);
+});
+
+test('a plugin CA removed wears the discontinued chip and says CA removed it', async () => {
+  const gone = { ...plugins[0], state: 'current', ca: 'removed', caNote: 'Breaks the array start' };
+  const { doc, win } = await opened([['a.plg', { update: false }]], [gone]);
+  const chip = doc.querySelector('a.sl-chip');
+  assert.ok(chip.classList.contains('sl-unmaint'), chip.className);
+  assert.match(chip.title, /Removed from Community Applications: Breaks the array start/);
+  const html = win.shiplogPlugins.windowHTML(gone);
+  assert.match(html, /class="sl-pill sl-unmaint"/);
+  assert.match(html, /Removed from Community Applications: Breaks the array start\. No more updates/);
+  const bare = win.shiplogPlugins.windowHTML({ ...gone, caNote: '' });
+  assert.match(bare, /Removed from Community Applications\. No more updates/);
+});
+
+test('a plugin CA says nothing more of keeps its changelog chip', async () => {
+  const { doc } = await opened([['a.plg', { update: true }]], [plugins[0]]);
+  const chip = doc.querySelector('a.sl-chip');
+  assert.ok(!chip.classList.contains('sl-dep') && !chip.classList.contains('sl-unmaint'), chip.className);
 });

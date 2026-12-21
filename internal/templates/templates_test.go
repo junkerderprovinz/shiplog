@@ -3,6 +3,7 @@ package templates
 import (
 	"os"
 	"path/filepath"
+	"reflect"
 	"strings"
 	"testing"
 )
@@ -132,5 +133,61 @@ func TestSetRepositoryRefusesATemplateWithoutAnImage(t *testing.T) {
 func TestTemplateURLs_MissingDir(t *testing.T) {
 	if urls := TemplateURLs(filepath.Join(t.TempDir(), "nope")); urls != nil {
 		t.Fatalf("missing dir must yield nil, got %v", urls)
+	}
+}
+
+func TestOptionsReadsTheConfigEntriesOfAContainersTemplate(t *testing.T) {
+	dir := t.TempDir()
+	write(t, dir, "my-Nextcloud.xml", `<?xml version="1.0"?>
+<Container version="2">
+  <Name>Nextcloud</Name>
+  <TemplateURL>https://raw.githubusercontent.com/someone/templates/main/nextcloud.xml</TemplateURL>
+  <Config Name="WebUI" Target="443" Default="443" Mode="tcp" Type="Port" Display="always">8443</Config>
+  <Config Name="Data" Target="/data" Default="" Mode="rw" Type="Path" Display="always">/mnt/user/nextcloud</Config>
+  <Config Name="Time zone" Target="TZ" Type="Variable">Europe/Berlin</Config>
+</Container>`)
+	url, opts, err := Folder(dir).Options("Nextcloud")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if url != "https://raw.githubusercontent.com/someone/templates/main/nextcloud.xml" {
+		t.Errorf("url = %q", url)
+	}
+	want := []Option{{Name: "WebUI", Type: "Port", Target: "443"}, {Name: "Data", Type: "Path", Target: "/data"}, {Name: "Time zone", Type: "Variable", Target: "TZ"}}
+	if !reflect.DeepEqual(opts, want) {
+		t.Errorf("options = %+v, want %+v", opts, want)
+	}
+	if _, _, err := Folder(dir).Options("Missing"); err == nil {
+		t.Error("a container without a template gives no error")
+	}
+}
+
+func TestCompareNamesWhatTheNewerTemplateAddsAndDrops(t *testing.T) {
+	mine := []Option{{Name: "WebUI", Type: "Port", Target: "443"}, {Name: "Old cache", Type: "Path", Target: "/cache"}, {Name: "TZ", Type: "Variable", Target: "TZ"}}
+	ca := []Option{{Name: "Web UI", Type: "Port", Target: "443"}, {Name: "TZ", Type: "Variable", Target: "TZ"}, {Name: "Redis host", Type: "Variable", Target: "REDIS_HOST"}, {Name: "GPU", Type: "Device", Target: "/dev/dri"}}
+	added, gone := Compare(mine, ca)
+	if want := []Option{{Name: "Redis host", Type: "Variable", Target: "REDIS_HOST"}, {Name: "GPU", Type: "Device", Target: "/dev/dri"}}; !reflect.DeepEqual(added, want) {
+		t.Errorf("added = %+v, want %+v", added, want)
+	}
+	if want := []Option{{Name: "Old cache", Type: "Path", Target: "/cache"}}; !reflect.DeepEqual(gone, want) {
+		t.Errorf("gone = %+v, want %+v", gone, want)
+	}
+	if a, g := Compare(mine, mine); len(a) != 0 || len(g) != 0 {
+		t.Errorf("the same template differs: %+v, %+v", a, g)
+	}
+}
+
+func TestCompareNamesARepeatedOptionOnce(t *testing.T) {
+	ts := Option{Name: "Old port", Type: "Port", Target: "15636"}
+	_, gone := Compare([]Option{ts, ts, ts}, nil)
+	if want := []Option{ts}; !reflect.DeepEqual(gone, want) {
+		t.Errorf("gone = %+v, want %+v", gone, want)
+	}
+}
+
+func TestCompareLeavesOutTheVariableCAAddsOnInstall(t *testing.T) {
+	mine := []Option{{Name: "TailScale Fallback State Directory", Type: "Variable", Target: "CA_TS_FALLBACK_DIR"}}
+	if added, gone := Compare(mine, nil); len(added) != 0 || len(gone) != 0 {
+		t.Errorf("CA's own variable counts as a difference: %+v, %+v", added, gone)
 	}
 }

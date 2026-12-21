@@ -140,3 +140,64 @@ func TemplateURLs(dir string) map[string]string {
 	}
 	return urls
 }
+
+// Option is one setting a template offers, such as a port, path or variable.
+type Option struct {
+	Name   string `json:"name"`
+	Type   string `json:"type"`
+	Target string `json:"target"`
+}
+
+func (o Option) key() string { return strings.ToLower(o.Type) + "\x00" + o.Target }
+
+// Options returns the template URL of the named container's template and the
+// options it holds.
+func (f Folder) Options(name string) (string, []Option, error) {
+	data, err := os.ReadFile(f.path(name))
+	if err != nil {
+		return "", nil, err
+	}
+	var t struct {
+		TemplateURL string `xml:"TemplateURL"`
+		Config      []struct {
+			Name   string `xml:"Name,attr"`
+			Type   string `xml:"Type,attr"`
+			Target string `xml:"Target,attr"`
+		} `xml:"Config"`
+	}
+	if err := xml.Unmarshal(data, &t); err != nil {
+		return "", nil, fmt.Errorf("template of %s: %w", name, err)
+	}
+	opts := make([]Option, 0, len(t.Config))
+	for _, c := range t.Config {
+		opts = append(opts, Option{Name: c.Name, Type: c.Type, Target: c.Target})
+	}
+	return strings.TrimSpace(t.TemplateURL), opts, nil
+}
+
+// caAdds is the variable Community Applications appends to a template when it
+// installs one, so no template of an author carries it.
+var caAdds = Option{Type: "Variable", Target: "CA_TS_FALLBACK_DIR"}.key()
+
+// Compare names the options a newer template has that the installed one
+// lacks, and those the installed one has that the newer one dropped. An option
+// stays the same while its kind and target do, so a relabelled one is none.
+func Compare(installed, newer []Option) (added, gone []Option) {
+	return missing(newer, installed), missing(installed, newer)
+}
+
+// missing returns each option of from that other lacks, once.
+func missing(from, other []Option) []Option {
+	seen := map[string]bool{caAdds: true}
+	for _, o := range other {
+		seen[o.key()] = true
+	}
+	var out []Option
+	for _, o := range from {
+		if !seen[o.key()] {
+			seen[o.key()] = true
+			out = append(out, o)
+		}
+	}
+	return out
+}

@@ -323,6 +323,11 @@ html.tt-popups-on .sl-bubble .sl-au-track::after{background:var(--tt-toggle-knob
 html.tt-popups-on .sl-bubble .sl-aubar{border-bottom:none;background:var(--sl-card);margin:10px 16px 0;padding:9px 14px;
   border-radius:10px;box-shadow:var(--tt-elev-1,0 1px 4px rgba(0,0,0,.35))}
 
+/* The note on a newer CA template: its two lists of options. */
+.sl-bubble .sl-tpl-head{font-weight:600;margin-top:8px}
+.sl-bubble .sl-tpl-note ul{margin:4px 0 0;padding-inline-start:18px}
+.sl-bubble .sl-tpl-note code{font-family:Consolas,monospace;font-size:12px;overflow-wrap:anywhere}
+
 /* Update-all button, left of the Basic/Advanced toggle. */
 a.sl-updall {
   display: inline-flex;

@@ -24,7 +24,10 @@ import (
 	"path/filepath"
 	"slices"
 	"strings"
+	"sync"
 	"time"
+
+	"github.com/junkerderprovinz/shiplog/internal/templates"
 )
 
 const (
@@ -41,6 +44,10 @@ type Entry struct {
 	TemplateURL      string `json:"TemplateURL"`
 	Deprecated       bool   `json:"Deprecated"`
 	ModeratorComment string `json:"ModeratorComment"`
+	// PluginURL is the .plg a plugin's listing installs from, and Blacklist
+	// is how CA pulls a plugin while it keeps the listing.
+	PluginURL string `json:"PluginURL"`
+	Blacklist bool   `json:"Blacklist"`
 }
 
 type rawFeed struct {
@@ -63,6 +70,7 @@ type Feed struct {
 	byTemplateURL map[string]Entry
 	templateRepos map[string]struct{} // templateRepoKey of every repository CA crawls
 	blacklisted   map[string]string   // normalized "owner/repo" -> reason
+	byPlugin      map[string]Entry    // pluginKey of the .plg
 	previous      *Feed               // the crawl before this one, if cached
 }
 
@@ -184,7 +192,131 @@ func parseOne(b []byte) *Feed {
 		byName: byName, byRepo: byRepo, byTemplateURL: byTemplateURL,
 		templateRepos: indexTemplateRepos(raw.AppList, raw.Repositories),
 		blacklisted:   blacklisted,
+		byPlugin:      indexPlugins(raw.AppList),
 	}
+}
+
+func indexPlugins(entries []Entry) map[string]Entry {
+	byPlugin := make(map[string]Entry)
+	for _, e := range entries {
+		if k := pluginKey(e.PluginURL); k != "" {
+			byPlugin[k] = e
+		}
+	}
+	return byPlugin
+}
+
+// pluginKey compares .plg URLs the way a GitHub raw URL resolves them, with
+// either scheme and any case.
+func pluginKey(u string) string {
+	u = strings.ToLower(strings.TrimSpace(u))
+	u = strings.TrimPrefix(u, "https://")
+	return strings.TrimPrefix(u, "http://")
+}
+
+// LookupPlugin reports what the feed says about the plugin installed from
+// pluginURL. ok=false means the feed does not list that .plg, which is true of
+// every plugin installed from elsewhere, so it proves no removal.
+func (f *Feed) LookupPlugin(pluginURL string) (Result, bool) {
+	e, ok := f.byPlugin[pluginKey(pluginURL)]
+	if !ok {
+		return Result{}, false
+	}
+	if e.Blacklist {
+		return Result{Note: e.ModeratorComment}, true
+	}
+	return Result{Listed: true, Deprecated: e.Deprecated, Note: e.ModeratorComment}, true
+}
+
+// Cache reads the feed a Fetcher keeps under dir, again only after the file
+// changed, so a request can ask the feed without fetching it.
+type Cache struct {
+	path    string
+	mu      sync.Mutex
+	mod     time.Time
+	feed    *Feed
+	options map[string][]templates.Option // TemplateURL -> its Config entries
+}
+
+// NewCache returns a Cache of the feed a Fetcher for dir keeps.
+func NewCache(dir string) *Cache { return &Cache{path: filepath.Join(dir, cacheFile)} }
+
+// load reads the file once more after it changed, and reports whether a feed
+// is at hand. The caller holds c.mu.
+func (c *Cache) load() bool {
+	fi, err := os.Stat(c.path)
+	if err != nil {
+		return false
+	}
+	if !fi.ModTime().Equal(c.mod) {
+		b, err := os.ReadFile(c.path)
+		if err != nil {
+			return false
+		}
+		c.feed, c.options, c.mod = parseOne(b), templateOptions(b), fi.ModTime()
+	}
+	return c.feed != nil
+}
+
+// LookupPlugin is Feed.LookupPlugin on the kept feed, inconclusive without one.
+func (c *Cache) LookupPlugin(pluginURL string) (Result, bool) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if !c.load() {
+		return Result{}, false
+	}
+	return c.feed.LookupPlugin(pluginURL)
+}
+
+// TemplateOptions returns the options of the template CA lists at
+// templateURL, the newest CA has, or false when CA lists none there.
+func (c *Cache) TemplateOptions(templateURL string) ([]templates.Option, bool) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if !c.load() || templateURL == "" {
+		return nil, false
+	}
+	opts, ok := c.options[templateURL]
+	return opts, ok
+}
+
+type rawOption struct {
+	Attrs templates.Option `json:"@attributes"`
+}
+
+// templateOptions indexes the Config entries of every listed template. The
+// feed is an XML template turned into JSON, so a template with a single
+// option carries an object where the others carry a list.
+func templateOptions(b []byte) map[string][]templates.Option {
+	var raw struct {
+		AppList []struct {
+			TemplateURL string          `json:"TemplateURL"`
+			Config      json.RawMessage `json:"Config"`
+		} `json:"applist"`
+	}
+	if json.Unmarshal(b, &raw) != nil {
+		return nil
+	}
+	out := make(map[string][]templates.Option)
+	for _, a := range raw.AppList {
+		if a.TemplateURL == "" || len(a.Config) == 0 {
+			continue
+		}
+		var list []rawOption
+		if json.Unmarshal(a.Config, &list) != nil {
+			var one rawOption
+			if json.Unmarshal(a.Config, &one) != nil {
+				continue
+			}
+			list = []rawOption{one}
+		}
+		opts := make([]templates.Option, 0, len(list))
+		for _, o := range list {
+			opts = append(opts, o.Attrs)
+		}
+		out[a.TemplateURL] = opts
+	}
+	return out
 }
 
 func indexEntries(entries []Entry) (byName, byRepo map[string][]Entry, byTemplateURL map[string]Entry) {
