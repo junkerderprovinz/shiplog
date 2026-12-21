@@ -240,6 +240,7 @@
   "d_plgUncheckedHint": "Unraid chưa kiểm tra cập nhật cho plugin này kể từ khi khởi động. Nhấn Check for Updates ở đầu thẻ Plugins.",
   "d_plgNoNotes": "Plugin này không kèm ghi chú phát hành.",
   "d_plgSupport": "Chủ đề hỗ trợ",
+  "d_plgRemoved": "Đã bị gỡ khỏi Community Applications",
   "s_notify_hub": "TollRoll gửi thông báo của ShipLog trong lúc nó là trung tâm của pháo đài. Khi nó dừng, các kênh bên dưới sẽ đảm nhận lại.",
   "s_notices": "Thông báo cập nhật",
   "s_notices_sub": "Cách gửi tin nhắn về các bản cập nhật mới. Ứng dụng không còn được duy trì và bản tóm tắt cập nhật tự động luôn được gửi ngay.",

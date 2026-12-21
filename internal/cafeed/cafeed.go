@@ -24,6 +24,7 @@ import (
 	"path/filepath"
 	"slices"
 	"strings"
+	"sync"
 	"time"
 )
 
@@ -41,6 +42,10 @@ type Entry struct {
 	TemplateURL      string `json:"TemplateURL"`
 	Deprecated       bool   `json:"Deprecated"`
 	ModeratorComment string `json:"ModeratorComment"`
+	// PluginURL is the .plg a plugin's listing installs from, and Blacklist
+	// is how CA pulls a plugin while it keeps the listing.
+	PluginURL string `json:"PluginURL"`
+	Blacklist bool   `json:"Blacklist"`
 }
 
 type rawFeed struct {
@@ -63,6 +68,7 @@ type Feed struct {
 	byTemplateURL map[string]Entry
 	templateRepos map[string]struct{} // templateRepoKey of every repository CA crawls
 	blacklisted   map[string]string   // normalized "owner/repo" -> reason
+	byPlugin      map[string]Entry    // pluginKey of the .plg
 	previous      *Feed               // the crawl before this one, if cached
 }
 
@@ -184,7 +190,73 @@ func parseOne(b []byte) *Feed {
 		byName: byName, byRepo: byRepo, byTemplateURL: byTemplateURL,
 		templateRepos: indexTemplateRepos(raw.AppList, raw.Repositories),
 		blacklisted:   blacklisted,
+		byPlugin:      indexPlugins(raw.AppList),
 	}
+}
+
+func indexPlugins(entries []Entry) map[string]Entry {
+	byPlugin := make(map[string]Entry)
+	for _, e := range entries {
+		if k := pluginKey(e.PluginURL); k != "" {
+			byPlugin[k] = e
+		}
+	}
+	return byPlugin
+}
+
+// pluginKey compares .plg URLs the way a GitHub raw URL resolves them, with
+// either scheme and any case.
+func pluginKey(u string) string {
+	u = strings.ToLower(strings.TrimSpace(u))
+	u = strings.TrimPrefix(u, "https://")
+	return strings.TrimPrefix(u, "http://")
+}
+
+// LookupPlugin reports what the feed says about the plugin installed from
+// pluginURL. ok=false means the feed does not list that .plg, which is true of
+// every plugin installed from elsewhere, so it proves no removal.
+func (f *Feed) LookupPlugin(pluginURL string) (Result, bool) {
+	e, ok := f.byPlugin[pluginKey(pluginURL)]
+	if !ok {
+		return Result{}, false
+	}
+	if e.Blacklist {
+		return Result{Note: e.ModeratorComment}, true
+	}
+	return Result{Listed: true, Deprecated: e.Deprecated, Note: e.ModeratorComment}, true
+}
+
+// Cache reads the feed a Fetcher keeps under dir, again only after the file
+// changed, so a request can ask the feed without fetching it.
+type Cache struct {
+	path string
+	mu   sync.Mutex
+	mod  time.Time
+	feed *Feed
+}
+
+// NewCache returns a Cache of the feed a Fetcher for dir keeps.
+func NewCache(dir string) *Cache { return &Cache{path: filepath.Join(dir, cacheFile)} }
+
+// LookupPlugin is Feed.LookupPlugin on the kept feed, inconclusive without one.
+func (c *Cache) LookupPlugin(pluginURL string) (Result, bool) {
+	fi, err := os.Stat(c.path)
+	if err != nil {
+		return Result{}, false
+	}
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if !fi.ModTime().Equal(c.mod) {
+		b, err := os.ReadFile(c.path)
+		if err != nil {
+			return Result{}, false
+		}
+		c.feed, c.mod = parseOne(b), fi.ModTime()
+	}
+	if c.feed == nil {
+		return Result{}, false
+	}
+	return c.feed.LookupPlugin(pluginURL)
 }
 
 func indexEntries(entries []Entry) (byName, byRepo map[string][]Entry, byTemplateURL map[string]Entry) {

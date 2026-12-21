@@ -240,6 +240,7 @@
   "d_plgUncheckedHint": "Unraid n’a pas vérifié les mises à jour de ce plugin depuis le démarrage. Cliquez sur Check for Updates en haut de l’onglet Plugins.",
   "d_plgNoNotes": "Ce plugin ne fournit pas de notes de version.",
   "d_plgSupport": "Fil d’assistance",
+  "d_plgRemoved": "Retiré de Community Applications",
   "s_notify_hub": "TollRoll envoie les notifications de ShipLog tant qu'il est le hub de la forteresse. S'il s'arrête, les canaux ci-dessous reprennent le relais.",
   "s_notices": "Avis de mise à jour",
   "s_notices_sub": "Comment partent les messages sur les nouvelles mises à jour. Les apps abandonnées et le résumé de la mise à jour auto sont toujours envoyés tout de suite.",

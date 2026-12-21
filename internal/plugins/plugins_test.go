@@ -9,6 +9,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/junkerderprovinz/shiplog/internal/cafeed"
 )
 
 // plg writes a manifest in the shape real plugins use: entities that refer
@@ -401,5 +403,51 @@ func TestRunningFindsTheInstalledSectionInEitherOrder(t *testing.T) {
 func TestNotesWithoutVersionHeadingsComeBackWhole(t *testing.T) {
 	if got := Newer("Bug fixes & speedups.", "1.0"); got != "Bug fixes & speedups." {
 		t.Errorf("got %q", got)
+	}
+}
+
+type feed map[string]cafeed.Result
+
+func (f feed) LookupPlugin(pluginURL string) (cafeed.Result, bool) {
+	res, ok := f[pluginURL]
+	return res, ok
+}
+
+func TestAPluginCarriesWhatCASaysOfIt(t *testing.T) {
+	const url = "https://raw.githubusercontent.com/someone/demo.plugin/main/demo.plugin.plg"
+	for _, tc := range []struct {
+		name     string
+		res      cafeed.Result
+		listed   bool
+		ca, note string
+	}{
+		{"listed", cafeed.Result{Listed: true, Note: "Fine"}, true, "", ""},
+		{"deprecated", cafeed.Result{Listed: true, Deprecated: true, Note: "Use the NG plugin"}, true, CADeprecated, "Use the NG plugin"},
+		{"removed", cafeed.Result{Note: "Breaks the array start"}, true, CARemoved, "Breaks the array start"},
+		{"unknown", cafeed.Result{}, false, "", ""},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			h := newHost(t)
+			h.install("demo.plg", plg("2026.01.01", ""))
+			f := feed{}
+			if tc.listed {
+				f[url] = tc.res
+			}
+			ps, err := (&Scanner{Installed: h.installed, Fetched: h.fetched, CA: f}).Scan()
+			if err != nil || len(ps) != 1 {
+				t.Fatalf("plugins = %+v, %v", ps, err)
+			}
+			if ps[0].CA != tc.ca || ps[0].CANote != tc.note {
+				t.Errorf("ca = %q, note = %q, want %q, %q", ps[0].CA, ps[0].CANote, tc.ca, tc.note)
+			}
+		})
+	}
+}
+
+func TestAScanWithoutTheFeedSaysNothingOfCA(t *testing.T) {
+	h := newHost(t)
+	h.install("demo.plg", plg("2026.01.01", ""))
+	if p := h.scan("7.2.0")[0]; p.CA != "" || p.CANote != "" {
+		t.Errorf("plugin = %+v", p)
 	}
 }

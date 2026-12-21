@@ -240,6 +240,7 @@
   "d_plgUncheckedHint": "Unraid har inte sökt efter uppdateringar för det här pluginet sedan start. Klicka på Check for Updates överst på fliken Plugins.",
   "d_plgNoNotes": "Det här pluginet har inga versionsanteckningar.",
   "d_plgSupport": "Supporttråd",
+  "d_plgRemoved": "Borttaget från Community Applications",
   "s_notify_hub": "TollRoll skickar ShipLogs aviseringar så länge det är fästningens hub. Slutar det, tar kanalerna nedan över igen.",
   "s_notices": "Uppdateringsmeddelanden",
   "s_notices_sub": "Hur meddelanden om nya uppdateringar skickas. Appar som inte längre underhålls och sammanfattningen av autouppdateringen skickas alltid direkt.",

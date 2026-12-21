@@ -240,6 +240,7 @@
   "d_plgUncheckedHint": "Unraid bu eklentiyi açılıştan beri güncellemeler için denetlemedi. Plugins sekmesinin üstündeki Check for Updates düğmesine tıklayın.",
   "d_plgNoNotes": "Bu eklenti sürüm notu içermiyor.",
   "d_plgSupport": "Destek konusu",
+  "d_plgRemoved": "Community Applications'tan kaldırıldı",
   "s_notify_hub": "TollRoll, kalenin merkezi olduğu sürece ShipLog'un bildirimlerini gönderir. Durursa aşağıdaki kanallar yeniden devralır.",
   "s_notices": "Güncelleme bildirimleri",
   "s_notices_sub": "Yeni güncellemelerle ilgili mesajların nasıl gönderildiği. Bakımı bırakılmış uygulamalar ve otomatik güncelleme özeti her zaman hemen gönderilir.",

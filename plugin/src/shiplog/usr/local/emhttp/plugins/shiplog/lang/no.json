@@ -240,6 +240,7 @@
   "d_plgUncheckedHint": "Unraid har ikke sjekket denne utvidelsen for oppdateringer siden oppstart. Klikk Check for Updates øverst i Plugins-fanen.",
   "d_plgNoNotes": "Denne utvidelsen har ingen versjonsnotater.",
   "d_plgSupport": "Supporttråd",
+  "d_plgRemoved": "Fjernet fra Community Applications",
   "s_notify_hub": "TollRoll sender varslene fra ShipLog så lenge det er festningens hub. Slutter det, tar kanalene nedenfor over igjen.",
   "s_notices": "Oppdateringsvarsler",
   "s_notices_sub": "Hvordan meldinger om nye oppdateringer sendes. Apper uten vedlikehold og sammendraget av autooppdateringen sendes alltid med en gang.",

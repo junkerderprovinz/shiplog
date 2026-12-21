@@ -240,6 +240,7 @@
   "d_plgUncheckedHint": "Az Unraid indulás óta nem kereste ennek a bővítménynek a frissítéseit. Kattints a Plugins lap tetején a Check for Updates gombra.",
   "d_plgNoNotes": "Ehhez a bővítményhez nincsenek kiadási megjegyzések.",
   "d_plgSupport": "Támogatási szál",
+  "d_plgRemoved": "Eltávolítva a Community Applicationsből",
   "s_notify_hub": "A TollRoll küldi a ShipLog értesítéseit, amíg ő az erőd központja. Ha abbahagyja, újra a lenti csatornák veszik át.",
   "s_notices": "Frissítési értesítések",
   "s_notices_sub": "Hogyan mennek ki az új frissítésekről szóló üzenetek. A nem karbantartott alkalmazások üzenetei és az automatikus frissítés összegzése mindig azonnal kimennek.",

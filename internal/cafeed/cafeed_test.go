@@ -8,6 +8,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 )
 
 func feedFrom(entries []Entry, blacklisted map[string]string, previous *Feed) *Feed {
@@ -499,5 +500,72 @@ func TestLookupImageUnknownImageIsNotFound(t *testing.T) {
 	}
 	if _, found := cur.LookupImage("NoImage", ""); found {
 		t.Fatal("a container without a repo must not be found")
+	}
+}
+
+const pluginFeed = `{"applist":[
+	{"Name":"ShipLog","Plugin":true,"PluginURL":"https://raw.githubusercontent.com/junkerderprovinz/shiplog/main/plugin/unraid/shiplog.plg","Repository":"https://raw.githubusercontent.com/junkerderprovinz/shiplog/main/plugin/unraid/shiplog.plg"},
+	{"Name":"ZFS Master","Plugin":true,"PluginURL":"https://raw.githubusercontent.com/IkerSaint/ZFS-Master-Unraid/main/zfs.master.plg","Deprecated":true,"ModeratorComment":"Advised to switch to ZFS-Master NG available in Apps"},
+	{"Name":"Pulled","Plugin":true,"PluginURL":"https://raw.githubusercontent.com/someone/pulled/master/pulled.plg","Blacklist":true,"ModeratorComment":"Breaks the array start"},
+	{"Name":"OpenCloud","Repository":"junkerderprovinz/opencloud"}
+]}`
+
+func TestLookupPluginFindsTheListingOfItsPlg(t *testing.T) {
+	f := parseOne([]byte(pluginFeed))
+	res, ok := f.LookupPlugin("http://raw.githubusercontent.com/JunkerDerProvinz/shiplog/main/plugin/unraid/shiplog.plg")
+	if !ok || !res.Listed || res.Deprecated || res.Note != "" {
+		t.Fatalf("want ShipLog listed and healthy, got %+v ok=%v", res, ok)
+	}
+}
+
+func TestLookupPluginDeprecatedKeepsTheModeratorsWord(t *testing.T) {
+	f := parseOne([]byte(pluginFeed))
+	res, ok := f.LookupPlugin("https://raw.githubusercontent.com/IkerSaint/ZFS-Master-Unraid/main/zfs.master.plg")
+	if !ok || !res.Listed || !res.Deprecated || res.Note != "Advised to switch to ZFS-Master NG available in Apps" {
+		t.Fatalf("want ZFS Master deprecated with its note, got %+v ok=%v", res, ok)
+	}
+}
+
+func TestLookupPluginBlacklistedIsRemovedWithItsReason(t *testing.T) {
+	f := parseOne([]byte(pluginFeed))
+	res, ok := f.LookupPlugin("https://raw.githubusercontent.com/someone/pulled/master/pulled.plg")
+	if !ok || res.Listed || res.Note != "Breaks the array start" {
+		t.Fatalf("want a blacklisted plugin removed with its reason, got %+v ok=%v", res, ok)
+	}
+}
+
+// A plugin installed from its own URL is never listed, so an absent .plg says
+// nothing about CA.
+func TestLookupPluginAbsentIsInconclusive(t *testing.T) {
+	f := parseOne([]byte(pluginFeed))
+	for _, u := range []string{"https://example.org/mine.plg", ""} {
+		if res, ok := f.LookupPlugin(u); ok {
+			t.Errorf("%q: got %+v, want inconclusive", u, res)
+		}
+	}
+}
+
+func TestCacheReadsTheFeedTheFetcherKept(t *testing.T) {
+	dir := t.TempDir()
+	c := NewCache(dir)
+	if _, ok := c.LookupPlugin("https://raw.githubusercontent.com/IkerSaint/ZFS-Master-Unraid/main/zfs.master.plg"); ok {
+		t.Fatal("a cache without a feed file must be inconclusive")
+	}
+	if err := os.WriteFile(filepath.Join(dir, cacheFile), []byte(pluginFeed), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if res, ok := c.LookupPlugin("https://raw.githubusercontent.com/IkerSaint/ZFS-Master-Unraid/main/zfs.master.plg"); !ok || !res.Deprecated {
+		t.Fatalf("want the kept feed read, got %+v ok=%v", res, ok)
+	}
+	later := strings.Replace(pluginFeed, `"Deprecated":true,`, "", 1)
+	if err := os.WriteFile(filepath.Join(dir, cacheFile), []byte(later), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	future := time.Now().Add(time.Minute)
+	if err := os.Chtimes(filepath.Join(dir, cacheFile), future, future); err != nil {
+		t.Fatal(err)
+	}
+	if res, ok := c.LookupPlugin("https://raw.githubusercontent.com/IkerSaint/ZFS-Master-Unraid/main/zfs.master.plg"); !ok || res.Deprecated {
+		t.Fatalf("want the newer feed read, got %+v ok=%v", res, ok)
 	}
 }

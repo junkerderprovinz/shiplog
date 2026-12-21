@@ -240,6 +240,7 @@
   "d_plgUncheckedHint": "لم يفحص Unraid تحديثات هذه الإضافة منذ الإقلاع. انقر Check for Updates أعلى تبويب Plugins.",
   "d_plgNoNotes": "لا تتضمن هذه الإضافة ملاحظات إصدار.",
   "d_plgSupport": "موضوع الدعم",
+  "d_plgRemoved": "أُزيلت من Community Applications",
   "s_notify_hub": "يرسل TollRoll إشعارات ShipLog ما دام مركز الحصن. إذا توقف، تعود القنوات أدناه لتتولاها.",
   "s_notices": "إشعارات التحديث",
   "s_notices_sub": "كيف تُرسل الرسائل عن التحديثات الجديدة. التطبيقات غير المصانة وملخص التحديث التلقائي تُرسل دائمًا على الفور.",

@@ -157,7 +157,7 @@ func TestThePluginsTabPassesItsNodeTests(t *testing.T) {
 
 func jsonInts(v []int) string { b, _ := json.Marshal(v); return string(b) }
 
-var plgKeys = []string{"plgUpdate", "plgUpdateHint", "plgIncompatible", "plgIncompatibleHint", "plgUnchecked", "plgUncheckedHint", "plgNoNotes", "plgSupport"}
+var plgKeys = []string{"plgUpdate", "plgUpdateHint", "plgIncompatible", "plgIncompatibleHint", "plgUnchecked", "plgUncheckedHint", "plgNoNotes", "plgSupport", "plgRemoved", "deprecated", "unmaintained", "unmaintainedHint"}
 
 // plugins.js falls back to the English of en.json, and every language names
 // the chip's states, keeping the placeholders.

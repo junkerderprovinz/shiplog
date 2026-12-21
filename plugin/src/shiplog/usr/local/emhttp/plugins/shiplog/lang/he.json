@@ -240,6 +240,7 @@
   "d_plgUncheckedHint": "Unraid לא בדק עדכונים לתוסף הזה מאז האתחול. לחצו על Check for Updates בראש לשונית Plugins.",
   "d_plgNoNotes": "לתוסף הזה אין הערות גרסה.",
   "d_plgSupport": "שרשור תמיכה",
+  "d_plgRemoved": "הוסר מ-Community Applications",
   "s_notify_hub": "TollRoll שולח את ההתראות של ShipLog כל עוד הוא המרכז של המבצר. כשהוא מפסיק, הערוצים שלמטה חוזרים לטפל בהן.",
   "s_notices": "הודעות עדכון",
   "s_notices_sub": "איך נשלחות ההודעות על עדכונים חדשים. אפליקציות שאינן מתוחזקות וסיכום העדכון האוטומטי נשלחים תמיד מיד.",

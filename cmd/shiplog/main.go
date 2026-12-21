@@ -27,6 +27,7 @@ import (
 	"github.com/junkerderprovinz/shiplog/internal/autoupdate"
 	"github.com/junkerderprovinz/shiplog/internal/backup"
 	"github.com/junkerderprovinz/shiplog/internal/bannerlog"
+	"github.com/junkerderprovinz/shiplog/internal/cafeed"
 	"github.com/junkerderprovinz/shiplog/internal/changelog"
 	"github.com/junkerderprovinz/shiplog/internal/config"
 	"github.com/junkerderprovinz/shiplog/internal/dockercli"
@@ -203,8 +204,10 @@ func main() {
 		a.WithDoor(door)
 	}
 	// On Unraid the API also lists the installed plugins. It reads what
-	// Unraid's own plugin check fetched and fetches nothing itself.
+	// Unraid's own plugin check fetched and the CA feed the sweep keeps, and
+	// fetches nothing itself.
 	if s := plugins.Default(); s != nil {
+		s.CA = cafeed.NewCache(cfg.DataDir)
 		a.WithPlugins(s)
 	}
 	// The key is written through the socket only, which the settings page reaches.

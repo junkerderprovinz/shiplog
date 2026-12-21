@@ -242,6 +242,7 @@
   "d_plgUncheckedHint": "Unraid nu a căutat actualizări pentru acest plugin de la pornire. Apasă Check for Updates în partea de sus a filei Plugins.",
   "d_plgNoNotes": "Acest plugin nu are note de lansare.",
   "d_plgSupport": "Fir de suport",
+  "d_plgRemoved": "Eliminat din Community Applications",
   "s_notify_hub": "TollRoll trimite notificările ShipLog cât timp este hubul fortăreței. Dacă se oprește, canalele de mai jos preiau din nou.",
   "s_notices": "Notificări de actualizare",
   "s_notices_sub": "Cum se trimit mesajele despre actualizări noi. Aplicațiile neîntreținute și rezumatul actualizării automate se trimit mereu imediat.",

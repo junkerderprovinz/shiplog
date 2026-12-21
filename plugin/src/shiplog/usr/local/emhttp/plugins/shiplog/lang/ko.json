@@ -240,6 +240,7 @@
   "d_plgUncheckedHint": "Unraid가 부팅 후 이 플러그인의 업데이트를 확인하지 않았습니다. Plugins 탭 위쪽의 Check for Updates를 클릭하세요.",
   "d_plgNoNotes": "이 플러그인에는 릴리스 노트가 없습니다.",
   "d_plgSupport": "지원 스레드",
+  "d_plgRemoved": "Community Applications에서 삭제됨",
   "s_notify_hub": "TollRoll이 요새의 허브인 동안에는 TollRoll이 ShipLog의 알림을 보냅니다. 멈추면 아래 채널이 다시 맡습니다.",
   "s_notices": "업데이트 알림",
   "s_notices_sub": "새 업데이트 메시지를 보내는 방식입니다. 유지 관리되지 않는 앱과 자동 업데이트 요약은 항상 바로 보냅니다.",

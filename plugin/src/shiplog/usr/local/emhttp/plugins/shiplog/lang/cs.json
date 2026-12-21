@@ -242,6 +242,7 @@
   "d_plgUncheckedHint": "Unraid od spuštění nehledal aktualizace tohoto pluginu. Klikněte nahoře na kartě Plugins na Check for Updates.",
   "d_plgNoNotes": "Tento plugin nemá poznámky k vydání.",
   "d_plgSupport": "Vlákno podpory",
+  "d_plgRemoved": "Odstraněno z Community Applications",
   "s_notify_hub": "TollRoll posílá oznámení ShipLogu, dokud je centrem pevnosti. Jakmile přestane, převezmou je znovu kanály níže.",
   "s_notices": "Oznámení o aktualizacích",
   "s_notices_sub": "Jak se odesílají zprávy o nových aktualizacích. Neudržované aplikace a souhrn automatické aktualizace se posílají vždy hned.",
