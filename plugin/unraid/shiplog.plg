@@ -3,7 +3,7 @@
   <!ENTITY name      "shiplog">
   <!ENTITY slug      "shiplog">
   <!ENTITY author    "Junker der Provinz">
-  <!ENTITY version   "1.7.0">
+  <!ENTITY version   "1.7.1">
   <!ENTITY launch    "Settings/shiplog">
   <!ENTITY gitURL    "https://raw.githubusercontent.com/junkerderprovinz/shiplog/main/plugin/unraid">
   <!ENTITY pluginURL "&gitURL;/&slug;.plg">
@@ -353,7 +353,7 @@ find &plgPath; -maxdepth 1 -name '&slug;-*.txz' ! -name '&txz;' -delete 2>/dev/n
 -->
 <FILE Name="&plgPath;/&txz;" Run="/sbin/upgradepkg --install-new --reinstall">
   <URL>&pkgURL;/&txz;</URL>
-  <SHA256>b2776f58dc254dec64122386d9669b92b7352cd0ac32f4477324f4f3d947da67</SHA256>
+  <SHA256>8d60c65bfbd19ce9f61b33408ff8365b1430d7f4163f9116fd073428f532f706</SHA256>
 </FILE>
 
 <!-- Post-install: (re)start the engine daemon immediately, no reboot needed. -->
