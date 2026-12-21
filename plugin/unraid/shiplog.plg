@@ -46,7 +46,7 @@ ShipLog can step out of its fortress and come back, shows what Community Applica
 🎨 **Design**
 - **Update all asks on its own button.** The first press turns it red, with a bar that runs out over four seconds, and only a second press starts the updates. Escape or a click elsewhere calls it off, and the browser dialog is gone.
 - **Built on GlimStone 5.3.0.** The Fortress card gets Leave and Rejoin, and the Components card no longer lists licences.
-- **A new About text.** The About card on the Info tab says in two paragraphs who builds ShipLog and what a coin pays for.
+- **A new About text.** The About card on the Info tab says in two paragraphs who builds ShipLog and what a coin pays for, and the Coffee, PayPal and crypto windows open with a matching appeal.
 
 ⚡ **Improved**
 - **Fresh building blocks.** ShipLog runs on ParleyPort 1.5.7. A call to another member that drops late now reconnects and goes through, where it used to give up.

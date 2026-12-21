@@ -121,7 +121,7 @@ $GV = include '/usr/local/emhttp/plugins/shiplog/include/give.php';
 $slWin = function ($id, $title, $intro, $body) use ($slE, $slBtn, $L) {
   return '<div class="sl-win sl-win-'.$id.'" id="sl-win-'.$id.'" role="dialog" aria-modal="true" aria-labelledby="sl-win-'.$id.'-t" tabindex="-1" hidden>'
        . '<h2 class="sl-win-title" id="sl-win-'.$id.'-t">'.$slE($title).'</h2>'
-       . '<div class="sl-win-body"><p class="sl-win-text">'.$slE($L['s_give_appeal']).'</p><p class="sl-win-text sl-win-sub">'.$slE($intro).'</p>'.$body.'</div>'
+       . '<div class="sl-win-body"><p class="sl-win-text">'.$slE($L[$id === 'crypto' ? 's_give_appeal_crypto' : 's_give_appeal']).'</p><p class="sl-win-text sl-win-sub">'.$slE($intro).'</p>'.$body.'</div>'
        . '<div class="sl-win-act"><button type="button" class="sl-win-btn" data-sl-close>'.$slBtn('Close', $L['s_close']).'</button></div>'
        . '</div>';
 };
