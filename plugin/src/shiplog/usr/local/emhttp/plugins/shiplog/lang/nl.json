@@ -55,7 +55,7 @@
   "d_updateHint": "activeert Unraids eigen update voor deze container",
   "d_updateGone": "Unraids update-knop niet gevonden: gebruik “update toepassen” op de rij.",
   "d_confirmOne": "%s nu bijwerken?",
-  "d_confirmAll": "Alle %n containers met een openstaande update nu bijwerken?",
+  "d_askAll": "Echt alle %n bijwerken?",
   "d_updatingOne": "Container wordt bijgewerkt",
   "d_updatingAll": "Alle containers worden bijgewerkt",
   "d_updateAll": "Alles bijwerken",

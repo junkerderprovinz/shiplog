@@ -68,9 +68,6 @@
     join: function (words) {
       return send({ path: "fortress/join", method: "POST", data: JSON.stringify({ phrase: words.join(" ") }) }).then(function (res) { return took(res); });
     },
-    leave: function () {
-      return send({ path: "fortress/leave", method: "POST" }).then(function (res) { return took(res); });
-    },
     stepOut: function () {
       return send({ path: "fortress/out", method: "POST" }).then(function (res) { return took(res); });
     },

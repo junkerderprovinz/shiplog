@@ -55,7 +55,7 @@
   "d_updateHint": "이 컨테이너에 대해 Unraid 자체 업데이트를 실행합니다",
   "d_updateGone": "Unraid의 업데이트 버튼을 찾을 수 없습니다: 행에서 “업데이트 적용”을 사용하세요.",
   "d_confirmOne": "%s을(를) 지금 업데이트할까요?",
-  "d_confirmAll": "대기 중인 업데이트가 있는 %n개의 컨테이너를 모두 지금 업데이트할까요?",
+  "d_askAll": "%n개를 모두 정말 업데이트할까요?",
   "d_updatingOne": "컨테이너 업데이트 중",
   "d_updatingAll": "모든 컨테이너 업데이트 중",
   "d_updateAll": "모두 업데이트",

@@ -55,7 +55,7 @@
   "d_updateHint": "elindítja az Unraid saját frissítését ehhez a konténerhez",
   "d_updateGone": "Az Unraid frissítés gombja nem található: használd a sorban a „frissítés alkalmazása” lehetőséget.",
   "d_confirmOne": "%s frissítése most?",
-  "d_confirmAll": "Mind a(z) %n függőben lévő frissítéssel rendelkező konténer frissítése most?",
+  "d_askAll": "Biztosan frissíted mind a(z) %n?",
   "d_updatingOne": "A konténer frissítése",
   "d_updatingAll": "Az összes konténer frissítése",
   "d_updateAll": "Összes frissítése",

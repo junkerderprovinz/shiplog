@@ -15,6 +15,9 @@
   const PREFS = (window.shiplogPrefs && typeof window.shiplogPrefs === "object") ? window.shiplogPrefs : {};
   const confirmUpdate = PREFS.confirmUpdate !== false;
   const silentUpdate = PREFS.silentUpdate === true;
+  // How long Update all keeps asking after its first press, as GlimStone's
+  // ConfirmButton does.
+  const ARMED_MS = 4000;
   // autoUpdate.enabled is the scheduled auto-update switch; exclude lists the
   // containers left out of it (AUTOUPDATE_EXCLUDE_CONTAINERS).
   const AUP = (PREFS.autoUpdate && typeof PREFS.autoUpdate === "object") ? PREFS.autoUpdate : {};
@@ -66,7 +69,7 @@
     unmaintained: "Not maintained", unmaintainedHint: "No more updates. Consider migrating to a maintained alternative.",
     updateNow: "Update now", updateHint: "triggers Unraid's own update for this container",
     updateGone: "Couldn't find Unraid's update button. Use 'apply update' on the row.",
-    confirmOne: "Update %s now?", confirmAll: "Update all %n containers with a pending update now?",
+    confirmOne: "Update %s now?", askAll: "Really update all %n?",
     updatingOne: "Updating the container", updatingAll: "Updating all Containers",
     updateAll: "Update all", updateAllHint: "triggers Unraid's own update for every container with a pending update",
     none: "No changelog text found for this image. Open the repo (top-right) for the release notes.",
@@ -1109,12 +1112,30 @@
         btn.href = "#";
         btn.title = T("updateAllHint");
         if (isLightBg()) btn.classList.add("sl-light");
+        let timer = 0;
+        const disarm = () => {
+          clearTimeout(timer);
+          if (!btn.classList.contains("sl-armed")) return;
+          btn.classList.remove("sl-armed");
+          delete btn.dataset.slN;
+          injectUpdateAllButton();
+        };
+        btn.addEventListener("blur", disarm);
+        btn.addEventListener("keydown", (e) => {
+          if (e.key === "Escape") disarm();
+        });
         btn.addEventListener("click", (e) => {
           e.preventDefault(); e.stopPropagation();
           const n = pendingUpdateCount();
           if (n === 0) return;
-          // updateAll() has no confirm dialog of its own.
-          if (confirmUpdate && !window.confirm(T("confirmAll").replace("%n", n))) return;
+          // updateAll() has no confirmation of its own, so the button asks.
+          if (confirmUpdate && !btn.classList.contains("sl-armed")) {
+            btn.classList.add("sl-armed");
+            btn.innerHTML = labelled(G.Sync, T("askAll").replace("%n", n));
+            timer = setTimeout(disarm, ARMED_MS);
+            return;
+          }
+          disarm();
           if (silentUpdate) armSilentLogHide(pendingUpdateNames());
           armUpdateCheck(pendingUpdateNames());
           fireNativeUpdateAll();
@@ -1125,7 +1146,7 @@
       }
 
       const n = nativeUpdateAllAvailable() ? pendingUpdateCount() : 0;
-      if (btn.dataset.slN !== String(n)) {
+      if (btn.dataset.slN !== String(n) && !btn.classList.contains("sl-armed")) {
         btn.dataset.slN = String(n);
         btn.innerHTML = labelled(G.Sync, `${T("updateAll")} (${n})`);
       }

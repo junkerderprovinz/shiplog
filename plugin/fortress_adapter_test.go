@@ -26,7 +26,8 @@ require(process.argv[1]);
     const steps = {};
     steps.load = (await adapter.load()).hints;
     steps.join = (await adapter.join(["legal"])).hints;
-    steps.leave = (await adapter.leave()).hints;
+    steps.stepOut = (await adapter.stepOut()).hints;
+    steps.rejoin = (await adapter.rejoin()).hints;
     steps.remove = (await adapter.remove("5f3a")).hints;
     out.push(steps);
   }
@@ -42,6 +43,7 @@ func TestTheCardWarnsOfUpdatesWithoutABackupWhileShipLogIsOut(t *testing.T) {
 	states := []map[string]any{
 		{"joined": false, "removed": true},
 		{"joined": true, "phraseChanged": true},
+		{"joined": true, "steppedOut": true},
 		{"joined": true},
 		{"joined": false},
 	}
@@ -65,10 +67,10 @@ func TestTheCardWarnsOfUpdatesWithoutABackupWhileShipLogIsOut(t *testing.T) {
 	warn := []hint{{Text: "Until then, auto-updates run without a backup.", Tone: "warn"}}
 	for i, steps := range got {
 		want := []hint{}
-		if i < 2 {
+		if i < 3 {
 			want = warn
 		}
-		for _, step := range []string{"load", "join", "leave", "remove"} {
+		for _, step := range []string{"load", "join", "stepOut", "rejoin", "remove"} {
 			hints, ok := steps[step]
 			if !ok || hints == nil || len(hints) != len(want) || (len(want) == 1 && hints[0] != want[0]) {
 				t.Errorf("%v, %s: hints = %+v, want %+v", states[i], step, hints, want)

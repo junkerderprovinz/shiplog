@@ -341,6 +341,20 @@ a.sl-updall {
 a.sl-updall:hover { border-color: rgba(128, 128, 128, 0.95); }
 a.sl-updall .sl-g { display: inline-flex; line-height: 0; }
 a.sl-updall .sl-g svg { width: 12px; height: 12px; }
+/* With the confirmation on, Update all asks on its second press as GlimStone's
+   ConfirmButton does: red while it waits, a darker bar draining across it. */
+a.sl-updall.sl-armed { background-color: var(--tt-err, #e05252); color: var(--tt-err-fg, #161616) !important; border-color: var(--tt-err, #e05252); }
+html:is(.Theme--white, .Theme--azure) a.sl-updall.sl-armed { background-color: var(--tt-err, #da1e28); color: var(--tt-err-fg, #fff) !important; border-color: var(--tt-err, #da1e28); }
+@property --sl-drain-w { syntax: '<percentage>'; inherits: false; initial-value: 100%; }
+@keyframes sl-updall-drain { from { --sl-drain-w: 100%; } to { --sl-drain-w: 0%; } }
+@media (prefers-reduced-motion: no-preference) {
+  a.sl-updall.sl-armed {
+    background-image: linear-gradient(rgba(0, 0, 0, 0.22), rgba(0, 0, 0, 0.22));
+    background-size: var(--sl-drain-w) 100%; background-repeat: no-repeat; background-position: left center;
+    animation: sl-updall-drain 4000ms linear forwards;
+  }
+  html[dir='rtl'] a.sl-updall.sl-armed { background-position: right center; }
+}
 
 /* A silent update hides Unraid's download log and its backdrop and releases the
    scroll lock. Only the log carries .nchan, so the confirm prompt is never

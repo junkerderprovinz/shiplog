@@ -55,7 +55,7 @@
   "d_updateHint": "laukaisee Unraidin oman päivityksen tälle kontille",
   "d_updateGone": "Unraidin päivityspainiketta ei löytynyt: käytä rivillä ”käytä päivitystä”.",
   "d_confirmOne": "Päivitetäänkö %s nyt?",
-  "d_confirmAll": "Päivitetäänkö nyt kaikki %n konttia, joilla on odottava päivitys?",
+  "d_askAll": "Päivitetäänkö varmasti kaikki %n?",
   "d_updatingOne": "Päivitetään konttia",
   "d_updatingAll": "Päivitetään kaikkia kontteja",
   "d_updateAll": "Päivitä kaikki",

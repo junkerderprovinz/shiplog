@@ -55,7 +55,7 @@
   "d_updateHint": "udløser Unraids egen opdatering for denne container",
   "d_updateGone": "Kunne ikke finde Unraids opdateringsknap: brug »anvend opdatering« i rækken.",
   "d_confirmOne": "Opdater %s nu?",
-  "d_confirmAll": "Opdater alle %n containere med en ventende opdatering nu?",
+  "d_askAll": "Vil du virkelig opdatere alle %n?",
   "d_updatingOne": "Opdaterer containeren",
   "d_updatingAll": "Opdaterer alle containere",
   "d_updateAll": "Opdater alle",

@@ -55,7 +55,7 @@
   "d_updateHint": "kích hoạt bản cập nhật riêng của Unraid cho container này",
   "d_updateGone": "Không tìm thấy nút cập nhật của Unraid: dùng “áp dụng cập nhật” trên hàng.",
   "d_confirmOne": "Cập nhật %s ngay?",
-  "d_confirmAll": "Cập nhật ngay tất cả %n container có bản cập nhật đang chờ?",
+  "d_askAll": "Thật sự cập nhật cả %n?",
   "d_updatingOne": "Đang cập nhật container",
   "d_updatingAll": "Đang cập nhật tất cả container",
   "d_updateAll": "Cập nhật tất cả",

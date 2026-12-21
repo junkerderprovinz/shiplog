@@ -55,7 +55,7 @@
   "d_updateHint": "triggers Unraid's own update for this container",
   "d_updateGone": "Couldn't find Unraid's update button. Use 'apply update' on the row.",
   "d_confirmOne": "Update %s now?",
-  "d_confirmAll": "Update all %n containers with a pending update now?",
+  "d_askAll": "Really update all %n?",
   "d_updatingOne": "Updating the container",
   "d_updatingAll": "Updating all Containers",
   "d_updateAll": "Update all",

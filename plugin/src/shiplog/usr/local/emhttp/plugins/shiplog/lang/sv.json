@@ -55,7 +55,7 @@
   "d_updateHint": "utlöser Unraids egen uppdatering för denna container",
   "d_updateGone": "Kunde inte hitta Unraids uppdateringsknapp: använd ”tillämpa uppdatering” på raden.",
   "d_confirmOne": "Uppdatera %s nu?",
-  "d_confirmAll": "Uppdatera alla %n containrar med en väntande uppdatering nu?",
+  "d_askAll": "Vill du verkligen uppdatera alla %n?",
   "d_updatingOne": "Uppdaterar containern",
   "d_updatingAll": "Uppdaterar alla containrar",
   "d_updateAll": "Uppdatera alla",

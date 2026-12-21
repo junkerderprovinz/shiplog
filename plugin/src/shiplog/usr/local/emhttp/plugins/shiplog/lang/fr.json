@@ -55,7 +55,7 @@
   "d_updateHint": "déclenche la propre mise à jour d'Unraid pour ce conteneur",
   "d_updateGone": "Bouton de mise à jour d'Unraid introuvable: utilise « appliquer la mise à jour » sur la ligne.",
   "d_confirmOne": "Mettre à jour %s maintenant ?",
-  "d_confirmAll": "Mettre à jour maintenant les %n conteneurs avec une mise à jour en attente ?",
+  "d_askAll": "Vraiment mettre à jour les %n ?",
   "d_updatingOne": "Mise à jour du conteneur",
   "d_updatingAll": "Mise à jour de tous les conteneurs",
   "d_updateAll": "Tout mettre à jour",

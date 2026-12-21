@@ -96,7 +96,6 @@ func TestTheAdapterHandsTheCardShipLogsFortress(t *testing.T) {
 	for _, want := range []string{
 		`path: "fortress"`,
 		`path: "fortress/join", method: "POST"`,
-		`path: "fortress/leave", method: "POST"`,
 		`path: "fortress/out", method: "POST"`,
 		`path: "fortress/rejoin", method: "POST"`,
 		"steppedOut: !!s.steppedOut",

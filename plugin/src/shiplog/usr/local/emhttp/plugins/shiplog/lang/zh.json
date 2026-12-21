@@ -55,7 +55,7 @@
   "d_updateHint": "为此容器触发 Unraid 自己的更新",
   "d_updateGone": "找不到 Unraid 的更新按钮：请在该行使用“应用更新”。",
   "d_confirmOne": "现在更新 %s 吗？",
-  "d_confirmAll": "现在更新所有 %n 个有待处理更新的容器吗？",
+  "d_askAll": "确定要更新全部 %n 个吗？",
   "d_updatingOne": "正在更新容器",
   "d_updatingAll": "正在更新所有容器",
   "d_updateAll": "全部更新",

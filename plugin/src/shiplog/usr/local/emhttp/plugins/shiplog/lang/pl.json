@@ -55,7 +55,7 @@
   "d_updateHint": "wyzwala własną aktualizację Unraid dla tego kontenera",
   "d_updateGone": "Nie znaleziono przycisku aktualizacji Unraid: użyj „zastosuj aktualizację” w wierszu.",
   "d_confirmOne": "Zaktualizować %s teraz?",
-  "d_confirmAll": "Zaktualizować teraz wszystkie %n kontenerów z oczekującą aktualizacją?",
+  "d_askAll": "Na pewno zaktualizować wszystkie %n?",
   "d_updatingOne": "Aktualizowanie kontenera",
   "d_updatingAll": "Aktualizowanie wszystkich kontenerów",
   "d_updateAll": "Aktualizuj wszystko",

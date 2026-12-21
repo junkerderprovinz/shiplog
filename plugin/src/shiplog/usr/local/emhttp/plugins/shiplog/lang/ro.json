@@ -55,7 +55,7 @@
   "d_updateHint": "declanșează propria actualizare a Unraid pentru acest container",
   "d_updateGone": "Butonul de actualizare al Unraid nu a fost găsit: folosește „aplică actualizarea” pe rând.",
   "d_confirmOne": "Actualizezi %s acum?",
-  "d_confirmAll": "Actualizezi acum toate cele %n containere cu o actualizare în așteptare?",
+  "d_askAll": "Sigur actualizezi toate cele %n?",
   "d_updatingOne": "Se actualizează containerul",
   "d_updatingAll": "Se actualizează toate containerele",
   "d_updateAll": "Actualizează toate",

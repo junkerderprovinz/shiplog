@@ -55,7 +55,7 @@
   "d_updateHint": "このコンテナに対してUnraid自身の更新を実行します",
   "d_updateGone": "Unraidの更新ボタンが見つかりません：行の「更新を適用」を使用してください。",
   "d_confirmOne": "%s を今すぐ更新しますか？",
-  "d_confirmAll": "保留中の更新がある %n 個のコンテナすべてを今すぐ更新しますか？",
+  "d_askAll": "%n 個すべてを本当に更新しますか？",
   "d_updatingOne": "コンテナを更新中",
   "d_updatingAll": "すべてのコンテナを更新中",
   "d_updateAll": "すべて更新",

@@ -55,7 +55,7 @@
   "d_updateHint": "ενεργοποιεί την ίδια την ενημέρωση του Unraid για αυτό το container",
   "d_updateGone": "Δεν βρέθηκε το κουμπί ενημέρωσης του Unraid: χρησιμοποίησε το «εφαρμογή ενημέρωσης» στη γραμμή.",
   "d_confirmOne": "Ενημέρωση του %s τώρα;",
-  "d_confirmAll": "Ενημέρωση τώρα όλων των %n container με εκκρεμή ενημέρωση;",
+  "d_askAll": "Σίγουρα ενημέρωση και των %n;",
   "d_updatingOne": "Ενημέρωση του container",
   "d_updatingAll": "Ενημέρωση όλων των container",
   "d_updateAll": "Ενημέρωση όλων",

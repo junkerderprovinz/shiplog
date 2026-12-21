@@ -100,6 +100,51 @@ func TestEveryLanguageExplainsTheBackupBeforeAnUpdate(t *testing.T) {
 	}
 }
 
+// TestUpdateAllAsksOnItsOwnButton follows GlimStone's ConfirmButton: with the
+// confirmation on, the first press turns the button red and asks, a bar drains
+// across it while it waits, and only a second press updates.
+func TestUpdateAllAsksOnItsOwnButton(t *testing.T) {
+	js := read(t, filepath.Join("scripts", "docker.js"))
+	if strings.Contains(js, "window.confirm") || strings.Contains(js, "confirmAll") {
+		t.Error("Update all still opens a browser dialog to confirm")
+	}
+	for _, want := range []string{`btn.classList.contains("sl-armed")`, `btn.classList.add("sl-armed")`, `T("askAll").replace("%n", n)`, "ARMED_MS = 4000"} {
+		if !strings.Contains(js, want) {
+			t.Errorf("docker.js lacks %s", want)
+		}
+	}
+	css := read(t, filepath.Join("styles", "docker.css"))
+	if !regexp.MustCompile(`a\.sl-updall\.sl-armed \{[^}]*background-color: var\(--tt-err`).MatchString(css) {
+		t.Error("the asking button does not turn red")
+	}
+	if !regexp.MustCompile(`(?s)prefers-reduced-motion: no-preference\).*a\.sl-updall\.sl-armed \{[^}]*animation: sl-updall-drain 4000ms linear forwards`).MatchString(css) {
+		t.Error("no bar drains across the asking button")
+	}
+	files, err := filepath.Glob(filepath.Join(pluginDir, "lang", "*.json"))
+	if err != nil || len(files) < 26 {
+		t.Fatalf("lang files = %d, %v", len(files), err)
+	}
+	for _, f := range files {
+		var texts map[string]any
+		if err := json.Unmarshal([]byte(read(t, filepath.Join("lang", filepath.Base(f)))), &texts); err != nil {
+			t.Fatalf("%s: %v", f, err)
+		}
+		ask, _ := texts["d_askAll"].(string)
+		if !strings.Contains(ask, "%n") {
+			t.Errorf("%s: d_askAll = %q, want the count", filepath.Base(f), ask)
+		}
+		if _, ok := texts["d_confirmAll"]; ok {
+			t.Errorf("%s still carries d_confirmAll", filepath.Base(f))
+		}
+		if filepath.Base(f) == "en.json" {
+			want, _ := json.Marshal(ask)
+			if !strings.Contains(js, "askAll: "+string(want)) {
+				t.Errorf("docker.js falls back to another English d_askAll than en.json's %s", want)
+			}
+		}
+	}
+}
+
 // TestEveryLanguageCountsKnownVulnerabilities keeps the texts of the
 // vulnerability check in every language with their counts, and the Docker
 // tab's English fallback equal to en.json.

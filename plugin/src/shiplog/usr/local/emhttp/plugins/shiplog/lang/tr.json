@@ -55,7 +55,7 @@
   "d_updateHint": "bu konteyner için Unraid'in kendi güncellemesini tetikler",
   "d_updateGone": "Unraid'in güncelleme düğmesi bulunamadı: satırda “güncellemeyi uygula”yı kullan.",
   "d_confirmOne": "%s şimdi güncellensin mi?",
-  "d_confirmAll": "Bekleyen güncellemesi olan %n konteynerin tümü şimdi güncellensin mi?",
+  "d_askAll": "%n konteynerin tümü gerçekten güncellensin mi?",
   "d_updatingOne": "Konteyner güncelleniyor",
   "d_updatingAll": "Tüm konteynerler güncelleniyor",
   "d_updateAll": "Tümünü güncelle",

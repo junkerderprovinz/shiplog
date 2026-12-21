@@ -55,7 +55,7 @@
   "d_updateHint": "löst Unraids eigenes Update für diesen Container aus",
   "d_updateGone": "Unraids Update-Knopf nicht gefunden. Nutze „Aktualisierung anwenden“ in der Zeile.",
   "d_confirmOne": "%s jetzt aktualisieren?",
-  "d_confirmAll": "Alle %n Container mit anstehendem Update jetzt aktualisieren?",
+  "d_askAll": "Wirklich alle %n aktualisieren?",
   "d_updatingOne": "Container wird aktualisiert",
   "d_updatingAll": "Alle Container werden aktualisiert",
   "d_updateAll": "Alle aktualisieren",

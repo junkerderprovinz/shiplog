@@ -55,7 +55,7 @@
   "d_updateHint": "attiva l'aggiornamento di Unraid stesso per questo container",
   "d_updateGone": "Pulsante di aggiornamento di Unraid non trovato: usa «applica aggiornamento» nella riga.",
   "d_confirmOne": "Aggiornare %s ora?",
-  "d_confirmAll": "Aggiornare ora tutti i %n container con un aggiornamento in sospeso?",
+  "d_askAll": "Aggiornare davvero tutti i %n?",
   "d_updatingOne": "Aggiornamento del container",
   "d_updatingAll": "Aggiornamento di tutti i container",
   "d_updateAll": "Aggiorna tutti",

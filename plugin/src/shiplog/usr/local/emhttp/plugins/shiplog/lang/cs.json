@@ -55,7 +55,7 @@
   "d_updateHint": "spustí vlastní aktualizaci Unraidu pro tento kontejner",
   "d_updateGone": "Tlačítko aktualizace Unraidu nenalezeno: použijte „použít aktualizaci“ v řádku.",
   "d_confirmOne": "Aktualizovat %s nyní?",
-  "d_confirmAll": "Aktualizovat nyní všech %n kontejnerů s čekající aktualizací?",
+  "d_askAll": "Opravdu aktualizovat všech %n?",
   "d_updatingOne": "Aktualizace kontejneru",
   "d_updatingAll": "Aktualizace všech kontejnerů",
   "d_updateAll": "Aktualizovat vše",

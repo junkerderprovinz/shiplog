@@ -55,7 +55,7 @@
   "d_updateHint": "aciona a própria atualização do Unraid para este contêiner",
   "d_updateGone": "Botão de atualização do Unraid não encontrado: use «aplicar atualização» na linha.",
   "d_confirmOne": "Atualizar %s agora?",
-  "d_confirmAll": "Atualizar agora todos os %n contêineres com uma atualização pendente?",
+  "d_askAll": "Atualizar mesmo todos os %n?",
   "d_updatingOne": "Atualizando o contêiner",
   "d_updatingAll": "Atualizando todos os contêineres",
   "d_updateAll": "Atualizar tudo",

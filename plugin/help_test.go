@@ -74,21 +74,24 @@ func TestTheComponentsCardNamesTheGlimStoneItPorts(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, target := range cfg.Targets {
-		if target.Version != "5.1.2" {
-			t.Errorf("glimstone.json pins %s, want 5.1.2", target.Version)
+		if target.Version != "5.3.0" {
+			t.Errorf("glimstone.json pins %s, want 5.3.0", target.Version)
 		}
 	}
 	page := read(t, "shiplog.page")
-	if !strings.Contains(page, "$slGlimstoneVer = '5.1.2';") {
-		t.Error("the Components card does not name GlimStone 5.1.2")
+	if !strings.Contains(page, "$slGlimstoneVer = '5.3.0';") {
+		t.Error("the Components card does not name GlimStone 5.3.0")
 	}
 	card := regexp.MustCompile(`(?s)aria-labelledby="sl-h-components">(.*?)</section>`).FindStringSubmatch(page)
 	if card == nil || !strings.Contains(card[1], `<span>GlimStone</span><?=$slInfo($L['s_cc_design'])?>`) ||
 		!strings.Contains(card[1], `$slNum($slGlimstoneVer, 'https://github.com/junkerderprovinz/glimstone')`) {
 		t.Errorf("the Components card has no GlimStone row with its (i) and number: %v", card)
 	}
-	if card != nil && !strings.Contains(card[1], `<a class="sl-vlic" href="https://github.com/junkerderprovinz/glimstone/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">AGPL-3.0</a>`) {
-		t.Error("the GlimStone row does not name its licence")
+	if card != nil && (strings.Contains(card[1], "licen") || strings.Contains(card[1], "LICENSE")) {
+		t.Error("the Components card names a licence, which GlimStone's card leaves out")
+	}
+	if strings.Contains(read(t, "styles/settings.css"), "sl-vlic") {
+		t.Error("settings.css still styles a licence in the Components card")
 	}
 	if card != nil && strings.Index(card[1], "<span>GlimStone</span>") < strings.Index(card[1], "<?php endforeach; ?>") {
 		t.Error("GlimStone does not follow the programs the engine brings along")
@@ -115,11 +118,13 @@ func TestTheComponentsCardListsWhatTheEngineCarries(t *testing.T) {
 	runPHP(t, "C", "components.php", `echo json_encode($C(`+engine(`[
 		{"name":"Yggdrasil","version":"v0.5.15","repoUrl":"https://github.com/yggdrasil-network/yggdrasil-go","license":"LGPL-3.0 with a linking exception","licenseUrl":"https://example.org/ygg"},
 		{"name":"age","version":"v1.4.0","repoUrl":"https://github.com/FiloSottile/age","license":"BSD-3-Clause","licenseUrl":"https://example.org/age"},
-		{"name":"broken","version":"v1.0.0"}
+		{"name":"broken","version":"v1.0.0"},
+		{"name":"Bare","version":"v2.0.0","repoUrl":"https://github.com/example/bare"}
 	]`)+`, `+lang+`));`, &rows)
 	want := []map[string]string{
-		{"name": "age", "version": "v1.4.0", "repo": "https://github.com/FiloSottile/age", "license": "BSD-3-Clause", "licenseUrl": "https://example.org/age", "hint": "Sealed"},
-		{"name": "Yggdrasil", "version": "v0.5.15", "repo": "https://github.com/yggdrasil-network/yggdrasil-go", "license": "LGPL-3.0 with a linking exception", "licenseUrl": "https://example.org/ygg", "hint": "Direct"},
+		{"name": "age", "version": "v1.4.0", "repo": "https://github.com/FiloSottile/age", "hint": "Sealed"},
+		{"name": "Bare", "version": "v2.0.0", "repo": "https://github.com/example/bare", "hint": ""},
+		{"name": "Yggdrasil", "version": "v0.5.15", "repo": "https://github.com/yggdrasil-network/yggdrasil-go", "hint": "Direct"},
 	}
 	if !reflect.DeepEqual(rows, want) {
 		t.Errorf("rows = %v, want %v", rows, want)
@@ -137,7 +142,6 @@ func TestTheComponentsCardListsWhatTheEngineCarries(t *testing.T) {
 	card := regexp.MustCompile(`(?s)aria-labelledby="sl-h-components">(.*?)</section>`).FindStringSubmatch(page)
 	if card == nil || !strings.Contains(card[1], `<?php foreach ($slComponents as $c): ?>`) ||
 		!strings.Contains(card[1], `<span><?=$slE($c['name'])?></span><?=$slInfo($c['hint'])?>`) ||
-		!strings.Contains(card[1], `<a class="sl-vlic" href="<?=$slE($c['licenseUrl'])?>" target="_blank" rel="noopener noreferrer"><?=$slE($c['license'])?></a>`) ||
 		!strings.Contains(card[1], `<?=$slNum($c['version'], $c['repo'])?>`) {
 		t.Errorf("the Components card has no row for each component: %v", card)
 	}
