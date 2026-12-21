@@ -39,3 +39,8 @@ test('nothing to tell gives no note', () => {
   assert.equal(drift.html(null, T), '');
   assert.equal(drift.html({ added: [], gone: [] }, T), '');
 });
+
+test('an option named after its target shows the target once', () => {
+  const html = drift.html({ added: [{ name: 'POSTGRES_DB', type: 'Variable', target: 'POSTGRES_DB' }] }, T);
+  assert.match(html, /<li><code>POSTGRES_DB<\/code><\/li>/);
+});

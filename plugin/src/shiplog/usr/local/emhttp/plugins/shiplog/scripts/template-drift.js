@@ -13,7 +13,7 @@
 
   function list(title, opts) {
     if (!opts || !opts.length) return '';
-    const rows = opts.map((o) => `<li>${o.name ? esc(o.name) + ' ' : ''}<code>${esc(o.target)}</code></li>`).join('');
+    const rows = opts.map((o) => `<li>${o.name && o.name !== o.target ? esc(o.name) + ' ' : ''}<code>${esc(o.target)}</code></li>`).join('');
     return `<div class="sl-tpl-side"><div class="sl-tpl-head">${esc(title)}</div><ul>${rows}</ul></div>`;
   }
 
