@@ -12,12 +12,14 @@ import (
 )
 
 // Door lets the settings page see ShipLog's place in a fortress, join one
-// with the phrase or leave it, take another member out and ask another
-// member how it is doing.
+// with the phrase, step out and back in or leave it, take another member out
+// and ask another member how it is doing.
 type Door interface {
 	State() fortress.State
 	Enter(words string) error
 	Leave() error
+	StepOut() error
+	Rejoin() error
 	Remove(id string) error
 	Status(ctx context.Context, id, lang string) (fortress.MemberStatus, error)
 }
@@ -69,20 +71,23 @@ func (a *API) fortressJoin(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
-// fortressLeave answers notMember while ShipLog is in no fortress.
-func (a *API) fortressLeave(w http.ResponseWriter, r *http.Request) {
-	if fromSocket(r) != nil {
-		writeJSON(w, http.StatusForbidden, map[string]string{"error": "socket"})
-		return
-	}
-	err := a.door.Leave()
-	switch {
-	case errors.Is(err, fortress.ErrNotMember):
-		writeJSON(w, http.StatusConflict, map[string]string{"error": "notMember"})
-	case err != nil:
-		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": err.Error()})
-	default:
-		writeJSON(w, http.StatusOK, a.door.State())
+// fortressStep runs step, which leaves the fortress or steps out of it or
+// back in, and answers notMember while ShipLog is in no fortress.
+func (a *API) fortressStep(step func() error) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		if fromSocket(r) != nil {
+			writeJSON(w, http.StatusForbidden, map[string]string{"error": "socket"})
+			return
+		}
+		err := step()
+		switch {
+		case errors.Is(err, fortress.ErrNotMember):
+			writeJSON(w, http.StatusConflict, map[string]string{"error": "notMember"})
+		case err != nil:
+			writeJSON(w, http.StatusInternalServerError, map[string]string{"error": err.Error()})
+		default:
+			writeJSON(w, http.StatusOK, a.door.State())
+		}
 	}
 }
 

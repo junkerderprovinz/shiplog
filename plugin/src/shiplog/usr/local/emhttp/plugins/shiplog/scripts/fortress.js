@@ -23,13 +23,14 @@
   function shape(s) {
     return {
       joined: !!s.joined,
+      steppedOut: !!s.steppedOut,
       device: s.device || "",
       removedHere: !!s.removed,
       phraseChanged: !!s.phraseChanged,
       members: s.members || [],
       removed: s.removedMembers || [],
       // Without its place in the fortress ShipLog cannot ask for a backup.
-      hints: s.removed || s.phraseChanged ? [{ text: T.s_fortress_no_backup, tone: "warn" }] : []
+      hints: s.removed || s.phraseChanged || s.steppedOut ? [{ text: T.s_fortress_no_backup, tone: "warn" }] : []
     };
   }
   // A refusal reaches the card as the code it words, renamed through codes
@@ -69,6 +70,12 @@
     },
     leave: function () {
       return send({ path: "fortress/leave", method: "POST" }).then(function (res) { return took(res); });
+    },
+    stepOut: function () {
+      return send({ path: "fortress/out", method: "POST" }).then(function (res) { return took(res); });
+    },
+    rejoin: function () {
+      return send({ path: "fortress/rejoin", method: "POST" }).then(function (res) { return took(res); });
     },
     // Out of the fortress, the member is gone from this card all the same.
     remove: function (id) {

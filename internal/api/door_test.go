@@ -18,6 +18,7 @@ type fakeDoor struct {
 	words   string
 	removed string
 	left    bool
+	out     bool
 	asked   string
 	err     error
 }
@@ -44,6 +45,22 @@ func (d *fakeDoor) Leave() error {
 	if d.err == nil {
 		d.left = true
 		d.state = fortress.State{}
+	}
+	return d.err
+}
+
+func (d *fakeDoor) StepOut() error {
+	if d.err == nil {
+		d.out = true
+		d.state.SteppedOut, d.state.Members = true, []fortress.Other{}
+	}
+	return d.err
+}
+
+func (d *fakeDoor) Rejoin() error {
+	if d.err == nil {
+		d.out = false
+		d.state.SteppedOut = false
 	}
 	return d.err
 }
@@ -199,5 +216,41 @@ func TestOnlyTheSocketLeavesOrReadsAMember(t *testing.T) {
 	}
 	if rr := doorCall(a, http.MethodGet, "/api/fortress/members/5f3a/status", "", false); rr.Code != http.StatusForbidden || d.asked != "" {
 		t.Errorf("status over the network = %d, asked %q", rr.Code, d.asked)
+	}
+}
+
+func TestThePageStepsShipLogOutAndBackIn(t *testing.T) {
+	d := &fakeDoor{state: fortress.State{Joined: true, Device: "Tower"}}
+	a := New(fakeSource{}, &fakeOverrides{}, &fakeRefresher{}, "").WithDoor(d)
+	rr := doorCall(a, http.MethodPost, "/api/fortress/out", "", true)
+	if rr.Code != http.StatusOK || !d.out || !strings.Contains(rr.Body.String(), `"steppedOut":true`) {
+		t.Errorf("out = %d %s", rr.Code, rr.Body)
+	}
+	rr = doorCall(a, http.MethodPost, "/api/fortress/rejoin", "", true)
+	if rr.Code != http.StatusOK || d.out || !strings.Contains(rr.Body.String(), `"steppedOut":false`) {
+		t.Errorf("rejoin = %d %s", rr.Code, rr.Body)
+	}
+}
+
+func TestSteppingOutOrBackOutsideAFortressSaysSoWithACode(t *testing.T) {
+	a := New(fakeSource{}, &fakeOverrides{}, &fakeRefresher{}, "").WithDoor(&fakeDoor{err: fortress.ErrNotMember})
+	for _, path := range []string{"/api/fortress/out", "/api/fortress/rejoin"} {
+		rr := doorCall(a, http.MethodPost, path, "", true)
+		if rr.Code != http.StatusConflict || !strings.Contains(rr.Body.String(), `"error":"notMember"`) {
+			t.Errorf("%s = %d %s", path, rr.Code, rr.Body)
+		}
+	}
+}
+
+func TestOnlyTheSocketStepsShipLogOutOrBackIn(t *testing.T) {
+	d := &fakeDoor{state: fortress.State{Joined: true, SteppedOut: true}}
+	a := New(fakeSource{}, &fakeOverrides{}, &fakeRefresher{}, "").WithDoor(d)
+	d.out = true
+	if rr := doorCall(a, http.MethodPost, "/api/fortress/rejoin", "", false); rr.Code != http.StatusForbidden || !d.out {
+		t.Errorf("rejoin over the network = %d, out %v", rr.Code, d.out)
+	}
+	d.out = false
+	if rr := doorCall(a, http.MethodPost, "/api/fortress/out", "", false); rr.Code != http.StatusForbidden || d.out {
+		t.Errorf("out over the network = %d, out %v", rr.Code, d.out)
 	}
 }

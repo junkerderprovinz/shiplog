@@ -59,6 +59,7 @@ type Door struct {
 
 	mu            sync.Mutex
 	m             *Membership
+	out           bool
 	removed       bool
 	phraseChanged bool
 	// following lets one follow run at a time without holding mu, so the
@@ -69,12 +70,14 @@ type Door struct {
 	gen int
 }
 
-// State is how ShipLog stands in its fortress. Removed says another member
-// took it out, until it joins again. PhraseChanged says the fortress has a
-// new phrase ShipLog could not follow on its own, until the new words are
-// entered.
+// State is how ShipLog stands in its fortress. SteppedOut says ShipLog keeps
+// its membership but takes no part until it rejoins. Removed says another
+// member took it out, until it joins again. PhraseChanged says the fortress
+// has a new phrase ShipLog could not follow on its own, until the new words
+// are entered.
 type State struct {
 	Joined        bool   `json:"joined"`
+	SteppedOut    bool   `json:"steppedOut"`
 	Removed       bool   `json:"removed"`
 	PhraseChanged bool   `json:"phraseChanged"`
 	Device        string `json:"device,omitempty"`
@@ -129,6 +132,9 @@ func (d *Door) Open() error {
 	d.mu.Lock()
 	defer d.mu.Unlock()
 	m, err := d.join()
+	if errors.Is(err, kitfortress.ErrSteppedOut) {
+		return d.keepOut()
+	}
 	if err != nil {
 		return err
 	}
@@ -244,8 +250,11 @@ func (d *Door) enter(words string) error {
 func (d *Door) State() State {
 	d.mu.Lock()
 	defer d.mu.Unlock()
-	s := State{Joined: d.m != nil, Removed: d.removed, PhraseChanged: d.phraseChanged,
+	s := State{Joined: d.m != nil || d.out, SteppedOut: d.out, Removed: d.removed, PhraseChanged: d.phraseChanged,
 		Members: []Other{}, RemovedMembers: d.removedList()}
+	if d.out {
+		s.Device = d.Device
+	}
 	if d.m == nil {
 		return s
 	}
@@ -277,6 +286,12 @@ func others(members []kitfortress.Member) []Other {
 func (d *Door) Leave() error {
 	d.mu.Lock()
 	defer d.mu.Unlock()
+	// The members in reach hear ShipLog leave only while it takes part.
+	if d.out {
+		if err := d.rejoin(); err != nil {
+			return err
+		}
+	}
 	if d.m == nil {
 		return ErrNotMember
 	}
@@ -285,6 +300,71 @@ func (d *Door) Leave() error {
 	d.m = nil
 	d.removed, d.phraseChanged = false, false
 	return errors.Join(err, os.RemoveAll(d.Dir))
+}
+
+// StepOut takes ShipLog out of its fortress until it rejoins. The others stop
+// listing it but keep its place, and the membership stays in Dir, so Rejoin
+// brings it back without the phrase.
+func (d *Door) StepOut() error {
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	if d.out {
+		return nil
+	}
+	if d.m == nil {
+		return ErrNotMember
+	}
+	err := errors.Join(d.m.Fortress.StepOut(), d.m.Close())
+	d.m, d.out = nil, true
+	return err
+}
+
+// Rejoin takes ShipLog back into the fortress it stepped out of.
+func (d *Door) Rejoin() error {
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	if d.m != nil {
+		return nil
+	}
+	if !d.out {
+		return ErrNotMember
+	}
+	return d.rejoin()
+}
+
+func (d *Door) rejoin() error {
+	cfg, err := d.kept()
+	if err != nil {
+		return err
+	}
+	if err := kitfortress.Rejoin(cfg.Store); err != nil {
+		return err
+	}
+	m, err := d.join()
+	if err != nil {
+		return err
+	}
+	d.m, d.out, d.Device = m, false, m.Device
+	return nil
+}
+
+// keepOut notes a membership that stepped out and the name it joined with.
+func (d *Door) keepOut() error {
+	cfg, err := d.kept()
+	if err != nil {
+		return err
+	}
+	d.out, d.Device = true, cfg.Self.Name
+	return nil
+}
+
+// kept reads the membership in Dir without taking part in the fortress.
+func (d *Door) kept() (kitfortress.Config, error) {
+	cfg, err := kitfortress.Load(d.Dir)
+	if err == nil && cfg.LAN != nil {
+		_ = cfg.LAN.Close()
+	}
+	return cfg, err
 }
 
 // statusLines is how many log lines the settings page shows of a member.

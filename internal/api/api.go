@@ -234,7 +234,9 @@ func (a *API) Handler() http.Handler {
 	if a.door != nil {
 		mux.HandleFunc("GET /api/fortress", a.fortressState)
 		mux.HandleFunc("POST /api/fortress/join", a.fortressJoin)
-		mux.HandleFunc("POST /api/fortress/leave", a.fortressLeave)
+		mux.HandleFunc("POST /api/fortress/leave", a.fortressStep(a.door.Leave))
+		mux.HandleFunc("POST /api/fortress/out", a.fortressStep(a.door.StepOut))
+		mux.HandleFunc("POST /api/fortress/rejoin", a.fortressStep(a.door.Rejoin))
 		mux.HandleFunc("DELETE /api/fortress/members/{id}", a.fortressRemove)
 		mux.HandleFunc("GET /api/fortress/members/{id}/status", a.fortressMemberStatus)
 	}

@@ -280,7 +280,10 @@ func openFortress(cfg config.Config, report *fortress.Source, actions ...kitfort
 	if err := door.Open(); err != nil {
 		log.Printf("shiplog: not taking part in the fortress: %v", err)
 	}
-	if door.State().Joined {
+	switch s := door.State(); {
+	case s.SteppedOut:
+		log.Printf("shiplog: stepped out of the fortress as %s; rejoin it on the Fortress tab", door.Device)
+	case s.Joined:
 		log.Printf("shiplog: in a fortress as %s; with a backup app on this server, every auto-update is backed up first", door.Device)
 	}
 	return door, &backup.Client{
