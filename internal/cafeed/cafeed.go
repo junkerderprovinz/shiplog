@@ -26,6 +26,8 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/junkerderprovinz/shiplog/internal/templates"
 )
 
 const (
@@ -229,34 +231,92 @@ func (f *Feed) LookupPlugin(pluginURL string) (Result, bool) {
 // Cache reads the feed a Fetcher keeps under dir, again only after the file
 // changed, so a request can ask the feed without fetching it.
 type Cache struct {
-	path string
-	mu   sync.Mutex
-	mod  time.Time
-	feed *Feed
+	path    string
+	mu      sync.Mutex
+	mod     time.Time
+	feed    *Feed
+	options map[string][]templates.Option // TemplateURL -> its Config entries
 }
 
 // NewCache returns a Cache of the feed a Fetcher for dir keeps.
 func NewCache(dir string) *Cache { return &Cache{path: filepath.Join(dir, cacheFile)} }
 
-// LookupPlugin is Feed.LookupPlugin on the kept feed, inconclusive without one.
-func (c *Cache) LookupPlugin(pluginURL string) (Result, bool) {
+// load reads the file once more after it changed, and reports whether a feed
+// is at hand. The caller holds c.mu.
+func (c *Cache) load() bool {
 	fi, err := os.Stat(c.path)
 	if err != nil {
-		return Result{}, false
+		return false
 	}
-	c.mu.Lock()
-	defer c.mu.Unlock()
 	if !fi.ModTime().Equal(c.mod) {
 		b, err := os.ReadFile(c.path)
 		if err != nil {
-			return Result{}, false
+			return false
 		}
-		c.feed, c.mod = parseOne(b), fi.ModTime()
+		c.feed, c.options, c.mod = parseOne(b), templateOptions(b), fi.ModTime()
 	}
-	if c.feed == nil {
+	return c.feed != nil
+}
+
+// LookupPlugin is Feed.LookupPlugin on the kept feed, inconclusive without one.
+func (c *Cache) LookupPlugin(pluginURL string) (Result, bool) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if !c.load() {
 		return Result{}, false
 	}
 	return c.feed.LookupPlugin(pluginURL)
+}
+
+// TemplateOptions returns the options of the template CA lists at
+// templateURL, the newest CA has, or false when CA lists none there.
+func (c *Cache) TemplateOptions(templateURL string) ([]templates.Option, bool) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if !c.load() || templateURL == "" {
+		return nil, false
+	}
+	opts, ok := c.options[templateURL]
+	return opts, ok
+}
+
+type rawOption struct {
+	Attrs templates.Option `json:"@attributes"`
+}
+
+// templateOptions indexes the Config entries of every listed template. The
+// feed is an XML template turned into JSON, so a template with a single
+// option carries an object where the others carry a list.
+func templateOptions(b []byte) map[string][]templates.Option {
+	var raw struct {
+		AppList []struct {
+			TemplateURL string          `json:"TemplateURL"`
+			Config      json.RawMessage `json:"Config"`
+		} `json:"applist"`
+	}
+	if json.Unmarshal(b, &raw) != nil {
+		return nil
+	}
+	out := make(map[string][]templates.Option)
+	for _, a := range raw.AppList {
+		if a.TemplateURL == "" || len(a.Config) == 0 {
+			continue
+		}
+		var list []rawOption
+		if json.Unmarshal(a.Config, &list) != nil {
+			var one rawOption
+			if json.Unmarshal(a.Config, &one) != nil {
+				continue
+			}
+			list = []rawOption{one}
+		}
+		opts := make([]templates.Option, 0, len(list))
+		for _, o := range list {
+			opts = append(opts, o.Attrs)
+		}
+		out[a.TemplateURL] = opts
+	}
+	return out
 }
 
 func indexEntries(entries []Entry) (byName, byRepo map[string][]Entry, byTemplateURL map[string]Entry) {

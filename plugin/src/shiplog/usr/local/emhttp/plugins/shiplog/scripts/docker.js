@@ -68,6 +68,9 @@
     updateGone: "Couldn't find Unraid's update button. Use 'apply update' on the row.",
     confirmOne: "Update %s now?", confirmAll: "Update all %n containers with a pending update now?",
     updatingOne: "Updating the container", updatingAll: "Updating all Containers",
+    tplTitle: "Newer template in Community Applications",
+    tplLead: "CA's template now has different options from your copy. Nothing changes on its own: edit the container in Unraid to take them over.",
+    tplAdded: "New in the template", tplGone: "Only in your copy",
     updateAll: "Update all", updateAllHint: "triggers Unraid's own update for every container with a pending update",
     none: "No changelog text found for this image. Open the repo (top-right) for the release notes.",
     noSource: "This image names no source repository, so ShipLog has no release notes to show. If the project keeps them on GitHub or in a changelog file, set that under \"source\" in its row on ShipLog's status page.",
@@ -1025,6 +1028,20 @@
     });
   }
 
+  // A newer CA template is told once the window is open, so a slow answer
+  // never holds the window back.
+  async function showTemplateDrift(b, st) {
+    const name = st.container && st.container.name;
+    if (!name || !window.ShipLogTemplateDrift) return;
+    try {
+      const res = await fetch(PROXY + "?path=template&name=" + encodeURIComponent(name), { headers: { Accept: "application/json" } });
+      if (res.status !== 200 || open !== b) return;
+      const note = window.ShipLogTemplateDrift.html(await res.json(), T);
+      const head = b.querySelector(".sl-bh");
+      if (note && head && open === b) head.insertAdjacentHTML("afterend", note);
+    } catch (e) {}
+  }
+
   function openFor(anchor, st) {
     close();
     // The backdrop goes in first so it paints behind the window.
@@ -1064,6 +1081,7 @@
     });
     wireAuto(b, st);
     wireWithoutBackup(b, st);
+    showTemplateDrift(b, st);
     try {
       const ro = new ResizeObserver(() => {
         try { localStorage.setItem(SZ_KEY, JSON.stringify({ w: b.offsetWidth, h: b.offsetHeight })); } catch (e) {}

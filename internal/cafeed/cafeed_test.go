@@ -6,9 +6,12 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"reflect"
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/junkerderprovinz/shiplog/internal/templates"
 )
 
 func feedFrom(entries []Entry, blacklisted map[string]string, previous *Feed) *Feed {
@@ -567,5 +570,38 @@ func TestCacheReadsTheFeedTheFetcherKept(t *testing.T) {
 	}
 	if res, ok := c.LookupPlugin("https://raw.githubusercontent.com/IkerSaint/ZFS-Master-Unraid/main/zfs.master.plg"); !ok || res.Deprecated {
 		t.Fatalf("want the newer feed read, got %+v ok=%v", res, ok)
+	}
+}
+
+const templateFeed = `{"applist":[
+	{"Name":"Nextcloud","Repository":"someone/nextcloud","TemplateURL":"https://raw.githubusercontent.com/someone/templates/main/nextcloud.xml","Config":[
+		{"value":"443","@attributes":{"Name":"Web UI","Type":"Port","Target":"443","Mode":"tcp"}},
+		{"value":"","@attributes":{"Name":"Redis host","Type":"Variable","Target":"REDIS_HOST"}}
+	]},
+	{"Name":"Tiny","Repository":"someone/tiny","TemplateURL":"https://raw.githubusercontent.com/someone/templates/main/tiny.xml","Config":
+		{"value":"/data","@attributes":{"Name":"Data","Type":"Path","Target":"/data"}}
+	},
+	{"Name":"Bare","Repository":"someone/bare","TemplateURL":"https://raw.githubusercontent.com/someone/templates/main/bare.xml"}
+]}`
+
+func TestCacheGivesTheOptionsOfTheTemplateCAListsAtAURL(t *testing.T) {
+	dir := t.TempDir()
+	if err := os.WriteFile(filepath.Join(dir, cacheFile), []byte(templateFeed), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	c := NewCache(dir)
+	opts, ok := c.TemplateOptions("https://raw.githubusercontent.com/someone/templates/main/nextcloud.xml")
+	want := []templates.Option{{Name: "Web UI", Type: "Port", Target: "443"}, {Name: "Redis host", Type: "Variable", Target: "REDIS_HOST"}}
+	if !ok || !reflect.DeepEqual(opts, want) {
+		t.Errorf("nextcloud = %+v ok=%v, want %+v", opts, ok, want)
+	}
+	opts, ok = c.TemplateOptions("https://raw.githubusercontent.com/someone/templates/main/tiny.xml")
+	if want := []templates.Option{{Name: "Data", Type: "Path", Target: "/data"}}; !ok || !reflect.DeepEqual(opts, want) {
+		t.Errorf("a template with one option = %+v ok=%v, want %+v", opts, ok, want)
+	}
+	for _, u := range []string{"https://raw.githubusercontent.com/someone/templates/main/bare.xml", "https://example.org/mine.xml", ""} {
+		if opts, ok := c.TemplateOptions(u); ok {
+			t.Errorf("%q gives %+v, want nothing", u, opts)
+		}
 	}
 }

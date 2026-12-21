@@ -16,6 +16,7 @@
  *                                                       -> another member's status and log
  *   GET  status.php?path=openrouter|openrouter-models   -> whether a key is saved, the model list
  *   GET  status.php?path=plugins                        -> the installed Unraid plugins (/api/plugins)
+ *   GET  status.php?path=template&name=<container>      -> what CA's newer template changed
  *   POST status.php  path=refresh|override|unmaintained-suppression|fortress/join|fortress/leave|notify|notify/test,
  *                    method=POST|PUT|DELETE, data=<JSON body>
  *   POST status.php  path=fortress/member, method=DELETE, id=<member id>
@@ -32,7 +33,7 @@ $reads  = ['page' => '/', 'logo' => '/logo.svg', 'overrides' => '/api/overrides'
            'fortress' => '/api/fortress', 'fortress-member' => '/api/fortress/members/',
            'notify-hub' => '/api/notify-hub', 'notify' => '/api/notify',
            'openrouter' => '/api/openrouter', 'openrouter-models' => '/api/openrouter/models',
-           'plugins' => '/api/plugins'];
+           'plugins' => '/api/plugins', 'template' => '/api/template/'];
 $writes = ['refresh' => ['POST'], 'override' => ['PUT', 'DELETE'],
            'unmaintained-suppression' => ['PUT', 'DELETE'], 'fortress/join' => ['POST'],
            'fortress/leave' => ['POST'], 'fortress/member' => ['DELETE'],
@@ -75,6 +76,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $deny(400);
         }
         $url = $reads[$path];
+        if ($path === 'template') {
+            if (!isset($_GET['name'])) {
+                $deny(400);
+            }
+            $url .= rawurlencode(preg_replace('/[^A-Za-z0-9_.\-]/', '', (string) $_GET['name']));
+        }
         if ($path === 'fortress-member') {
             $member = isset($_GET['member']) ? preg_replace('/[^a-z0-9-]/', '', $_GET['member']) : '';
             if ($member === '') {
