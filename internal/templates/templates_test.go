@@ -176,3 +176,18 @@ func TestCompareNamesWhatTheNewerTemplateAddsAndDrops(t *testing.T) {
 		t.Errorf("the same template differs: %+v, %+v", a, g)
 	}
 }
+
+func TestCompareNamesARepeatedOptionOnce(t *testing.T) {
+	ts := Option{Name: "Old port", Type: "Port", Target: "15636"}
+	_, gone := Compare([]Option{ts, ts, ts}, nil)
+	if want := []Option{ts}; !reflect.DeepEqual(gone, want) {
+		t.Errorf("gone = %+v, want %+v", gone, want)
+	}
+}
+
+func TestCompareLeavesOutTheVariableCAAddsOnInstall(t *testing.T) {
+	mine := []Option{{Name: "TailScale Fallback State Directory", Type: "Variable", Target: "CA_TS_FALLBACK_DIR"}}
+	if added, gone := Compare(mine, nil); len(added) != 0 || len(gone) != 0 {
+		t.Errorf("CA's own variable counts as a difference: %+v, %+v", added, gone)
+	}
+}

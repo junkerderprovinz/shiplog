@@ -175,25 +175,29 @@ func (f Folder) Options(name string) (string, []Option, error) {
 	return strings.TrimSpace(t.TemplateURL), opts, nil
 }
 
+// caAdds is the variable Community Applications appends to a template when it
+// installs one, so no template of an author carries it.
+var caAdds = Option{Type: "Variable", Target: "CA_TS_FALLBACK_DIR"}.key()
+
 // Compare names the options a newer template has that the installed one
 // lacks, and those the installed one has that the newer one dropped. An option
 // stays the same while its kind and target do, so a relabelled one is none.
 func Compare(installed, newer []Option) (added, gone []Option) {
-	have := make(map[string]bool, len(installed))
-	for _, o := range installed {
-		have[o.key()] = true
+	return missing(newer, installed), missing(installed, newer)
+}
+
+// missing returns each option of from that other lacks, once.
+func missing(from, other []Option) []Option {
+	seen := map[string]bool{caAdds: true}
+	for _, o := range other {
+		seen[o.key()] = true
 	}
-	offered := make(map[string]bool, len(newer))
-	for _, o := range newer {
-		offered[o.key()] = true
-		if !have[o.key()] {
-			added = append(added, o)
+	var out []Option
+	for _, o := range from {
+		if !seen[o.key()] {
+			seen[o.key()] = true
+			out = append(out, o)
 		}
 	}
-	for _, o := range installed {
-		if !offered[o.key()] {
-			gone = append(gone, o)
-		}
-	}
-	return added, gone
+	return out
 }
