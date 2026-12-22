@@ -65,6 +65,8 @@
   "d_tplGone": "Nur in deiner Kopie",
   "d_tplSame": "Deine Vorlage hat dieselben Optionen wie die in CA.",
   "d_tplNone": "In CA gibt es nichts, womit sich deine Vorlage vergleichen lässt.",
+  "d_tplNewer": "Neuere Vorlage",
+  "d_tplNewerHint": "Die Vorlage in CA hat Optionen, die deine Kopie nicht hat. Klick, um sie zu sehen.",
   "d_tpl": "Vorlage",
   "d_tplView": "Ansehen",
   "d_tplHistory": "Verlauf",

@@ -65,6 +65,8 @@
   "d_tplGone": "Chỉ có trong bản của bạn",
   "d_tplSame": "Mẫu của bạn có cùng tùy chọn với mẫu trong CA.",
   "d_tplNone": "CA không có gì để so sánh với mẫu của bạn.",
+  "d_tplNewer": "Mẫu mới hơn",
+  "d_tplNewerHint": "Mẫu trong CA có các tùy chọn mà bản sao của bạn không có. Bấm để xem.",
   "d_tpl": "Mẫu",
   "d_tplView": "Xem",
   "d_tplHistory": "Lịch sử",

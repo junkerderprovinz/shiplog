@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"html/template"
 	"net/http"
+	"slices"
 	"strings"
 	"time"
 
@@ -184,6 +185,25 @@ func (a *API) templateDrift(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, info)
 }
 
+// listRow is a container in /api/containers. TemplateNew marks one whose
+// template in CA has options the installed copy lacks.
+type listRow struct {
+	model.UpdateStatus
+	TemplateNew bool `json:"template_new,omitempty"`
+}
+
+// templateNew leaves labels out: dashboards read them, the app does not, and
+// they would mark every container whose template gained some.
+func (a *API) templateNew(name string) bool {
+	url, mine, err := a.mine.Options(name)
+	if err != nil {
+		return false
+	}
+	ca, _, _ := a.caTmpl.TemplateOptions(url)
+	added, _ := templates.Compare(mine, ca)
+	return slices.ContainsFunc(added, func(o templates.Option) bool { return !strings.EqualFold(o.Type, "Label") })
+}
+
 // WithUpdateCheck enables /api/applied, which reads the containers from docker
 // and reports an update that did not take through msg.
 func (a *API) WithUpdateCheck(docker ContainerLister, msg Messenger) *API {
@@ -310,10 +330,14 @@ func (a *API) logo(w http.ResponseWriter, _ *http.Request) {
 }
 
 func (a *API) listJSON(w http.ResponseWriter, _ *http.Request) {
-	rows, err := a.src.List()
+	sts, err := a.src.List()
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return
+	}
+	rows := make([]listRow, len(sts))
+	for i, st := range sts {
+		rows[i] = listRow{UpdateStatus: st, TemplateNew: a.mine != nil && a.templateNew(st.Container.Name)}
 	}
 	writeJSON(w, http.StatusOK, rows)
 }

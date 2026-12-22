@@ -65,6 +65,8 @@
   "d_tplGone": "Kun i din kopi",
   "d_tplSame": "Din skabelon har de samme indstillinger som den i CA.",
   "d_tplNone": "I CA er der ikke noget at sammenligne din skabelon med.",
+  "d_tplNewer": "Nyere skabelon",
+  "d_tplNewerHint": "Skabelonen i CA har indstillinger, som din kopi ikke har. Klik for at se dem.",
   "d_tpl": "Skabelon",
   "d_tplView": "Vis",
   "d_tplHistory": "Historik",

@@ -65,6 +65,8 @@
   "d_tplGone": "Alleen in jouw kopie",
   "d_tplSame": "Jouw template heeft dezelfde opties als die in CA.",
   "d_tplNone": "In CA is er niets om jouw template mee te vergelijken.",
+  "d_tplNewer": "Nieuwere template",
+  "d_tplNewerHint": "De template in CA heeft opties die jouw kopie niet heeft. Klik om ze te zien.",
   "d_tpl": "Template",
   "d_tplView": "Bekijken",
   "d_tplHistory": "Geschiedenis",

@@ -487,7 +487,7 @@ func TestTheContainerWindowNamesANewerTemplate(t *testing.T) {
 		t.Error("shiplog.Docker.page does not load template-drift.js before docker.js")
 	}
 	js := read(t, filepath.Join("scripts", "docker.js"))
-	for _, want := range []string{`"?path=template&name=" + encodeURIComponent(`, "window.ShipLogTemplateDrift.html(", "window.ShipLogTemplateDrift.buttons(", "window.ShipLogTemplateDrift.show(", "res.status !== 200"} {
+	for _, want := range []string{`"?path=template&name=" + encodeURIComponent(`, "window.ShipLogTemplateDrift.html(", "window.ShipLogTemplateDrift.buttons(", "window.ShipLogTemplateDrift.show(", "if (st.template_new) row.appendChild(templateBadge(st))", "res.status !== 200"} {
 		if !strings.Contains(js, want) {
 			t.Errorf("docker.js lacks %s", want)
 		}
@@ -501,7 +501,7 @@ func TestTheContainerWindowNamesANewerTemplate(t *testing.T) {
 		if err := json.Unmarshal([]byte(read(t, filepath.Join("lang", filepath.Base(f)))), &texts); err != nil {
 			t.Fatalf("%s: %v", f, err)
 		}
-		for _, k := range []string{"tplTitle", "tplLead", "tplAdded", "tplGone", "tplSame", "tplNone", "tpl", "tplView", "tplHistory"} {
+		for _, k := range []string{"tplTitle", "tplLead", "tplAdded", "tplGone", "tplSame", "tplNone", "tplNewer", "tplNewerHint", "tpl", "tplView", "tplHistory"} {
 			v, _ := texts["d_"+k].(string)
 			if strings.TrimSpace(v) == "" {
 				t.Errorf("%s lacks d_%s", filepath.Base(f), k)
@@ -524,6 +524,13 @@ func TestTheContainerWindowNamesANewerTemplate(t *testing.T) {
 	}
 	if out, err := exec.Command(node, "--test", filepath.Join("test", "template-drift.test.js")).CombinedOutput(); err != nil {
 		t.Fatalf("node --test: %v\n%s", err, out)
+	}
+}
+
+func TestTheAutoUpdatePillIsToldApartFromTheOtherPills(t *testing.T) {
+	js := read(t, filepath.Join("scripts", "docker.js"))
+	if !strings.Contains(js, `el("a", "sl-autoff sl-noauto", `) || !strings.Contains(js, `row.querySelector(":scope > .sl-noauto")`) {
+		t.Error("switching auto-update can take another pill for its own")
 	}
 }
 

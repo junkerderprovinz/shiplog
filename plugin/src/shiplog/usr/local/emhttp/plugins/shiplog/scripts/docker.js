@@ -42,6 +42,7 @@
   // GlimStone's drawings, handed over by shiplog.Docker.page from include/glyphs.php.
   const G = window.shiplogGlyphs;
   const WARN_ICON = G.Warning.replace("<svg ", '<svg class="sl-ico" ');
+  const TPL_ICON = G.FileText.replace("<svg ", '<svg class="sl-ico" ');
   const WARN_G = `<span class="sl-g">${G.Warning}</span>`;
 
   const AUTO_OFF_ICON =
@@ -76,6 +77,7 @@
     tplLead: "CA's template now has different options from your copy. Nothing changes on its own: edit the container in Unraid to take them over.",
     tplAdded: "New in the template", tplGone: "Only in your copy",
     tplSame: "Your template has the same options as the one in CA.", tplNone: "CA has nothing to compare your template with.",
+    tplNewer: "Newer template", tplNewerHint: "The template in CA has options your copy doesn't have. Click to see them.",
     tpl: "Template", tplView: "View", tplHistory: "History",
     updateAll: "Update all", updateAllHint: "triggers Unraid's own update for every container with a pending update",
     none: "No changelog text found for this image. Open the repo (top-right) for the release notes.",
@@ -489,9 +491,16 @@
   // The pill only shows while auto-update is on; it opens the window whose
   // switch changes it.
   function autoBadge(st) {
-    const a = el("a", "sl-autoff", `${AUTO_OFF_ICON}<span>${esc(T("autoOffBadge"))}</span>`);
+    const a = el("a", "sl-autoff sl-noauto", `${AUTO_OFF_ICON}<span>${esc(T("autoOffBadge"))}</span>`);
     a.href = "#";
     a.title = `ShipLog: ${T("autoOffBadgeHint")}`;
+    a.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); openFor(a, st); });
+    return a;
+  }
+  function templateBadge(st) {
+    const a = el("a", "sl-autoff sl-tplnew", `${TPL_ICON}<span>${esc(T("tplNewer"))}</span>`);
+    a.href = "#";
+    a.title = `ShipLog: ${T("tplNewerHint")}`;
     a.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); openFor(a, st); });
     return a;
   }
@@ -501,7 +510,7 @@
       const st = row && byName[norm(rowName(tr))];
       if (!st) continue;
       const want = auEnabled && auIsExcluded(st.container && st.container.name);
-      const have = row.querySelector(":scope > .sl-autoff");
+      const have = row.querySelector(":scope > .sl-noauto");
       if (want && !have) row.appendChild(autoBadge(st));
       else if (!want && have) have.remove();
     }
@@ -1203,6 +1212,7 @@
       if (auEnabled && auIsExcluded(st.container && st.container.name)) row.appendChild(autoBadge(st));
       if (guardOf(st)) row.appendChild(guardBadge(st));
       if (vulnCount(st)) row.appendChild(vulnBadge(st));
+      if (st.template_new) row.appendChild(templateBadge(st));
       cell.appendChild(row);
       cell.setAttribute(MARK, "1");
       n++;

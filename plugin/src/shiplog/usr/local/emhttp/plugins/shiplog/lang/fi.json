@@ -65,6 +65,8 @@
   "d_tplGone": "Vain kopiossasi",
   "d_tplSame": "Mallissasi on samat asetukset kuin CA:n mallissa.",
   "d_tplNone": "CA:ssa ei ole mitään, mihin malliasi voisi verrata.",
+  "d_tplNewer": "Uudempi malli",
+  "d_tplNewerHint": "CA:n mallissa on asetuksia, joita kopiossasi ei ole. Napsauta nähdäksesi ne.",
   "d_tpl": "Malli",
   "d_tplView": "Näytä",
   "d_tplHistory": "Historia",

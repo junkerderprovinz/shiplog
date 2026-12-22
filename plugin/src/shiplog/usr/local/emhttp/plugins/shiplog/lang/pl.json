@@ -65,6 +65,8 @@
   "d_tplGone": "Tylko w twojej kopii",
   "d_tplSame": "Twój szablon ma te same opcje co szablon w CA.",
   "d_tplNone": "W CA nie ma niczego, z czym można porównać twój szablon.",
+  "d_tplNewer": "Nowszy szablon",
+  "d_tplNewerHint": "Szablon w CA ma opcje, których nie ma twoja kopia. Kliknij, aby je zobaczyć.",
   "d_tpl": "Szablon",
   "d_tplView": "Zobacz",
   "d_tplHistory": "Historia",

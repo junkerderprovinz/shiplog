@@ -65,6 +65,8 @@
   "d_tplGone": "仅在你的副本中",
   "d_tplSame": "你的模板与 CA 中的模板选项相同。",
   "d_tplNone": "CA 中没有可与你的模板比较的内容。",
+  "d_tplNewer": "有更新的模板",
+  "d_tplNewerHint": "CA 中的模板包含你的副本没有的选项。点击查看。",
   "d_tpl": "模板",
   "d_tplView": "查看",
   "d_tplHistory": "历史记录",

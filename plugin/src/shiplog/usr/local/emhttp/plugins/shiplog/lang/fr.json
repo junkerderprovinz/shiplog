@@ -65,6 +65,8 @@
   "d_tplGone": "Seulement dans ta copie",
   "d_tplSame": "Ton modèle a les mêmes options que celui de CA.",
   "d_tplNone": "CA n'a rien à quoi comparer ton modèle.",
+  "d_tplNewer": "Modèle plus récent",
+  "d_tplNewerHint": "Le modèle dans CA a des options que ta copie n'a pas. Clique pour les voir.",
   "d_tpl": "Modèle",
   "d_tplView": "Voir",
   "d_tplHistory": "Historique",

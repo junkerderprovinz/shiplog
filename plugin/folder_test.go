@@ -11,7 +11,8 @@ import (
 // folderRun loads docker.js in node with a small Docker tab of its own: rows
 // are tagged, then rebuilt the way a folder plugin does it, keeping the mark
 // on the update cell but not the chip, and the observer runs again. It
-// prints, as JSON, the chips in each cell after every pass.
+// prints, as JSON, the chips in each cell after every pass and the template
+// pills after the first.
 const folderRun = `
 class El {
   constructor(tag) { this.tagName = tag.toUpperCase(); this.children = []; this.parentNode = null; this.attrs = {}; this.text = ""; this.style = {}; this.dataset = {}; this.listeners = 0; }
@@ -84,16 +85,17 @@ globalThis.document = { body, documentElement: new El("html"), createElement: (t
   getElementById: () => null, addEventListener() {} };
 globalThis.getComputedStyle = () => ({ backgroundColor: "rgb(0,0,0)", getPropertyValue: () => "" });
 globalThis.window = globalThis;
-window.shiplogGlyphs = { Warning: "<svg></svg>", Sync: "<svg></svg>", ExternalLink: "<svg></svg>", Close: "<svg></svg>" };
+window.shiplogGlyphs = { Warning: "<svg></svg>", Sync: "<svg></svg>", ExternalLink: "<svg></svg>", Close: "<svg></svg>", FileText: "<svg></svg>" };
 window.docker = [];
-const statuses = [{ container: { name: "immich" }, kind: "none" }, { container: { name: "planka" }, kind: "none" }];
+const statuses = [{ container: { name: "immich" }, kind: "none" }, { container: { name: "planka" }, kind: "none", template_new: true }];
 globalThis.fetch = (url) => Promise.resolve({ ok: true, json: () => Promise.resolve(String(url).includes("guards") ? { guards: [] } : statuses) });
 const chips = () => list.children.map((tr) => tr.querySelector("td.updatecolumn").children.filter((c) => c.classList.contains("sl-chiprow")).length);
+const pills = () => list.children.map((tr) => tr.querySelectorAll(".sl-tplnew").length);
 const pass = () => new Promise((r) => setTimeout(r, 120)).then(() => { observed([{ target: list }]); });
 (async () => {
   require(process.argv[1]);
   await new Promise((r) => setTimeout(r, 50));
-  const out = { tagged: chips() };
+  const out = { tagged: chips(), pills: pills() };
   // The folder plugin rebuilds a member's row and keeps the mark on its cell.
   const rebuilt = row("planka", "folder-element");
   rebuilt.querySelector("td.updatecolumn").setAttribute("data-shiplog", "1");
@@ -107,7 +109,10 @@ const pass = () => new Promise((r) => setTimeout(r, 120)).then(() => { observed(
 })();
 `
 
-func TestAFolderMemberGetsItsChipBackOnce(t *testing.T) {
+type folderResult struct{ Tagged, Rebuilt, Again, Pills []int }
+
+func runFolder(t *testing.T) folderResult {
+	t.Helper()
 	node, err := exec.LookPath("node")
 	if err != nil {
 		t.Skip("node is not installed")
@@ -122,13 +127,24 @@ func TestAFolderMemberGetsItsChipBackOnce(t *testing.T) {
 	}
 	// docker.js logs its own line before the result.
 	lines := strings.Split(strings.TrimSpace(string(out)), "\n")
-	var got struct{ Tagged, Rebuilt, Again []int }
+	var got folderResult
 	if err := json.Unmarshal([]byte(lines[len(lines)-1]), &got); err != nil {
 		t.Fatalf("%v: %s", err, out)
 	}
+	return got
+}
+
+func TestAFolderMemberGetsItsChipBackOnce(t *testing.T) {
+	got := runFolder(t)
 	for name, chips := range map[string][]int{"first pass": got.Tagged, "after the rebuild": got.Rebuilt, "next pass": got.Again} {
 		if len(chips) != 2 || chips[0] != 1 || chips[1] != 1 {
 			t.Errorf("%s: chips per row = %v, want one each", name, chips)
 		}
+	}
+}
+
+func TestOnlyARowWithANewerTemplateGetsItsPill(t *testing.T) {
+	if got := runFolder(t); len(got.Pills) != 2 || got.Pills[0] != 0 || got.Pills[1] != 1 {
+		t.Errorf("template pills per row = %v, want [0 1]", got.Pills)
 	}
 }

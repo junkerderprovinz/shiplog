@@ -65,6 +65,8 @@
   "d_tplGone": "Solo en tu copia",
   "d_tplSame": "Tu plantilla tiene las mismas opciones que la de CA.",
   "d_tplNone": "En CA no hay nada con lo que comparar tu plantilla.",
+  "d_tplNewer": "Plantilla más nueva",
+  "d_tplNewerHint": "La plantilla en CA tiene opciones que tu copia no tiene. Haz clic para verlas.",
   "d_tpl": "Plantilla",
   "d_tplView": "Ver",
   "d_tplHistory": "Historial",

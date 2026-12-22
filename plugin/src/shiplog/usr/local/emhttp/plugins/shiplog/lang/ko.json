@@ -65,6 +65,8 @@
   "d_tplGone": "내 사본에만 있음",
   "d_tplSame": "내 템플릿의 옵션은 CA의 템플릿과 같습니다.",
   "d_tplNone": "CA에 내 템플릿과 비교할 대상이 없습니다.",
+  "d_tplNewer": "새 템플릿",
+  "d_tplNewerHint": "CA의 템플릿에 현재 사본에 없는 옵션이 있습니다. 보려면 클릭하세요.",
   "d_tpl": "템플릿",
   "d_tplView": "보기",
   "d_tplHistory": "기록",

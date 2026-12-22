@@ -65,6 +65,8 @@
   "d_tplGone": "Only in your copy",
   "d_tplSame": "Your template has the same options as the one in CA.",
   "d_tplNone": "CA has nothing to compare your template with.",
+  "d_tplNewer": "Newer template",
+  "d_tplNewerHint": "The template in CA has options your copy doesn't have. Click to see them.",
   "d_tpl": "Template",
   "d_tplView": "View",
   "d_tplHistory": "History",

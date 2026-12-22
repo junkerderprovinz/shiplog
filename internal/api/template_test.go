@@ -8,6 +8,7 @@ import (
 	"reflect"
 	"testing"
 
+	"github.com/junkerderprovinz/shiplog/internal/model"
 	"github.com/junkerderprovinz/shiplog/internal/templates"
 )
 
@@ -119,6 +120,41 @@ func TestTheTemplateRouteLinksATemplateWithNothingToCompare(t *testing.T) {
 		}
 		if !reflect.DeepEqual(body, want) {
 			t.Errorf("%s: body = %+v, want %+v", name, body, want)
+		}
+	}
+}
+
+func TestTheListMarksAContainerWhoseTemplateInCAHasNewOptions(t *testing.T) {
+	port := templates.Option{Name: "WebUI", Type: "Port", Target: "443"}
+	variable := templates.Option{Name: "Redis host", Type: "Variable", Target: "REDIS_HOST"}
+	label := templates.Option{Name: "Icon", Type: "Label", Target: "homepage.icon"}
+	for name, c := range map[string]struct {
+		mine, ca []templates.Option
+		want     bool
+	}{
+		"a new variable":         {[]templates.Option{port}, []templates.Option{port, variable}, true},
+		"the same options":       {[]templates.Option{port}, []templates.Option{port}, false},
+		"only labels are new":    {[]templates.Option{port}, []templates.Option{port, label}, false},
+		"only the copy has more": {[]templates.Option{port, variable}, []templates.Option{port}, false},
+		"CA does not list it":    {[]templates.Option{port}, nil, false},
+	} {
+		ca := fakeCATemplates{}
+		if c.ca != nil {
+			ca[nextcloudURL] = c.ca
+		}
+		src := fakeSource{rows: []model.UpdateStatus{{Container: model.Container{Name: "Nextcloud"}}, {Container: model.Container{Name: "Nobody"}}}}
+		a := New(src, &fakeOverrides{}, &fakeRefresher{}, "").WithTemplates(fakeTemplates{"Nextcloud": c.mine}, ca)
+		rec := httptest.NewRecorder()
+		a.Handler().ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/api/containers", nil))
+		var rows []struct {
+			Container   model.Container
+			TemplateNew bool `json:"template_new"`
+		}
+		if err := json.Unmarshal(rec.Body.Bytes(), &rows); err != nil || len(rows) != 2 {
+			t.Fatalf("%s: %v: %s", name, err, rec.Body)
+		}
+		if rows[0].Container.Name != "Nextcloud" || rows[0].TemplateNew != c.want || rows[1].TemplateNew {
+			t.Errorf("%s: rows = %+v, want the first marked %v", name, rows, c.want)
 		}
 	}
 }

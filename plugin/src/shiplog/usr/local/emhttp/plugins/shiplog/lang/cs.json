@@ -65,6 +65,8 @@
   "d_tplGone": "Jen v tvé kopii",
   "d_tplSame": "Tvoje šablona má stejné volby jako ta v CA.",
   "d_tplNone": "V CA není nic, s čím by se tvoje šablona dala porovnat.",
+  "d_tplNewer": "Novější šablona",
+  "d_tplNewerHint": "Šablona v CA má možnosti, které tvoje kopie nemá. Kliknutím je zobrazíš.",
   "d_tpl": "Šablona",
   "d_tplView": "Zobrazit",
   "d_tplHistory": "Historie",

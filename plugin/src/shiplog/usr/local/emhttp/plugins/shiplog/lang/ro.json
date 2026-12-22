@@ -65,6 +65,8 @@
   "d_tplGone": "Doar în copia ta",
   "d_tplSame": "Șablonul tău are aceleași opțiuni ca cel din CA.",
   "d_tplNone": "În CA nu există nimic cu care să fie comparat șablonul tău.",
+  "d_tplNewer": "Șablon mai nou",
+  "d_tplNewerHint": "Șablonul din CA are opțiuni pe care copia ta nu le are. Dă clic ca să le vezi.",
   "d_tpl": "Șablon",
   "d_tplView": "Vezi",
   "d_tplHistory": "Istoric",

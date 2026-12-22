@@ -65,6 +65,8 @@
   "d_tplGone": "Bara i din kopia",
   "d_tplSame": "Din mall har samma inställningar som den i CA.",
   "d_tplNone": "I CA finns inget att jämföra din mall med.",
+  "d_tplNewer": "Nyare mall",
+  "d_tplNewerHint": "Mallen i CA har alternativ som din kopia saknar. Klicka för att se dem.",
   "d_tpl": "Mall",
   "d_tplView": "Visa",
   "d_tplHistory": "Historik",

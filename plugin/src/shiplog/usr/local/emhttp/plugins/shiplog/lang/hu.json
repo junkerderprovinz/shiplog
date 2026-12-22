@@ -65,6 +65,8 @@
   "d_tplGone": "Csak a másolatodban",
   "d_tplSame": "A sablonodban ugyanazok a beállítások vannak, mint a CA sablonjában.",
   "d_tplNone": "A CA-ban nincs mihez hasonlítani a sablonodat.",
+  "d_tplNewer": "Újabb sablon",
+  "d_tplNewerHint": "A CA-ban lévő sablonban vannak olyan beállítások, amelyek a te másolatodból hiányoznak. Kattints a megtekintésükhöz.",
   "d_tpl": "Sablon",
   "d_tplView": "Megtekintés",
   "d_tplHistory": "Előzmények",

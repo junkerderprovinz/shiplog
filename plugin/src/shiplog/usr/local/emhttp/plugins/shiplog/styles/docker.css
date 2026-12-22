@@ -54,6 +54,13 @@ html.tt-popups-on .sl-autoff.sl-vuln.sl-vuln-crit{color:var(--tt-err-ink,#d9534f
 .sl-autoff.sl-vuln.sl-vuln-quiet{color:#8a8a8a;border-color:rgba(128,128,128,.4)}
 .sl-autoff.sl-vuln.sl-vuln-quiet .sl-vuln-nofix{opacity:1}
 html.tt-popups-on .sl-autoff.sl-vuln.sl-vuln-quiet{color:#8a8a8a;background:rgba(128,128,128,.18)}
+/* A newer template is an offer and no problem, in the blue of the note its click
+   opens. Text this small needs that blue lighter on a dark page and darker on a
+   light one. */
+.sl-autoff.sl-tplnew{color:#4f8fd6;border-color:currentColor}
+html:is(.Theme--white,.Theme--azure) .sl-autoff.sl-tplnew{color:#1f5fa8}
+html.tt-popups-on .sl-autoff.sl-tplnew{color:color-mix(in srgb,var(--tt-info,#4f8fd6) 65%,#fff);background:color-mix(in srgb,var(--tt-info,#4f8fd6) 18%,transparent)}
+html.tt-popups-on:is(.Theme--white,.Theme--azure) .sl-autoff.sl-tplnew{color:color-mix(in srgb,var(--tt-info,#4f8fd6) 65%,#000)}
 
 /* Unraid underlines a hovered link with a:hover, which outranks one class. */
 :is(.sl-chip,.sl-autoff,.sl-updall,.sl-bubble .sl-gh,.sl-bubble .sl-upd,.sl-bubble .sl-relx):is(:hover,:focus,:focus-visible){text-decoration:none}

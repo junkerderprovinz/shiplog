@@ -65,6 +65,8 @@
   "d_tplGone": "Bare i kopien din",
   "d_tplSame": "Malen din har de samme innstillingene som den i CA.",
   "d_tplNone": "I CA er det ingenting å sammenligne malen din med.",
+  "d_tplNewer": "Nyere mal",
+  "d_tplNewerHint": "Malen i CA har valg som kopien din ikke har. Klikk for å se dem.",
   "d_tpl": "Mal",
   "d_tplView": "Vis",
   "d_tplHistory": "Historikk",
