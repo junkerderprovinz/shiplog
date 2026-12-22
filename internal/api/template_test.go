@@ -26,16 +26,18 @@ func (f fakeTemplates) Options(name string) (string, []templates.Option, error) 
 	return nextcloudURL, opts, nil
 }
 
+// fakeCATemplates is CA's feed, nil before the first one is fetched.
 type fakeCATemplates map[string][]templates.Option
 
-func (f fakeCATemplates) TemplateOptions(url string) ([]templates.Option, bool) {
-	opts, ok := f[url]
-	return opts, ok
+func (f fakeCATemplates) TemplateOptions(url string) (opts []templates.Option, listed, known bool) {
+	opts, listed = f[url]
+	return opts, listed, f != nil
 }
 
 type templateBody struct {
 	Added, Gone   []templates.Option
 	View, History string
+	Result        string
 }
 
 func templateGET(t *testing.T, a *API, name string) (*httptest.ResponseRecorder, templateBody) {
@@ -69,12 +71,21 @@ func TestTheTemplateRouteNamesWhatCAsNewerTemplateChanged(t *testing.T) {
 		t.Errorf("gone = %+v, want %+v", body.Gone, want)
 	}
 
-	// A template without a URL and a container without a template have nothing
-	// to say.
-	for _, name := range []string{"Mine", "Nobody"} {
-		if rec, _ := templateGET(t, a, name); rec.Code != http.StatusNoContent {
-			t.Errorf("%s: status %d: %s", name, rec.Code, rec.Body)
-		}
+	if body.Result != "changed" {
+		t.Errorf("result = %q, want changed", body.Result)
+	}
+
+	if rec, _ := templateGET(t, a, "Nobody"); rec.Code != http.StatusNoContent {
+		t.Errorf("a container without a template: status %d: %s", rec.Code, rec.Body)
+	}
+}
+
+func TestTheTemplateRouteSaysThatATemplateOfOnesOwnHasNoCounterpart(t *testing.T) {
+	a := New(fakeSource{}, &fakeOverrides{}, &fakeRefresher{}, "").WithTemplates(
+		fakeTemplates{"Mine": {{Name: "WebUI", Type: "Port", Target: "443"}}}, fakeCATemplates{})
+	rec, body := templateGET(t, a, "Mine")
+	if want := (templateBody{Result: "none"}); rec.Code != http.StatusOK || !reflect.DeepEqual(body, want) {
+		t.Errorf("status %d, body = %+v, want %+v", rec.Code, body, want)
 	}
 }
 
@@ -87,11 +98,15 @@ func TestWithoutTemplatesThereIsNoTemplateRoute(t *testing.T) {
 
 func TestTheTemplateRouteLinksATemplateWithNothingToCompare(t *testing.T) {
 	opts := []templates.Option{{Name: "WebUI", Type: "Port", Target: "443"}}
-	for name, ca := range map[string]fakeCATemplates{
-		"CA lists the same options": {nextcloudURL: opts},
-		"CA does not list it":       {},
+	for name, c := range map[string]struct {
+		ca     fakeCATemplates
+		result string
+	}{
+		"CA lists the same options": {fakeCATemplates{nextcloudURL: opts}, "same"},
+		"CA does not list it":       {fakeCATemplates{}, "none"},
+		"CA's feed is not here yet": {nil, ""},
 	} {
-		a := New(fakeSource{}, &fakeOverrides{}, &fakeRefresher{}, "").WithTemplates(fakeTemplates{"Nextcloud": opts}, ca)
+		a := New(fakeSource{}, &fakeOverrides{}, &fakeRefresher{}, "").WithTemplates(fakeTemplates{"Nextcloud": opts}, c.ca)
 		rec, body := templateGET(t, a, "Nextcloud")
 		if rec.Code != http.StatusOK {
 			t.Errorf("%s: status %d: %s", name, rec.Code, rec.Body)
@@ -100,6 +115,7 @@ func TestTheTemplateRouteLinksATemplateWithNothingToCompare(t *testing.T) {
 		want := templateBody{
 			View:    "https://github.com/someone/templates/blob/main/nextcloud.xml",
 			History: "https://github.com/someone/templates/commits/main/nextcloud.xml",
+			Result:  c.result,
 		}
 		if !reflect.DeepEqual(body, want) {
 			t.Errorf("%s: body = %+v, want %+v", name, body, want)

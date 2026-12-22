@@ -75,6 +75,8 @@
     tplTitle: "Newer template in Community Applications",
     tplLead: "CA's template now has different options from your copy. Nothing changes on its own: edit the container in Unraid to take them over.",
     tplAdded: "New in the template", tplGone: "Only in your copy",
+    tplSame: "Your template has the same options as the one in Community Applications.",
+    tplNone: "Community Applications has no options to compare your template with.",
     tpl: "Template", tplView: "View", tplHistory: "History",
     updateAll: "Update all", updateAllHint: "triggers Unraid's own update for every container with a pending update",
     none: "No changelog text found for this image. Open the repo (top-right) for the release notes.",
@@ -1038,7 +1040,7 @@
     });
   }
 
-  // The template's links and the note on a newer one come once the window is
+  // The template's links and how it compares with CA's come once the window is
   // open, so a slow answer never holds it back.
   async function showTemplateDrift(b, st) {
     const name = st.container && st.container.name;

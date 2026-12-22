@@ -269,20 +269,21 @@ func (c *Cache) LookupPlugin(pluginURL string) (Result, bool) {
 }
 
 // TemplateOptions returns the options of the template CA lists at
-// templateURL, the newest CA has, or false when CA lists none there. A
-// repository that renamed its branch has the template at another URL than the
-// installed copy names, so the same file on another branch counts too.
-func (c *Cache) TemplateOptions(templateURL string) ([]templates.Option, bool) {
+// templateURL, the newest CA has, and whether it lists any there. A repository
+// that renamed its branch has the template at another URL than the installed
+// copy names, so the same file on another branch counts too. known is false
+// while no feed is at hand.
+func (c *Cache) TemplateOptions(templateURL string) (opts []templates.Option, listed, known bool) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
-	if !c.load() || templateURL == "" {
-		return nil, false
+	if !c.load() {
+		return nil, false, false
 	}
-	opts, ok := c.options[templateURL]
-	if !ok {
-		opts, ok = c.options[templates.SameFile(templateURL)]
+	opts, listed = c.options[templateURL]
+	if !listed {
+		opts, listed = c.options[templates.SameFile(templateURL)]
 	}
-	return opts, ok
+	return opts, listed, true
 }
 
 type rawOption struct {

@@ -590,19 +590,25 @@ func TestCacheGivesTheOptionsOfTheTemplateCAListsAtAURL(t *testing.T) {
 		t.Fatal(err)
 	}
 	c := NewCache(dir)
-	opts, ok := c.TemplateOptions("https://raw.githubusercontent.com/someone/templates/main/nextcloud.xml")
+	opts, ok, _ := c.TemplateOptions("https://raw.githubusercontent.com/someone/templates/main/nextcloud.xml")
 	want := []templates.Option{{Name: "Web UI", Type: "Port", Target: "443"}, {Name: "Redis host", Type: "Variable", Target: "REDIS_HOST"}}
 	if !ok || !reflect.DeepEqual(opts, want) {
 		t.Errorf("nextcloud = %+v ok=%v, want %+v", opts, ok, want)
 	}
-	opts, ok = c.TemplateOptions("https://raw.githubusercontent.com/someone/templates/main/tiny.xml")
+	opts, ok, _ = c.TemplateOptions("https://raw.githubusercontent.com/someone/templates/main/tiny.xml")
 	if want := []templates.Option{{Name: "Data", Type: "Path", Target: "/data"}}; !ok || !reflect.DeepEqual(opts, want) {
 		t.Errorf("a template with one option = %+v ok=%v, want %+v", opts, ok, want)
 	}
 	for _, u := range []string{"https://raw.githubusercontent.com/someone/templates/main/bare.xml", "https://example.org/mine.xml", ""} {
-		if opts, ok := c.TemplateOptions(u); ok {
-			t.Errorf("%q gives %+v, want nothing", u, opts)
+		if opts, ok, known := c.TemplateOptions(u); ok || !known {
+			t.Errorf("%q gives %+v known=%v, want nothing listed", u, opts, known)
 		}
+	}
+}
+
+func TestCacheWithoutAFeedKnowsNoTemplate(t *testing.T) {
+	if _, listed, known := NewCache(t.TempDir()).TemplateOptions("https://example.org/mine.xml"); listed || known {
+		t.Errorf("listed=%v known=%v, want neither", listed, known)
 	}
 }
 
@@ -618,7 +624,7 @@ func TestCacheFindsATemplateWhoseBranchIsNamedDifferently(t *testing.T) {
 		"https://github.com/someone/templates/raw/main/tiny.xml",
 		"https://raw.githubusercontent.com/someone/templates//tmp/GitHub/repositoryClone/someone/templates/tiny.xml",
 	} {
-		opts, ok := c.TemplateOptions(u)
+		opts, ok, _ := c.TemplateOptions(u)
 		if want := []templates.Option{{Name: "Data", Type: "Path", Target: "/data"}}; !ok || !reflect.DeepEqual(opts, want) {
 			t.Errorf("%s = %+v ok=%v, want %+v", u, opts, ok, want)
 		}
@@ -627,7 +633,7 @@ func TestCacheFindsATemplateWhoseBranchIsNamedDifferently(t *testing.T) {
 		"https://raw.githubusercontent.com/another/templates/main/tiny.xml",
 		"https://raw.githubusercontent.com/someone/templates/main/old/tiny.xml",
 	} {
-		if opts, ok := c.TemplateOptions(u); ok {
+		if opts, ok, _ := c.TemplateOptions(u); ok {
 			t.Errorf("%s gives %+v, want nothing", u, opts)
 		}
 	}
@@ -644,7 +650,7 @@ func TestCachePrefersTheTemplateAtTheExactURL(t *testing.T) {
 	}
 	c := NewCache(dir)
 	for branch, want := range map[string]string{"main": "/main", "beta": "/beta"} {
-		opts, ok := c.TemplateOptions("https://raw.githubusercontent.com/someone/templates/" + branch + "/tiny.xml")
+		opts, ok, _ := c.TemplateOptions("https://raw.githubusercontent.com/someone/templates/" + branch + "/tiny.xml")
 		if !ok || len(opts) != 1 || opts[0].Target != want {
 			t.Errorf("branch %s = %+v ok=%v, want %s", branch, opts, ok, want)
 		}

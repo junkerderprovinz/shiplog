@@ -63,6 +63,8 @@
   "d_tplLead": "Die Vorlage in CA hat jetzt andere Optionen als deine Kopie. Von selbst ändert sich nichts: Bearbeite den Container in Unraid, um sie zu übernehmen.",
   "d_tplAdded": "Neu in der Vorlage",
   "d_tplGone": "Nur in deiner Kopie",
+  "d_tplSame": "Deine Vorlage hat dieselben Optionen wie die in Community Applications.",
+  "d_tplNone": "In Community Applications gibt es keine Optionen, mit denen sich deine Vorlage vergleichen lässt.",
   "d_tpl": "Vorlage",
   "d_tplView": "Ansehen",
   "d_tplHistory": "Verlauf",

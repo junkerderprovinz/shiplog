@@ -1,7 +1,8 @@
 /* A container's template in its window: the links to the file and its history,
- * and, when Community Applications lists a newer one than the one installed, a
- * note on what it adds and what only the installed copy has. ShipLog changes
- * nothing; Unraid's own edit takes the new options. */
+ * and how it compares with the one Community Applications lists: a note on what
+ * that one adds and what only the installed copy has, or a line that there is
+ * no difference. ShipLog changes nothing; Unraid's own edit takes the new
+ * options. */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory();
   else root.ShipLogTemplateDrift = factory();
@@ -21,6 +22,8 @@
   // d is what /api/template/{name} answers; T gives the words by key.
   function html(d, T) {
     if (!d) return '';
+    const line = { same: 'tplSame', none: 'tplNone' }[d.result];
+    if (line) return `<div class="sl-tpl-line">${esc(T(line))}</div>`;
     const added = list(T('tplAdded'), d.added);
     const gone = list(T('tplGone'), d.gone);
     if (!added && !gone) return '';

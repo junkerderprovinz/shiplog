@@ -6,6 +6,7 @@ const path = require('node:path');
 const PLUGIN = path.join(__dirname, '..', 'src', 'shiplog', 'usr', 'local', 'emhttp', 'plugins', 'shiplog');
 const drift = require(path.join(PLUGIN, 'scripts', 'template-drift.js'));
 const words = { tplTitle: 'Newer template', tplLead: 'Your settings stay.', tplAdded: 'New in the template', tplGone: 'Only in your copy',
+  tplSame: 'Same options.', tplNone: 'Nothing to compare.',
   tpl: 'Template', tplView: 'View', tplHistory: 'History' };
 const T = (k) => words[k];
 
@@ -34,6 +35,11 @@ test('words from a template reach the page as text', () => {
   const html = drift.html({ added: [{ name: '<img src=x onerror=alert(1)>', type: 'Variable', target: '"><b>' }] }, T);
   assert.doesNotMatch(html, /<img|<b>/);
   assert.match(html, /&lt;img src=x onerror=alert\(1\)&gt;/);
+});
+
+test('a template like the one in CA, or without one there, says so in a line', () => {
+  assert.equal(drift.html({ result: 'same' }, T), '<div class="sl-tpl-line">Same options.</div>');
+  assert.equal(drift.html({ result: 'none' }, T), '<div class="sl-tpl-line">Nothing to compare.</div>');
 });
 
 test('nothing to tell gives no note', () => {

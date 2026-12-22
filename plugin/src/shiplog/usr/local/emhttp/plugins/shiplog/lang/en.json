@@ -63,6 +63,8 @@
   "d_tplLead": "CA's template now has different options from your copy. Nothing changes on its own: edit the container in Unraid to take them over.",
   "d_tplAdded": "New in the template",
   "d_tplGone": "Only in your copy",
+  "d_tplSame": "Your template has the same options as the one in Community Applications.",
+  "d_tplNone": "Community Applications has no options to compare your template with.",
   "d_tpl": "Template",
   "d_tplView": "View",
   "d_tplHistory": "History",

@@ -141,7 +141,7 @@ type TemplateReader interface {
 // CATemplates gives the options of the template Community Applications lists
 // at a URL, as cafeed.Cache does.
 type CATemplates interface {
-	TemplateOptions(templateURL string) ([]templates.Option, bool)
+	TemplateOptions(templateURL string) (opts []templates.Option, listed, known bool)
 }
 
 // WithTemplates enables /api/template/{name}, which links a container's
@@ -152,15 +152,18 @@ func (a *API) WithTemplates(mine TemplateReader, ca CATemplates) *API {
 	return a
 }
 
-// templateInfo is the answer of /api/template/{name}.
+// templateInfo is the answer of /api/template/{name}. Result tells how the
+// installed template compares with CA's: "changed", "same", "none" when CA has
+// no options to compare it with, or empty while CA's feed is not at hand.
 type templateInfo struct {
+	Result  string             `json:"result,omitempty"`
 	Added   []templates.Option `json:"added,omitempty"`
 	Gone    []templates.Option `json:"gone,omitempty"`
 	View    string             `json:"view,omitempty"`
 	History string             `json:"history,omitempty"`
 }
 
-// templateDrift answers 204 for a container whose template has no web address.
+// templateDrift answers 204 for a container without a template.
 func (a *API) templateDrift(w http.ResponseWriter, r *http.Request) {
 	url, mine, err := a.mine.Options(r.PathValue("name"))
 	if err != nil {
@@ -169,12 +172,14 @@ func (a *API) templateDrift(w http.ResponseWriter, r *http.Request) {
 	}
 	var info templateInfo
 	info.View, info.History = templates.Links(url)
-	if info.View == "" {
-		w.WriteHeader(http.StatusNoContent)
-		return
-	}
-	if ca, ok := a.caTmpl.TemplateOptions(url); ok {
+	if ca, listed, known := a.caTmpl.TemplateOptions(url); listed {
 		info.Added, info.Gone = templates.Compare(mine, ca)
+		info.Result = "changed"
+		if len(info.Added)+len(info.Gone) == 0 {
+			info.Result = "same"
+		}
+	} else if known {
+		info.Result = "none"
 	}
 	writeJSON(w, http.StatusOK, info)
 }

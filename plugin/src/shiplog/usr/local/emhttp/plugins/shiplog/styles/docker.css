@@ -332,6 +332,7 @@ html.tt-popups-on .sl-bubble .sl-au-track{background:var(--tt-toggle-track-off,#
 html.tt-popups-on .sl-bubble .sl-au-track::after{background:var(--tt-toggle-knob,#fff)}
 
 /* The note on a newer CA template: its two lists of options. */
+.sl-bubble .sl-tpl-line{padding:10px 16px 0;color:var(--sl-dim2);font-size:12px}
 .sl-bubble .sl-tpl-head{font-weight:600;margin-top:8px}
 .sl-bubble .sl-tpl-note ul{margin:4px 0 0;padding-inline-start:18px}
 .sl-bubble .sl-tpl-note code{font-family:Consolas,monospace;font-size:12px;overflow-wrap:anywhere}
