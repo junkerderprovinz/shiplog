@@ -220,3 +220,14 @@ func TestLinksOpenATemplateAndItsHistory(t *testing.T) {
 		}
 	}
 }
+
+func TestOptionsFindTheTemplateInAnotherCase(t *testing.T) {
+	dir := t.TempDir()
+	write(t, dir, "my-nextcloud.xml", `<?xml version="1.0"?><Container version="2"><Name>nextcloud</Name><TemplateURL>https://example.org/nextcloud.xml</TemplateURL></Container>`)
+	if u, _, err := Folder(dir).Options("Nextcloud"); err != nil || u != "https://example.org/nextcloud.xml" {
+		t.Errorf("Options(Nextcloud) = %q, %v", u, err)
+	}
+	if _, _, err := Folder(dir).Options("Next"); err == nil {
+		t.Error("a container without a template must be an error")
+	}
+}

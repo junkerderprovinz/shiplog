@@ -151,10 +151,27 @@ type Option struct {
 
 func (o Option) key() string { return strings.ToLower(o.Type) + "\x00" + o.Target }
 
+// find returns the path of the named container's template, whose file name may
+// differ from the container's in case.
+func (f Folder) find(name string) string {
+	want := filepath.Base(f.path(name))
+	entries, _ := os.ReadDir(string(f))
+	found := f.path(name)
+	for _, e := range entries {
+		if e.Name() == want {
+			return f.path(name)
+		}
+		if strings.EqualFold(e.Name(), want) {
+			found = filepath.Join(string(f), e.Name())
+		}
+	}
+	return found
+}
+
 // Options returns the template URL of the named container's template and the
 // options it holds.
 func (f Folder) Options(name string) (string, []Option, error) {
-	data, err := os.ReadFile(f.path(name))
+	data, err := os.ReadFile(f.find(name))
 	if err != nil {
 		return "", nil, err
 	}
