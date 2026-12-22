@@ -1,8 +1,7 @@
 /* A container's template in its window: the links to the file and its history,
- * and how it compares with the one Community Applications lists: a note on what
- * that one adds and what only the installed copy has, or a line that there is
- * no difference. ShipLog changes nothing; Unraid's own edit takes the new
- * options. */
+ * and how it compares with the one Community Applications lists: a note with
+ * both side by side, or a line that there is no difference. ShipLog changes
+ * nothing; Unraid's own edit takes the new options. */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory();
   else root.ShipLogTemplateDrift = factory();
@@ -13,10 +12,13 @@
     return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   }
 
-  function list(title, opts) {
-    if (!opts || !opts.length) return '';
-    const rows = opts.map((o) => `<li>${o.name && o.name !== o.target ? esc(o.name) + ' ' : ''}<code>${esc(o.target)}</code></li>`).join('');
-    return `<div class="sl-tpl-side"><div class="sl-tpl-head">${esc(title)}</div><ul>${rows}</ul></div>`;
+  function cell(o) {
+    return `<td>${o.name && o.name !== o.target ? esc(o.name) + ' ' : ''}<code>${esc(o.target)}</code></td>`;
+  }
+
+  function table(rows, T) {
+    return `<table class="sl-tpl-cmp"><thead><tr><th scope="col">${esc(T('tplMine'))}</th><th scope="col">${esc(T('tplCa'))}</th></tr></thead>` +
+      `<tbody>${rows.map((r) => `<tr>${r}</tr>`).join('')}</tbody></table>`;
   }
 
   // d is what /api/template/{name} answers; T gives the words by key.
@@ -24,11 +26,13 @@
     if (!d) return '';
     const line = { same: 'tplSame', none: 'tplNone' }[d.result];
     if (line) return `<div class="sl-tpl-line">${esc(T(line))}</div>`;
-    const added = list(T('tplAdded'), d.added);
-    const gone = list(T('tplGone'), d.gone);
-    if (!added && !gone) return '';
+    const miss = `<td class="sl-tpl-miss">${esc(T('tplMissing'))}</td>`;
+    const rows = (d.added || []).map((o) => miss + cell(o)).concat((d.gone || []).map((o) => cell(o) + miss));
+    if (!rows.length) return '';
+    const same = (d.same || []).map((o) => cell(o) + cell(o));
+    const shared = same.length ? `<details class="sl-tpl-same"><summary>${esc(T('tplEqual'))} ${same.length}</summary>${table(same, T)}</details>` : '';
     return `<div class="sl-unmaint-note sl-newer-note sl-tpl-note"><h4>${esc(T('tplTitle'))}</h4>` +
-      `<div>${esc(T('tplLead'))}</div>${added}${gone}</div>`;
+      `<div>${esc(T('tplLead'))}</div>${table(rows, T)}${shared}</div>`;
   }
 
   // buttons is the pair of links, hidden until show() has their addresses. They

@@ -501,7 +501,7 @@ func TestTheContainerWindowNamesANewerTemplate(t *testing.T) {
 		if err := json.Unmarshal([]byte(read(t, filepath.Join("lang", filepath.Base(f)))), &texts); err != nil {
 			t.Fatalf("%s: %v", f, err)
 		}
-		for _, k := range []string{"tplTitle", "tplLead", "tplAdded", "tplGone", "tplSame", "tplNone", "tplNewer", "tplNewerHint", "tpl", "tplView", "tplHistory"} {
+		for _, k := range []string{"tplTitle", "tplLead", "tplMine", "tplCa", "tplMissing", "tplEqual", "tplSame", "tplNone", "tplNewer", "tplNewerHint", "tpl", "tplView", "tplHistory"} {
 			v, _ := texts["d_"+k].(string)
 			if strings.TrimSpace(v) == "" {
 				t.Errorf("%s lacks d_%s", filepath.Base(f), k)

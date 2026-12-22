@@ -36,9 +36,9 @@ func (f fakeCATemplates) TemplateOptions(url string) (opts []templates.Option, l
 }
 
 type templateBody struct {
-	Added, Gone   []templates.Option
-	View, History string
-	Result        string
+	Added, Gone, Same []templates.Option
+	View, History     string
+	Result            string
 }
 
 func templateGET(t *testing.T, a *API, name string) (*httptest.ResponseRecorder, templateBody) {
@@ -71,6 +71,9 @@ func TestTheTemplateRouteNamesWhatCAsNewerTemplateChanged(t *testing.T) {
 	if want := []templates.Option{{Name: "Old cache", Type: "Path", Target: "/cache"}}; !reflect.DeepEqual(body.Gone, want) {
 		t.Errorf("gone = %+v, want %+v", body.Gone, want)
 	}
+	if want := mine[:1]; !reflect.DeepEqual(body.Same, want) {
+		t.Errorf("same = %+v, want %+v", body.Same, want)
+	}
 
 	if body.Result != "changed" {
 		t.Errorf("result = %q, want changed", body.Result)
@@ -102,10 +105,11 @@ func TestTheTemplateRouteLinksATemplateWithNothingToCompare(t *testing.T) {
 	for name, c := range map[string]struct {
 		ca     fakeCATemplates
 		result string
+		same   []templates.Option
 	}{
-		"CA lists the same options": {fakeCATemplates{nextcloudURL: opts}, "same"},
-		"CA does not list it":       {fakeCATemplates{}, "none"},
-		"CA's feed is not here yet": {nil, ""},
+		"CA lists the same options": {fakeCATemplates{nextcloudURL: opts}, "same", opts},
+		"CA does not list it":       {fakeCATemplates{}, "none", nil},
+		"CA's feed is not here yet": {nil, "", nil},
 	} {
 		a := New(fakeSource{}, &fakeOverrides{}, &fakeRefresher{}, "").WithTemplates(fakeTemplates{"Nextcloud": opts}, c.ca)
 		rec, body := templateGET(t, a, "Nextcloud")
@@ -117,6 +121,7 @@ func TestTheTemplateRouteLinksATemplateWithNothingToCompare(t *testing.T) {
 			View:    "https://github.com/someone/templates/blob/main/nextcloud.xml",
 			History: "https://github.com/someone/templates/commits/main/nextcloud.xml",
 			Result:  c.result,
+			Same:    c.same,
 		}
 		if !reflect.DeepEqual(body, want) {
 			t.Errorf("%s: body = %+v, want %+v", name, body, want)

@@ -5,30 +5,34 @@ const path = require('node:path');
 
 const PLUGIN = path.join(__dirname, '..', 'src', 'shiplog', 'usr', 'local', 'emhttp', 'plugins', 'shiplog');
 const drift = require(path.join(PLUGIN, 'scripts', 'template-drift.js'));
-const words = { tplTitle: 'Newer template', tplLead: 'Your settings stay.', tplAdded: 'New in the template', tplGone: 'Only in your copy',
+const words = { tplTitle: 'Newer template', tplLead: 'Your settings stay.', tplMine: 'Your copy', tplCa: 'Template in CA', tplMissing: 'missing', tplEqual: 'The same on both sides:',
   tplSame: 'Same options.', tplNone: 'Nothing to compare.',
   tpl: 'Template', tplView: 'View', tplHistory: 'History' };
 const T = (k) => words[k];
 
-test('the note lists what the newer template adds and what only the installed one has', () => {
-  const html = drift.html({
-    added: [{ name: 'Redis host', type: 'Variable', target: 'REDIS_HOST' }],
-    gone: [{ name: 'Old cache', type: 'Path', target: '/cache' }],
-  }, T);
+const redis = { name: 'Redis host', type: 'Variable', target: 'REDIS_HOST' };
+const cache = { name: 'Old cache', type: 'Path', target: '/cache' };
+const port = { name: 'WebUI', type: 'Port', target: '443' };
+
+test('the note sets the installed copy beside the template in CA', () => {
+  const html = drift.html({ added: [redis], gone: [cache] }, T);
   assert.match(html, /<h4>.*Newer template<\/h4>/s);
   assert.match(html, /Your settings stay\./);
-  assert.match(html, /New in the template.*Redis host.*<code>REDIS_HOST<\/code>.*Only in your copy.*Old cache.*<code>\/cache<\/code>/s);
+  assert.match(html, /<tr><th[^>]*>Your copy<\/th><th[^>]*>Template in CA<\/th><\/tr>/);
+  assert.match(html, /<tr><td class="sl-tpl-miss">missing<\/td><td>Redis host <code>REDIS_HOST<\/code><\/td><\/tr>/);
+  assert.match(html, /<tr><td>Old cache <code>\/cache<\/code><\/td><td class="sl-tpl-miss">missing<\/td><\/tr>/);
 });
 
-test('a side without options leaves its list out', () => {
-  const html = drift.html({ added: [{ name: 'GPU', type: 'Device', target: '/dev/dri' }], gone: null }, T);
-  assert.match(html, /New in the template/);
-  assert.doesNotMatch(html, /Only in your copy/);
+test('the options both sides have fold away under their number', () => {
+  const html = drift.html({ added: [redis], same: [port, cache] }, T);
+  assert.match(html, /<details class="sl-tpl-same"><summary>The same on both sides: 2<\/summary>/);
+  assert.match(html, /<tr><td>WebUI <code>443<\/code><\/td><td>WebUI <code>443<\/code><\/td><\/tr>/);
+  assert.doesNotMatch(drift.html({ added: [redis] }, T), /<details/);
 });
 
 test('an option without a label shows its target alone', () => {
   const html = drift.html({ gone: [{ name: '', type: 'Variable', target: 'PUID' }] }, T);
-  assert.match(html, /<li><code>PUID<\/code><\/li>/);
+  assert.match(html, /<td><code>PUID<\/code><\/td>/);
 });
 
 test('words from a template reach the page as text', () => {
@@ -44,12 +48,12 @@ test('a template like the one in CA, or without one there, says so in a line', (
 
 test('nothing to tell gives no note', () => {
   assert.equal(drift.html(null, T), '');
-  assert.equal(drift.html({ added: [], gone: [] }, T), '');
+  assert.equal(drift.html({ same: [port] }, T), '');
 });
 
 test('an option named after its target shows the target once', () => {
   const html = drift.html({ added: [{ name: 'POSTGRES_DB', type: 'Variable', target: 'POSTGRES_DB' }] }, T);
-  assert.match(html, /<li><code>POSTGRES_DB<\/code><\/li>/);
+  assert.match(html, /<td><code>POSTGRES_DB<\/code><\/td>/);
 });
 
 const button = (url, words, title, glyph) => `<a href="${url}" title="${title}" data-glyph="${glyph}">${words}</a>`;

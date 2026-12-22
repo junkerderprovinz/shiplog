@@ -338,10 +338,14 @@ html.tt-popups-on .sl-bubble .sl-aubar[data-au="error"] .sl-au-state{color:var(-
 html.tt-popups-on .sl-bubble .sl-au-track{background:var(--tt-toggle-track-off,#8d8d8d)}
 html.tt-popups-on .sl-bubble .sl-au-track::after{background:var(--tt-toggle-knob,#fff)}
 
-/* The note on a newer CA template: its two lists of options. */
+/* The note on a newer CA template: the installed copy beside it. */
 .sl-bubble .sl-tpl-line{padding:6px 16px 4px;color:var(--sl-dim);font-size:13px}
-.sl-bubble .sl-tpl-head{font-weight:600;margin-top:8px}
-.sl-bubble .sl-tpl-note ul{margin:4px 0 0;padding-inline-start:18px}
+.sl-bubble .sl-tpl-cmp{width:100%;table-layout:fixed;border-collapse:collapse;margin:10px 0 0;background:none}
+.sl-bubble .sl-tpl-cmp :is(th,td){padding:5px 10px;border:1px solid var(--sl-line);background:none;color:inherit;text-align:start;vertical-align:top;overflow-wrap:anywhere;line-height:1.4;white-space:normal}
+.sl-bubble .sl-tpl-cmp th{font-weight:600}
+.sl-bubble .sl-tpl-cmp td.sl-tpl-miss{color:var(--sl-dim);font-style:italic}
+.sl-bubble .sl-tpl-same{margin-top:8px}
+.sl-bubble .sl-tpl-same > summary{cursor:pointer}
 .sl-bubble .sl-tpl-note code{font-family:Consolas,monospace;font-size:12px;overflow-wrap:anywhere}
 
 /* Update-all button, left of the Basic/Advanced toggle. */

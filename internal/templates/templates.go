@@ -261,10 +261,12 @@ func SameFile(templateURL string) string {
 var caAdds = Option{Type: "Variable", Target: "CA_TS_FALLBACK_DIR"}.key()
 
 // Compare names the options a newer template has that the installed one
-// lacks, and those the installed one has that the newer one dropped. An option
-// stays the same while its kind and target do, so a relabelled one is none.
-func Compare(installed, newer []Option) (added, gone []Option) {
-	return missing(newer, installed), missing(installed, newer)
+// lacks, those the installed one has that the newer one dropped, and those both
+// have. An option stays the same while its kind and target do, whatever its
+// label.
+func Compare(installed, newer []Option) (added, gone, same []Option) {
+	gone = missing(installed, newer)
+	return missing(newer, installed), gone, missing(installed, gone)
 }
 
 // missing returns each option of from that other lacks, once.

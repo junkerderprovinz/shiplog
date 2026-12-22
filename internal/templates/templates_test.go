@@ -162,24 +162,27 @@ func TestOptionsReadsTheConfigEntriesOfAContainersTemplate(t *testing.T) {
 	}
 }
 
-func TestCompareNamesWhatTheNewerTemplateAddsAndDrops(t *testing.T) {
+func TestCompareNamesWhatTheNewerTemplateAddsDropsAndKeeps(t *testing.T) {
 	mine := []Option{{Name: "WebUI", Type: "Port", Target: "443"}, {Name: "Old cache", Type: "Path", Target: "/cache"}, {Name: "TZ", Type: "Variable", Target: "TZ"}}
 	ca := []Option{{Name: "Web UI", Type: "Port", Target: "443"}, {Name: "TZ", Type: "Variable", Target: "TZ"}, {Name: "Redis host", Type: "Variable", Target: "REDIS_HOST"}, {Name: "GPU", Type: "Device", Target: "/dev/dri"}}
-	added, gone := Compare(mine, ca)
+	added, gone, same := Compare(mine, ca)
 	if want := []Option{{Name: "Redis host", Type: "Variable", Target: "REDIS_HOST"}, {Name: "GPU", Type: "Device", Target: "/dev/dri"}}; !reflect.DeepEqual(added, want) {
 		t.Errorf("added = %+v, want %+v", added, want)
 	}
 	if want := []Option{{Name: "Old cache", Type: "Path", Target: "/cache"}}; !reflect.DeepEqual(gone, want) {
 		t.Errorf("gone = %+v, want %+v", gone, want)
 	}
-	if a, g := Compare(mine, mine); len(a) != 0 || len(g) != 0 {
-		t.Errorf("the same template differs: %+v, %+v", a, g)
+	if want := []Option{{Name: "WebUI", Type: "Port", Target: "443"}, {Name: "TZ", Type: "Variable", Target: "TZ"}}; !reflect.DeepEqual(same, want) {
+		t.Errorf("same = %+v, want %+v", same, want)
+	}
+	if a, g, s := Compare(mine, mine); len(a) != 0 || len(g) != 0 || !reflect.DeepEqual(s, mine) {
+		t.Errorf("the same template differs: %+v, %+v, %+v", a, g, s)
 	}
 }
 
 func TestCompareNamesARepeatedOptionOnce(t *testing.T) {
 	ts := Option{Name: "Old port", Type: "Port", Target: "15636"}
-	_, gone := Compare([]Option{ts, ts, ts}, nil)
+	_, gone, _ := Compare([]Option{ts, ts, ts}, nil)
 	if want := []Option{ts}; !reflect.DeepEqual(gone, want) {
 		t.Errorf("gone = %+v, want %+v", gone, want)
 	}
@@ -187,8 +190,8 @@ func TestCompareNamesARepeatedOptionOnce(t *testing.T) {
 
 func TestCompareLeavesOutTheVariableCAAddsOnInstall(t *testing.T) {
 	mine := []Option{{Name: "TailScale Fallback State Directory", Type: "Variable", Target: "CA_TS_FALLBACK_DIR"}}
-	if added, gone := Compare(mine, nil); len(added) != 0 || len(gone) != 0 {
-		t.Errorf("CA's own variable counts as a difference: %+v, %+v", added, gone)
+	if added, gone, same := Compare(mine, nil); len(added)+len(gone)+len(same) != 0 {
+		t.Errorf("CA's own variable shows up: %+v, %+v, %+v", added, gone, same)
 	}
 }
 

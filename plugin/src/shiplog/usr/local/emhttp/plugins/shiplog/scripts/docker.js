@@ -75,7 +75,7 @@
     updatingOne: "Updating the container", updatingAll: "Updating all Containers",
     tplTitle: "Newer template in Community Applications",
     tplLead: "CA's template now has different options from your copy. Nothing changes on its own: edit the container in Unraid to take them over.",
-    tplAdded: "New in the template", tplGone: "Only in your copy",
+    tplMine: "Your copy", tplCa: "Template in CA", tplMissing: "missing", tplEqual: "The same on both sides:",
     tplSame: "Your template has the same options as the one in CA.", tplNone: "CA has nothing to compare your template with.",
     tplNewer: "Newer template", tplNewerHint: "The template in CA has options your copy doesn't have. Click to see them.",
     tpl: "Template", tplView: "View", tplHistory: "History",

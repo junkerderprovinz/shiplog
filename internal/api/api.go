@@ -160,6 +160,7 @@ type templateInfo struct {
 	Result  string             `json:"result,omitempty"`
 	Added   []templates.Option `json:"added,omitempty"`
 	Gone    []templates.Option `json:"gone,omitempty"`
+	Same    []templates.Option `json:"same,omitempty"`
 	View    string             `json:"view,omitempty"`
 	History string             `json:"history,omitempty"`
 }
@@ -174,7 +175,7 @@ func (a *API) templateDrift(w http.ResponseWriter, r *http.Request) {
 	var info templateInfo
 	info.View, info.History = templates.Links(url)
 	if ca, listed, known := a.caTmpl.TemplateOptions(url); listed {
-		info.Added, info.Gone = templates.Compare(mine, ca)
+		info.Added, info.Gone, info.Same = templates.Compare(mine, ca)
 		info.Result = "changed"
 		if len(info.Added)+len(info.Gone) == 0 {
 			info.Result = "same"
@@ -200,7 +201,7 @@ func (a *API) templateNew(name string) bool {
 		return false
 	}
 	ca, _, _ := a.caTmpl.TemplateOptions(url)
-	added, _ := templates.Compare(mine, ca)
+	added, _, _ := templates.Compare(mine, ca)
 	return slices.ContainsFunc(added, func(o templates.Option) bool { return !strings.EqualFold(o.Type, "Label") })
 }
 
