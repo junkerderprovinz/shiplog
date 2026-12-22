@@ -212,7 +212,13 @@ func Links(templateURL string) (view, history string) {
 		return templateURL, ""
 	}
 	repo := "https://github.com/" + p[0] + "/" + p[1]
-	return repo + "/blob/" + file, repo + "/commits/" + file
+	view = repo + "/blob/" + file
+	// GitHub forwards a file of a renamed branch but shows its history empty, so
+	// the history of master is asked of the default branch.
+	if rest, ok := strings.CutPrefix(strings.TrimPrefix(file, "refs/heads/"), "master/"); ok {
+		file = "HEAD/" + rest
+	}
+	return view, repo + "/commits/" + file
 }
 
 // caAdds is the variable Community Applications appends to a template when it
