@@ -219,6 +219,11 @@ func TestLinksOpenATemplateAndItsHistory(t *testing.T) {
 			"https://github.com/someone/templates/blob/refs/heads/master/nextcloud.xml",
 			"https://github.com/someone/templates/commits/HEAD/nextcloud.xml",
 		},
+		{
+			"https://raw.githubusercontent.com/someone/templates//tmp/GitHub/repositoryClone/someone/templates/apps/redis.xml",
+			"https://github.com/someone/templates/blob/HEAD/apps/redis.xml",
+			"https://github.com/someone/templates/commits/HEAD/apps/redis.xml",
+		},
 		{"https://gitlab.com/someone/templates/-/raw/main/app.xml", "https://gitlab.com/someone/templates/-/raw/main/app.xml", ""},
 		{"https://raw.githubusercontent.com/someone/templates", "https://raw.githubusercontent.com/someone/templates", ""},
 		{"javascript:alert(1)", "", ""},

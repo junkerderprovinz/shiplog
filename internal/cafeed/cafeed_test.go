@@ -605,3 +605,48 @@ func TestCacheGivesTheOptionsOfTheTemplateCAListsAtAURL(t *testing.T) {
 		}
 	}
 }
+
+func TestCacheFindsATemplateWhoseBranchIsNamedDifferently(t *testing.T) {
+	dir := t.TempDir()
+	if err := os.WriteFile(filepath.Join(dir, cacheFile), []byte(templateFeed), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	c := NewCache(dir)
+	for _, u := range []string{
+		"https://raw.githubusercontent.com/someone/templates/master/tiny.xml",
+		"https://raw.githubusercontent.com/someone/templates/refs/heads/main/tiny.xml",
+		"https://github.com/someone/templates/raw/main/tiny.xml",
+		"https://raw.githubusercontent.com/someone/templates//tmp/GitHub/repositoryClone/someone/templates/tiny.xml",
+	} {
+		opts, ok := c.TemplateOptions(u)
+		if want := []templates.Option{{Name: "Data", Type: "Path", Target: "/data"}}; !ok || !reflect.DeepEqual(opts, want) {
+			t.Errorf("%s = %+v ok=%v, want %+v", u, opts, ok, want)
+		}
+	}
+	for _, u := range []string{
+		"https://raw.githubusercontent.com/another/templates/main/tiny.xml",
+		"https://raw.githubusercontent.com/someone/templates/main/old/tiny.xml",
+	} {
+		if opts, ok := c.TemplateOptions(u); ok {
+			t.Errorf("%s gives %+v, want nothing", u, opts)
+		}
+	}
+}
+
+func TestCachePrefersTheTemplateAtTheExactURL(t *testing.T) {
+	const feed = `{"applist":[
+		{"Name":"Tiny","TemplateURL":"https://raw.githubusercontent.com/someone/templates/main/tiny.xml","Config":{"@attributes":{"Name":"Main","Type":"Path","Target":"/main"}}},
+		{"Name":"Tiny","TemplateURL":"https://raw.githubusercontent.com/someone/templates/beta/tiny.xml","Config":{"@attributes":{"Name":"Beta","Type":"Path","Target":"/beta"}}}
+	]}`
+	dir := t.TempDir()
+	if err := os.WriteFile(filepath.Join(dir, cacheFile), []byte(feed), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	c := NewCache(dir)
+	for branch, want := range map[string]string{"main": "/main", "beta": "/beta"} {
+		opts, ok := c.TemplateOptions("https://raw.githubusercontent.com/someone/templates/" + branch + "/tiny.xml")
+		if !ok || len(opts) != 1 || opts[0].Target != want {
+			t.Errorf("branch %s = %+v ok=%v, want %s", branch, opts, ok, want)
+		}
+	}
+}

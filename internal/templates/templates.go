@@ -193,6 +193,33 @@ func (f Folder) Options(name string) (string, []Option, error) {
 	return strings.TrimSpace(t.TemplateURL), opts, nil
 }
 
+// cloneDir is where CA's crawler keeps the repositories it reads. Templates it
+// listed for a while carry that path in their TemplateURL in place of a branch.
+const cloneDir = "/tmp/GitHub/repositoryClone/"
+
+// onGitHub splits the address of a raw file on GitHub into its repository and
+// the file's path in it, which starts with the branch.
+func onGitHub(u *url.URL) (repo, file string, ok bool) {
+	p := strings.SplitN(strings.TrimPrefix(u.EscapedPath(), "/"), "/", 3)
+	if len(p) < 3 {
+		return "", "", false
+	}
+	repo, file = p[0]+"/"+p[1], p[2]
+	switch strings.ToLower(u.Host) {
+	case "raw.githubusercontent.com":
+	case "github.com":
+		if file, ok = strings.CutPrefix(file, "raw/"); !ok {
+			return "", "", false
+		}
+	default:
+		return "", "", false
+	}
+	if rest, cloned := strings.CutPrefix(file, cloneDir+repo+"/"); cloned {
+		file = "HEAD/" + rest
+	}
+	return repo, file, true
+}
+
 // Links returns the web addresses of a template and of its history. A file on
 // GitHub has both, one anywhere else on the web only its own address.
 func Links(templateURL string) (view, history string) {
@@ -200,18 +227,11 @@ func Links(templateURL string) (view, history string) {
 	if err != nil || u.Host == "" || (u.Scheme != "https" && u.Scheme != "http") {
 		return "", ""
 	}
-	p := strings.SplitN(strings.TrimPrefix(u.EscapedPath(), "/"), "/", 3)
-	if len(p) < 3 {
+	repo, file, ok := onGitHub(u)
+	if !ok {
 		return templateURL, ""
 	}
-	file, onGitHub := p[2], strings.EqualFold(u.Host, "raw.githubusercontent.com")
-	if strings.EqualFold(u.Host, "github.com") {
-		file, onGitHub = strings.CutPrefix(file, "raw/")
-	}
-	if !onGitHub {
-		return templateURL, ""
-	}
-	repo := "https://github.com/" + p[0] + "/" + p[1]
+	repo = "https://github.com/" + repo
 	view = repo + "/blob/" + file
 	// GitHub forwards a file of a renamed branch but shows its history empty, so
 	// the history of master is asked of the default branch.
@@ -219,6 +239,21 @@ func Links(templateURL string) (view, history string) {
 		file = "HEAD/" + rest
 	}
 	return view, repo + "/commits/" + file
+}
+
+// SameFile returns a key two addresses of a template on GitHub share when only
+// the branch differs, or "" for a template elsewhere.
+func SameFile(templateURL string) string {
+	u, err := url.Parse(templateURL)
+	if err != nil {
+		return ""
+	}
+	repo, file, ok := onGitHub(u)
+	if !ok {
+		return ""
+	}
+	_, path, _ := strings.Cut(strings.TrimPrefix(file, "refs/heads/"), "/")
+	return repo + "/" + path
 }
 
 // caAdds is the variable Community Applications appends to a template when it

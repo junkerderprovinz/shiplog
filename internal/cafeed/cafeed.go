@@ -235,7 +235,7 @@ type Cache struct {
 	mu      sync.Mutex
 	mod     time.Time
 	feed    *Feed
-	options map[string][]templates.Option // TemplateURL -> its Config entries
+	options map[string][]templates.Option // TemplateURL and templates.SameFile of it -> its Config entries
 }
 
 // NewCache returns a Cache of the feed a Fetcher for dir keeps.
@@ -269,7 +269,9 @@ func (c *Cache) LookupPlugin(pluginURL string) (Result, bool) {
 }
 
 // TemplateOptions returns the options of the template CA lists at
-// templateURL, the newest CA has, or false when CA lists none there.
+// templateURL, the newest CA has, or false when CA lists none there. A
+// repository that renamed its branch has the template at another URL than the
+// installed copy names, so the same file on another branch counts too.
 func (c *Cache) TemplateOptions(templateURL string) ([]templates.Option, bool) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
@@ -277,6 +279,9 @@ func (c *Cache) TemplateOptions(templateURL string) ([]templates.Option, bool) {
 		return nil, false
 	}
 	opts, ok := c.options[templateURL]
+	if !ok {
+		opts, ok = c.options[templates.SameFile(templateURL)]
+	}
 	return opts, ok
 }
 
@@ -315,6 +320,9 @@ func templateOptions(b []byte) map[string][]templates.Option {
 			opts = append(opts, o.Attrs)
 		}
 		out[a.TemplateURL] = opts
+		if file := templates.SameFile(a.TemplateURL); file != "" {
+			out[file] = opts
+		}
 	}
 	return out
 }
