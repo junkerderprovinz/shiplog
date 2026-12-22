@@ -21,7 +21,7 @@
       `<tbody>${rows.map((r) => `<tr>${r}</tr>`).join('')}</tbody></table>`;
   }
 
-  // d is what /api/template/{name} answers; T gives the words by key.
+  // d is the template of a container in /api/containers; T gives the words by key.
   function html(d, T) {
     if (!d) return '';
     const line = { same: 'tplSame', none: 'tplNone' }[d.result];
@@ -35,25 +35,13 @@
       `<div>${esc(T('tplLead'))}</div>${table(rows, T)}${shared}</div>`;
   }
 
-  // buttons is the pair of links, hidden until show() has their addresses. They
-  // are in the window from the start because TowerTorch colours a window's
-  // buttons when it opens. button renders one link from its address, words,
-  // title and glyph.
-  function buttons(T, button) {
+  // button renders one link from its address, words, title and glyph.
+  function buttons(d, T, button) {
+    if (!d || !d.view) return '';
     const title = (words) => `${T('tpl')}: ${words}`;
-    return '<span class="sl-tpl-links" hidden>' +
-      button('', T('tpl'), title(T('tplView')), 'FileText') +
-      button('', T('tplHistory'), title(T('tplHistory')), 'Clock') + '</span>';
+    return button(d.view, T('tpl'), title(T('tplView')), 'FileText') +
+      (d.history ? button(d.history, T('tplHistory'), title(T('tplHistory')), 'Clock') : '');
   }
 
-  function show(links, d) {
-    if (!d.view) return;
-    const [view, history] = links.querySelectorAll('a');
-    view.href = d.view;
-    if (d.history) history.href = d.history;
-    else history.remove();
-    links.hidden = false;
-  }
-
-  return { html: html, buttons: buttons, show: show };
+  return { html: html, buttons: buttons };
 });

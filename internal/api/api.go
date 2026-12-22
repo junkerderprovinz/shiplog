@@ -145,16 +145,15 @@ type CATemplates interface {
 	TemplateOptions(templateURL string) (opts []templates.Option, listed, known bool)
 }
 
-// WithTemplates enables /api/template/{name}, which links a container's
-// template and compares the installed copy with the newer one CA lists at the
-// same URL.
+// WithTemplates links each container's template in the list and compares the
+// installed copy with the newer one CA lists at the same URL.
 func (a *API) WithTemplates(mine TemplateReader, ca CATemplates) *API {
 	a.mine, a.caTmpl = mine, ca
 	return a
 }
 
-// templateInfo is the answer of /api/template/{name}. Result tells how the
-// installed template compares with CA's: "changed", "same", "none" when CA has
+// templateInfo is a container's template in /api/containers. Result tells how
+// the installed copy compares with CA's: "changed", "same", "none" when CA has
 // no options to compare it with, or empty while CA's feed is not at hand.
 type templateInfo struct {
 	Result  string             `json:"result,omitempty"`
@@ -165,12 +164,19 @@ type templateInfo struct {
 	History string             `json:"history,omitempty"`
 }
 
-// templateDrift answers 204 for a container without a template.
-func (a *API) templateDrift(w http.ResponseWriter, r *http.Request) {
-	url, mine, err := a.mine.Options(r.PathValue("name"))
+// listRow is a container in /api/containers. TemplateNew marks one whose
+// template in CA has options the installed copy lacks.
+type listRow struct {
+	model.UpdateStatus
+	Template    *templateInfo `json:"template,omitempty"`
+	TemplateNew bool          `json:"template_new,omitempty"`
+}
+
+// templateOf returns nil for a container without a template.
+func (a *API) templateOf(name string) *templateInfo {
+	url, mine, err := a.mine.Options(name)
 	if err != nil {
-		w.WriteHeader(http.StatusNoContent)
-		return
+		return nil
 	}
 	var info templateInfo
 	info.View, info.History = templates.Links(url)
@@ -183,26 +189,13 @@ func (a *API) templateDrift(w http.ResponseWriter, r *http.Request) {
 	} else if known {
 		info.Result = "none"
 	}
-	writeJSON(w, http.StatusOK, info)
+	return &info
 }
 
-// listRow is a container in /api/containers. TemplateNew marks one whose
-// template in CA has options the installed copy lacks.
-type listRow struct {
-	model.UpdateStatus
-	TemplateNew bool `json:"template_new,omitempty"`
-}
-
-// templateNew leaves labels out: dashboards read them, the app does not, and
+// hasNewOption leaves labels out: dashboards read them, the app does not, and
 // they would mark every container whose template gained some.
-func (a *API) templateNew(name string) bool {
-	url, mine, err := a.mine.Options(name)
-	if err != nil {
-		return false
-	}
-	ca, _, _ := a.caTmpl.TemplateOptions(url)
-	added, _, _ := templates.Compare(mine, ca)
-	return slices.ContainsFunc(added, func(o templates.Option) bool { return !strings.EqualFold(o.Type, "Label") })
+func (t *templateInfo) hasNewOption() bool {
+	return slices.ContainsFunc(t.Added, func(o templates.Option) bool { return !strings.EqualFold(o.Type, "Label") })
 }
 
 // WithUpdateCheck enables /api/applied, which reads the containers from docker
@@ -294,9 +287,6 @@ func (a *API) Handler() http.Handler {
 	if a.plugins != nil {
 		mux.HandleFunc("GET /api/plugins", a.listPlugins)
 	}
-	if a.mine != nil {
-		mux.HandleFunc("GET /api/template/{name}", a.templateDrift)
-	}
 	if a.channels != nil {
 		mux.HandleFunc("GET /api/notify", a.listChannels)
 		mux.HandleFunc("PUT /api/notify", a.replaceChannels)
@@ -338,7 +328,13 @@ func (a *API) listJSON(w http.ResponseWriter, _ *http.Request) {
 	}
 	rows := make([]listRow, len(sts))
 	for i, st := range sts {
-		rows[i] = listRow{UpdateStatus: st, TemplateNew: a.mine != nil && a.templateNew(st.Container.Name)}
+		rows[i].UpdateStatus = st
+		if a.mine == nil {
+			continue
+		}
+		if t := a.templateOf(st.Container.Name); t != nil {
+			rows[i].Template, rows[i].TemplateNew = t, t.hasNewOption()
+		}
 	}
 	writeJSON(w, http.StatusOK, rows)
 }

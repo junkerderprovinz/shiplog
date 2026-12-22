@@ -161,8 +161,6 @@ html[data-tt-motion="off"] .sl-backdrop{animation:none}
 .sl-bubble .sl-jump:empty{display:none}
 .sl-bubble .sl-bh-right{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:6px 8px}
 .sl-bubble .sl-bh .sl-x{position:absolute;top:13px;right:16px}
-.sl-bubble .sl-tpl-links:not([hidden]){display:contents}
-.sl-bubble .sl-tpl-links[hidden]{display:none}
 .sl-bubble .sl-gh,.sl-bubble .sl-upd{display:inline-flex;align-items:center;gap:6px;
   background:transparent;color:#ff8c2f;border:1px solid #ff8c2f;border-radius:4px;
   padding:5px 11px;text-decoration:none;font-size:12px;white-space:nowrap;cursor:pointer;transition:background .12s,color .12s}

@@ -476,18 +476,13 @@ func TestBubbleNamesOnlyAVouchedVersion(t *testing.T) {
 }
 
 func TestTheContainerWindowNamesANewerTemplate(t *testing.T) {
-	proxy := read(t, filepath.Join("server", "status.php"))
-	if !strings.Contains(proxy, `'template' => '/api/template/'`) ||
-		!strings.Contains(proxy, `$url .= rawurlencode(preg_replace('/[^A-Za-z0-9_.\-]/', '', (string) $_GET['name']));`) {
-		t.Error("status.php does not pass path=template with a cleaned name to /api/template/{name}")
-	}
 	page := read(t, "shiplog.Docker.page")
 	modAt := strings.Index(page, `<script defer src="<?autov('/plugins/shiplog/scripts/template-drift.js')?>"></script>`)
 	if modAt < 0 || modAt > strings.Index(page, "scripts/docker.js") {
 		t.Error("shiplog.Docker.page does not load template-drift.js before docker.js")
 	}
 	js := read(t, filepath.Join("scripts", "docker.js"))
-	for _, want := range []string{`"?path=template&name=" + encodeURIComponent(`, "window.ShipLogTemplateDrift.html(", "window.ShipLogTemplateDrift.buttons(", "window.ShipLogTemplateDrift.show(", "if (st.template_new) row.appendChild(templateBadge(st))", "res.status !== 200"} {
+	for _, want := range []string{"window.ShipLogTemplateDrift.html(st.template, T)", "window.ShipLogTemplateDrift.buttons(st.template, T, ghLink)", "if (st.template_new) row.appendChild(templateBadge(st))"} {
 		if !strings.Contains(js, want) {
 			t.Errorf("docker.js lacks %s", want)
 		}

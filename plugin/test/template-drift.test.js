@@ -47,7 +47,7 @@ test('a template like the one in CA, or without one there, says so in a line', (
 });
 
 test('nothing to tell gives no note', () => {
-  assert.equal(drift.html(null, T), '');
+  assert.equal(drift.html(undefined, T), '');
   assert.equal(drift.html({ same: [port] }, T), '');
 });
 
@@ -58,27 +58,18 @@ test('an option named after its target shows the target once', () => {
 
 const button = (url, words, title, glyph) => `<a href="${url}" title="${title}" data-glyph="${glyph}">${words}</a>`;
 
-function row() {
-  const links = ['view', 'history'].map((name) => ({ name, href: '', remove() { this.gone = true; } }));
-  return { hidden: true, links, querySelectorAll: () => links };
-}
-
-test('the template buttons wait hidden, each with a glyph of its own', () => {
-  const html = drift.buttons(T, button);
-  assert.match(html, /^<span class="sl-tpl-links" hidden>/);
-  assert.match(html, /title="Template: View" data-glyph="FileText">Template<.*title="Template: History" data-glyph="Clock">History</s);
-});
-
-test('the template buttons open with the addresses of the file and its history', () => {
-  const r = row();
-  drift.show(r, { view: 'https://github.com/a/b/blob/main/c.xml', history: 'https://github.com/a/b/commits/main/c.xml' });
-  assert.equal(r.hidden, false);
-  assert.deepEqual(r.links.map((l) => l.href), ['https://github.com/a/b/blob/main/c.xml', 'https://github.com/a/b/commits/main/c.xml']);
+test('the template buttons open the file and its history, each with a glyph of its own', () => {
+  const html = drift.buttons({ view: 'https://github.com/a/b/blob/main/c.xml', history: 'https://github.com/a/b/commits/main/c.xml' }, T, button);
+  assert.equal(html, '<a href="https://github.com/a/b/blob/main/c.xml" title="Template: View" data-glyph="FileText">Template</a>' +
+    '<a href="https://github.com/a/b/commits/main/c.xml" title="Template: History" data-glyph="Clock">History</a>');
 });
 
 test('a template without a known history keeps the button for the file alone', () => {
-  const r = row();
-  drift.show(r, { view: 'https://example.org/c.xml' });
-  assert.equal(r.hidden, false);
-  assert.equal(r.links[1].gone, true);
+  const html = drift.buttons({ view: 'https://example.org/c.xml' }, T, button);
+  assert.equal(html, '<a href="https://example.org/c.xml" title="Template: View" data-glyph="FileText">Template</a>');
+});
+
+test('a container without a linked template has no template buttons', () => {
+  assert.equal(drift.buttons(undefined, T, button), '');
+  assert.equal(drift.buttons({ result: 'none' }, T, button), '');
 });

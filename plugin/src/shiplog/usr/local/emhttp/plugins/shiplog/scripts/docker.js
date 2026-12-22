@@ -745,7 +745,8 @@
     // A changelog file is linked as it is, since its repo root may not exist
     // on a raw host.
     const gh = cl.provider === "file" && cl.url ? ghLink(cl.url, T("changelog")) : href ? ghLink(href, T("repository")) : "";
-    const tpl = window.ShipLogTemplateDrift ? window.ShipLogTemplateDrift.buttons(T, ghLink) : "";
+    const tpl = window.ShipLogTemplateDrift ? window.ShipLogTemplateDrift.buttons(st.template, T, ghLink) : "";
+    const tplNote = window.ShipLogTemplateDrift ? window.ShipLogTemplateDrift.html(st.template, T) : "";
     const src = cl.source ? `${esc(T("source"))}: ${esc(cl.source)}` : "";
 
     let raw = "";
@@ -788,7 +789,7 @@
       ${!st.unmaintained && st.ca_deprecated ? `<div class="sl-unmaint-note sl-dep-note"><h4>${WARN_G}${esc(T("deprecated"))}</h4>${esc(st.ca_deprecated_note || T("deprecated"))}</div>` : ""}
       ${nv ? `<div class="sl-unmaint-note sl-newer-note"><h4>${esc(T("pinned"))}</h4><div>${esc(fillV(T("newerNote"), nv))}</div><div class="sl-newer-why">${esc(fillV(T("newerWhy"), cur))}</div></div>` : ""}
       ${unraidStale(st) ? `<div class="sl-unmaint-note sl-newer-note sl-stale-note">${esc(T("unraidStale").replace("%d", () => fmtStamp(st.checked_at)))}</div>` : ""}
-      ${vulnRaisedHTML(st)}${guardHTML(st)}${vulnHTML(st)}${summary}${raw}
+      ${vulnRaisedHTML(st)}${guardHTML(st)}${tplNote}${vulnHTML(st)}${summary}${raw}
       ${src ? `<div class="sl-bf"><span>${src}</span></div>` : ""}`;
   }
 
@@ -1047,22 +1048,6 @@
     });
   }
 
-  // The template's links and how it compares with CA's come once the window is
-  // open, so a slow answer never holds it back.
-  async function showTemplateDrift(b, st) {
-    const name = st.container && st.container.name;
-    if (!name || !window.ShipLogTemplateDrift) return;
-    try {
-      const res = await fetch(PROXY + "?path=template&name=" + encodeURIComponent(name), { headers: { Accept: "application/json" } });
-      if (res.status !== 200 || open !== b) return;
-      const d = await res.json();
-      if (open !== b) return;
-      const above = Array.from(b.querySelectorAll(":scope > .sl-bh, :scope > .sl-unmaint-note")).pop();
-      above.insertAdjacentHTML("afterend", window.ShipLogTemplateDrift.html(d, T));
-      window.ShipLogTemplateDrift.show(b.querySelector(".sl-tpl-links"), d);
-    } catch (e) {}
-  }
-
   function openFor(anchor, st) {
     close();
     // The backdrop goes in first so it paints behind the window.
@@ -1096,7 +1081,6 @@
     });
     wireAuto(b, st);
     wireWithoutBackup(b, st);
-    showTemplateDrift(b, st);
     open = b;
   }
 

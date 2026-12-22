@@ -41,91 +41,50 @@ type templateBody struct {
 	Result            string
 }
 
-func templateGET(t *testing.T, a *API, name string) (*httptest.ResponseRecorder, templateBody) {
-	t.Helper()
-	rec := httptest.NewRecorder()
-	a.Handler().ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/api/template/"+name, nil))
-	var body templateBody
-	if rec.Code == http.StatusOK {
-		if err := json.Unmarshal(rec.Body.Bytes(), &body); err != nil {
-			t.Fatalf("%v: %s", err, rec.Body)
-		}
-	}
-	return rec, body
+type listedRow struct {
+	Container   model.Container
+	Template    *templateBody
+	TemplateNew bool `json:"template_new"`
 }
 
-func TestTheTemplateRouteNamesWhatCAsNewerTemplateChanged(t *testing.T) {
+func listed(t *testing.T, mine fakeTemplates, ca fakeCATemplates, name string) listedRow {
+	t.Helper()
+	src := fakeSource{rows: []model.UpdateStatus{{Container: model.Container{Name: name}}}}
+	a := New(src, &fakeOverrides{}, &fakeRefresher{}, "")
+	if mine != nil {
+		a = a.WithTemplates(mine, ca)
+	}
+	rec := httptest.NewRecorder()
+	a.Handler().ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/api/containers", nil))
+	var rows []listedRow
+	if err := json.Unmarshal(rec.Body.Bytes(), &rows); err != nil || len(rows) != 1 || rows[0].Container.Name != name {
+		t.Fatalf("%v: %s", err, rec.Body)
+	}
+	return rows[0]
+}
+
+func TestTheListComparesATemplateWithCAs(t *testing.T) {
 	mine := []templates.Option{{Name: "WebUI", Type: "Port", Target: "443"}, {Name: "Old cache", Type: "Path", Target: "/cache"}}
 	ca := []templates.Option{{Name: "Web UI", Type: "Port", Target: "443"}, {Name: "Redis host", Type: "Variable", Target: "REDIS_HOST"}}
-	a := New(fakeSource{}, &fakeOverrides{}, &fakeRefresher{}, "").WithTemplates(
-		fakeTemplates{"Nextcloud": mine, "Mine": mine},
-		fakeCATemplates{nextcloudURL: ca},
-	)
-	rec, body := templateGET(t, a, "Nextcloud")
-	if rec.Code != http.StatusOK {
-		t.Fatalf("status %d: %s", rec.Code, rec.Body)
-	}
-	if want := []templates.Option{{Name: "Redis host", Type: "Variable", Target: "REDIS_HOST"}}; !reflect.DeepEqual(body.Added, want) {
-		t.Errorf("added = %+v, want %+v", body.Added, want)
-	}
-	if want := []templates.Option{{Name: "Old cache", Type: "Path", Target: "/cache"}}; !reflect.DeepEqual(body.Gone, want) {
-		t.Errorf("gone = %+v, want %+v", body.Gone, want)
-	}
-	if want := mine[:1]; !reflect.DeepEqual(body.Same, want) {
-		t.Errorf("same = %+v, want %+v", body.Same, want)
-	}
-
-	if body.Result != "changed" {
-		t.Errorf("result = %q, want changed", body.Result)
-	}
-
-	if rec, _ := templateGET(t, a, "Nobody"); rec.Code != http.StatusNoContent {
-		t.Errorf("a container without a template: status %d: %s", rec.Code, rec.Body)
-	}
-}
-
-func TestTheTemplateRouteSaysThatATemplateOfOnesOwnHasNoCounterpart(t *testing.T) {
-	a := New(fakeSource{}, &fakeOverrides{}, &fakeRefresher{}, "").WithTemplates(
-		fakeTemplates{"Mine": {{Name: "WebUI", Type: "Port", Target: "443"}}}, fakeCATemplates{})
-	rec, body := templateGET(t, a, "Mine")
-	if want := (templateBody{Result: "none"}); rec.Code != http.StatusOK || !reflect.DeepEqual(body, want) {
-		t.Errorf("status %d, body = %+v, want %+v", rec.Code, body, want)
-	}
-}
-
-func TestWithoutTemplatesThereIsNoTemplateRoute(t *testing.T) {
-	a := New(fakeSource{}, &fakeOverrides{}, &fakeRefresher{}, "")
-	if rec, _ := templateGET(t, a, "Nextcloud"); rec.Code == http.StatusOK || rec.Code == http.StatusNoContent {
-		t.Errorf("status %d", rec.Code)
-	}
-}
-
-func TestTheTemplateRouteLinksATemplateWithNothingToCompare(t *testing.T) {
-	opts := []templates.Option{{Name: "WebUI", Type: "Port", Target: "443"}}
+	const view, history = "https://github.com/someone/templates/blob/main/nextcloud.xml", "https://github.com/someone/templates/commits/main/nextcloud.xml"
 	for name, c := range map[string]struct {
-		ca     fakeCATemplates
-		result string
-		same   []templates.Option
+		container string
+		ca        fakeCATemplates
+		want      *templateBody
 	}{
-		"CA lists the same options": {fakeCATemplates{nextcloudURL: opts}, "same", opts},
-		"CA does not list it":       {fakeCATemplates{}, "none", nil},
-		"CA's feed is not here yet": {nil, "", nil},
+		"CA's has other options":    {"Nextcloud", fakeCATemplates{nextcloudURL: ca}, &templateBody{Result: "changed", Added: ca[1:], Gone: mine[1:], Same: mine[:1], View: view, History: history}},
+		"CA lists the same options": {"Nextcloud", fakeCATemplates{nextcloudURL: mine}, &templateBody{Result: "same", Same: mine, View: view, History: history}},
+		"CA does not list it":       {"Nextcloud", fakeCATemplates{}, &templateBody{Result: "none", View: view, History: history}},
+		"CA's feed is not here yet": {"Nextcloud", nil, &templateBody{View: view, History: history}},
+		"a template of one's own":   {"Mine", fakeCATemplates{}, &templateBody{Result: "none"}},
+		"no template":               {"Nobody", fakeCATemplates{}, nil},
 	} {
-		a := New(fakeSource{}, &fakeOverrides{}, &fakeRefresher{}, "").WithTemplates(fakeTemplates{"Nextcloud": opts}, c.ca)
-		rec, body := templateGET(t, a, "Nextcloud")
-		if rec.Code != http.StatusOK {
-			t.Errorf("%s: status %d: %s", name, rec.Code, rec.Body)
-			continue
+		if got := listed(t, fakeTemplates{"Nextcloud": mine, "Mine": mine}, c.ca, c.container).Template; !reflect.DeepEqual(got, c.want) {
+			t.Errorf("%s: template = %+v, want %+v", name, got, c.want)
 		}
-		want := templateBody{
-			View:    "https://github.com/someone/templates/blob/main/nextcloud.xml",
-			History: "https://github.com/someone/templates/commits/main/nextcloud.xml",
-			Result:  c.result,
-			Same:    c.same,
-		}
-		if !reflect.DeepEqual(body, want) {
-			t.Errorf("%s: body = %+v, want %+v", name, body, want)
-		}
+	}
+	if got := listed(t, nil, nil, "Nextcloud").Template; got != nil {
+		t.Errorf("without a template folder: template = %+v", got)
 	}
 }
 
@@ -147,19 +106,8 @@ func TestTheListMarksAContainerWhoseTemplateInCAHasNewOptions(t *testing.T) {
 		if c.ca != nil {
 			ca[nextcloudURL] = c.ca
 		}
-		src := fakeSource{rows: []model.UpdateStatus{{Container: model.Container{Name: "Nextcloud"}}, {Container: model.Container{Name: "Nobody"}}}}
-		a := New(src, &fakeOverrides{}, &fakeRefresher{}, "").WithTemplates(fakeTemplates{"Nextcloud": c.mine}, ca)
-		rec := httptest.NewRecorder()
-		a.Handler().ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/api/containers", nil))
-		var rows []struct {
-			Container   model.Container
-			TemplateNew bool `json:"template_new"`
-		}
-		if err := json.Unmarshal(rec.Body.Bytes(), &rows); err != nil || len(rows) != 2 {
-			t.Fatalf("%s: %v: %s", name, err, rec.Body)
-		}
-		if rows[0].Container.Name != "Nextcloud" || rows[0].TemplateNew != c.want || rows[1].TemplateNew {
-			t.Errorf("%s: rows = %+v, want the first marked %v", name, rows, c.want)
+		if got := listed(t, fakeTemplates{"Nextcloud": c.mine}, ca, "Nextcloud").TemplateNew; got != c.want {
+			t.Errorf("%s: marked = %v, want %v", name, got, c.want)
 		}
 	}
 }

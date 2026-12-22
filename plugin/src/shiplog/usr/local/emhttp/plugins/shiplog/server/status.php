@@ -16,7 +16,6 @@
  *                                                       -> another member's status and log
  *   GET  status.php?path=openrouter|openrouter-models   -> whether a key is saved, the model list
  *   GET  status.php?path=plugins                        -> the installed Unraid plugins (/api/plugins)
- *   GET  status.php?path=template&name=<container>      -> its template's links and what CA's newer one changed
  *   POST status.php  path=refresh|override|unmaintained-suppression|fortress/join|fortress/leave|
  *                    fortress/out|fortress/rejoin|notify|notify/test,
  *                    method=POST|PUT|DELETE, data=<JSON body>
@@ -34,7 +33,7 @@ $reads  = ['page' => '/', 'logo' => '/logo.svg', 'overrides' => '/api/overrides'
            'fortress' => '/api/fortress', 'fortress-member' => '/api/fortress/members/',
            'notify-hub' => '/api/notify-hub', 'notify' => '/api/notify',
            'openrouter' => '/api/openrouter', 'openrouter-models' => '/api/openrouter/models',
-           'plugins' => '/api/plugins', 'template' => '/api/template/'];
+           'plugins' => '/api/plugins'];
 $writes = ['refresh' => ['POST'], 'override' => ['PUT', 'DELETE'],
            'unmaintained-suppression' => ['PUT', 'DELETE'], 'fortress/join' => ['POST'],
            'fortress/leave' => ['POST'], 'fortress/out' => ['POST'], 'fortress/rejoin' => ['POST'],
@@ -78,12 +77,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $deny(400);
         }
         $url = $reads[$path];
-        if ($path === 'template') {
-            if (!isset($_GET['name'])) {
-                $deny(400);
-            }
-            $url .= rawurlencode(preg_replace('/[^A-Za-z0-9_.\-]/', '', (string) $_GET['name']));
-        }
         if ($path === 'fortress-member') {
             $member = isset($_GET['member']) ? preg_replace('/[^a-z0-9-]/', '', $_GET['member']) : '';
             if ($member === '') {
@@ -157,4 +150,15 @@ if ($resp === false || $code === 0) {
 }
 http_response_code($code);
 header('Content-Type: ' . ($type !== '' ? $type : 'application/json'));
+if ($url === '/api/containers' && $code === 200) {
+    // Open tabs ask for the list again and again, and it can run to a megabyte.
+    $etag = md5($resp);
+    header('Cache-Control: private, no-cache');
+    header('ETag: "' . $etag . '"');
+    if (isset($_SERVER['HTTP_IF_NONE_MATCH']) && strpos($_SERVER['HTTP_IF_NONE_MATCH'], $etag) !== false) {
+        http_response_code(304);
+        exit;
+    }
+    ob_start('ob_gzhandler');
+}
 echo $resp;
