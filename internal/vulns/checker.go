@@ -205,8 +205,7 @@ func (k *Checker) lookup(ctx context.Context, key, scope string, pkgs []Package)
 func withoutKernel(pkgs []Package) []Package {
 	out := make([]Package, 0, len(pkgs))
 	for _, p := range pkgs {
-		deb := strings.HasPrefix(p.Ecosystem, "Debian:") || strings.HasPrefix(p.Ecosystem, "Ubuntu:")
-		if deb && p.Name == "linux" {
+		if p.isDeb() && p.Name == "linux" {
 			continue
 		}
 		out = append(out, p)
@@ -214,9 +213,14 @@ func withoutKernel(pkgs []Package) []Package {
 	return out
 }
 
+// listFormat goes up whenever parseSPDX reads a document differently, so a
+// list from before is fetched again.
+const listFormat = 1
+
 // imageList is what the disk keeps per image digest. An image's SBOM never
 // changes, so neither a list nor its absence is asked for twice.
 type imageList struct {
+	Format   int       `json:"format"`
 	Found    bool      `json:"found"`
 	Packages []Package `json:"packages,omitempty"`
 }
@@ -229,7 +233,7 @@ func (k *Checker) imagePackages(ctx context.Context, c model.Container, digest s
 		file = filepath.Join(k.dir, strings.Replace(digest, ":", "-", 1)+".json")
 		if b, err := os.ReadFile(file); err == nil {
 			var l imageList
-			if json.Unmarshal(b, &l) == nil {
+			if json.Unmarshal(b, &l) == nil && l.Format == listFormat {
 				return l.Packages, l.Found
 			}
 		}
@@ -239,7 +243,7 @@ func (k *Checker) imagePackages(ctx context.Context, c model.Container, digest s
 		log.Printf("shiplog: no package list for an image of %s from the registry: %v", c.Name, err)
 		return nil, false
 	}
-	l := imageList{Found: found}
+	l := imageList{Format: listFormat, Found: found}
 	if found {
 		pkgs, perr := parseSPDX(doc)
 		if perr != nil {

@@ -22,6 +22,10 @@ type Package struct {
 	Version   string `json:"v"`
 }
 
+func (p Package) isDeb() bool {
+	return strings.HasPrefix(p.Ecosystem, "Debian:") || strings.HasPrefix(p.Ecosystem, "Ubuntu:")
+}
+
 // languageEcosystems maps a package URL type to the database's ecosystem.
 var languageEcosystems = map[string]string{
 	"npm":      "npm",
@@ -231,10 +235,17 @@ func parseApk(r io.Reader, eco string) []Package {
 	return l.pkgs
 }
 
+// distPackages is where Debian and Ubuntu install Python packages. pip writes
+// below /usr/local or into a virtual environment.
+var distPackages = regexp.MustCompile(`/usr/lib/python[\d.]*/dist-packages/`)
+
 // parseSPDX reads the SPDX document of an SBOM attestation, wrapped in its
-// in-toto statement or bare. Only the package URLs matter.
+// in-toto statement or bare. A Python package that came with a listed Debian
+// or Ubuntu package is left out: the distribution patches it without moving
+// its PyPI version, so only the distribution's own version tells what is fixed.
 func parseSPDX(data []byte) ([]Package, error) {
 	type spdxPackage struct {
+		SourceInfo   string `json:"sourceInfo"`
 		ExternalRefs []struct {
 			ReferenceType    string `json:"referenceType"`
 			ReferenceLocator string `json:"referenceLocator"`
@@ -253,18 +264,28 @@ func parseSPDX(data []byte) ([]Package, error) {
 	if doc.Predicate != nil {
 		pkgs = doc.Predicate.Packages
 	}
-	var l list
+	var all, own list
+	hasDeb := false
 	for _, p := range pkgs {
 		for _, ref := range p.ExternalRefs {
 			if ref.ReferenceType != "purl" {
 				continue
 			}
-			if pkg, ok := fromPURL(ref.ReferenceLocator); ok {
-				l.add(pkg)
+			pkg, ok := fromPURL(ref.ReferenceLocator)
+			if !ok {
+				continue
+			}
+			all.add(pkg)
+			hasDeb = hasDeb || pkg.isDeb()
+			if pkg.Ecosystem != "PyPI" || !distPackages.MatchString(p.SourceInfo) {
+				own.add(pkg)
 			}
 		}
 	}
-	return l.pkgs, nil
+	if hasDeb {
+		return own.pkgs, nil
+	}
+	return all.pkgs, nil
 }
 
 // list keeps packages in the order they came, each once.

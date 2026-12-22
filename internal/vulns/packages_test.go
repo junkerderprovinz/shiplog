@@ -147,3 +147,29 @@ func TestABareDocumentReadsLikeAnAttestation(t *testing.T) {
 		t.Errorf("parseSPDX = %+v, %v", got, err)
 	}
 }
+
+func TestAPythonPackageTheDistributionShipsCountsOnlyUnderIt(t *testing.T) {
+	entry := func(purl, from string) string {
+		return `{"sourceInfo":"acquired package info from ` + from + `","externalRefs":[{"referenceType":"purl","referenceLocator":"` + purl + `"}]}`
+	}
+	const installed = "installed python package manifest file: "
+	deb := entry("pkg:deb/ubuntu/python3-jwt@2.10.1-4ubuntu1.5?distro=ubuntu-26.04&upstream=pyjwt", "DPKG DB: /var/lib/dpkg/status")
+	debWithoutRelease := entry("pkg:deb/ubuntu/python3-jwt@2.10.1-4ubuntu1.5?distro=ubuntu&upstream=pyjwt", "DPKG DB: /var/lib/dpkg/status")
+	shipped := entry("pkg:pypi/pyjwt@2.10.1", installed+"/usr/lib/python3/dist-packages/pyjwt-2.10.1.dist-info/METADATA")
+	byPip := entry("pkg:pypi/pyjwt@2.9.0", installed+"/usr/local/lib/python3.14/dist-packages/pyjwt-2.9.0.dist-info/METADATA")
+	jwt := Package{"Ubuntu:26.04:LTS", "pyjwt", "2.10.1-4ubuntu1.5"}
+	cases := map[string]struct {
+		packages []string
+		want     []Package
+	}{
+		"shipped by the distribution":        {[]string{shipped, deb}, []Package{jwt}},
+		"installed with pip":                 {[]string{byPip, deb}, []Package{{"PyPI", "pyjwt", "2.9.0"}, jwt}},
+		"a distribution without its release": {[]string{shipped, debWithoutRelease}, []Package{{"PyPI", "pyjwt", "2.10.1"}}},
+	}
+	for name, c := range cases {
+		got, err := parseSPDX([]byte(`{"packages":[` + strings.Join(c.packages, ",") + `]}`))
+		if err != nil || !reflect.DeepEqual(got, c.want) {
+			t.Errorf("%s: parseSPDX = %+v, %v\nwant %+v", name, got, err, c.want)
+		}
+	}
+}

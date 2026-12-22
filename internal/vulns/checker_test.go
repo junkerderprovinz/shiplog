@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"path/filepath"
 	"strings"
 	"sync"
 	"testing"
@@ -241,6 +242,20 @@ func TestAnImageListIsFetchedOncePerDigest(t *testing.T) {
 	New(dir, db, reg, &fakeContainers{}).Check(context.Background(), c, newSBOM)
 	if reg.calls[oldSBOM] != 1 || reg.calls[newSBOM] != 1 {
 		t.Errorf("registry calls = %v, want one per digest", reg.calls)
+	}
+}
+
+func TestAnImageListOfAnotherFormatIsFetchedAgain(t *testing.T) {
+	reg := registryWithBoth()
+	dir := t.TempDir()
+	old := []byte(`{"found":true,"packages":[{"e":"PyPI","n":"pyjwt","v":"2.10.1"}]}`)
+	if err := writeFile(filepath.Join(dir, "images", strings.Replace(oldSBOM, ":", "-", 1)+".json"), old); err != nil {
+		t.Fatal(err)
+	}
+	c := model.Container{ID: "c1", Repo: "docker.io/library/app", Digest: oldSBOM}
+	v := New(dir, vulnDB(t), reg, &fakeContainers{}).Check(context.Background(), c, "")
+	if reg.calls[oldSBOM] != 1 || v.Critical != 2 {
+		t.Errorf("fetched %d times with %d critical, want the list read again with 2", reg.calls[oldSBOM], v.Critical)
 	}
 }
 
