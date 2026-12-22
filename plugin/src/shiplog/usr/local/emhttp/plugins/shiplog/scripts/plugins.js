@@ -130,9 +130,9 @@
       : `<div class="sl-sec"><div class="sl-none" style="color:var(--sl-dim2)">${esc(T("plgNoNotes"))}</div></div>`;
     return `
       <div class="sl-bh">
-        <span class="sl-ver">${ver}</span>
+        <span class="sl-bh-left"><span class="sl-ver">${ver}</span>
         <span class="sl-pill sl-${dot(p)}"><span class="sl-dot"></span>${esc(stateLabel(p))}</span>
-        ${caPill(p)}
+        ${caPill(p)}</span>
         <span class="sl-jump" title="${esc(p.name)}">${esc(p.name)}</span>
         <span class="sl-bh-right">${update}${support}<span class="sl-x" role="button" tabindex="0" aria-label="${esc(T("close"))}" title="${esc(T("close"))}">${G.Close || "×"}</span></span>
       </div>

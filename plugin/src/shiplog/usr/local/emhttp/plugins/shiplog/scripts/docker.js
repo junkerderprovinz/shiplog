@@ -766,10 +766,10 @@
     const dotOrWarn = rc === "crit" ? WARN_G : '<span class="sl-dot"></span>';
     return `
       <div class="sl-bh">
-        <span class="sl-ver">${verHdr}</span>
+        <span class="sl-bh-left"><span class="sl-ver">${verHdr}</span>
         <span class="sl-pill sl-${rc}">${dotOrWarn}${pillTxt}</span>
         ${st.unmaintained ? `<span class="sl-pill sl-unmaint" title="${esc(st.unmaintained_reason || T("unmaintained"))}">${WARN_G}${esc(T("unmaintained"))}</span>` : ""}
-        ${!st.unmaintained && st.ca_deprecated ? `<span class="sl-pill sl-dep" title="${esc(st.ca_deprecated_note || T("deprecated"))}">${WARN_G}${esc(T("deprecated"))}</span>` : ""}
+        ${!st.unmaintained && st.ca_deprecated ? `<span class="sl-pill sl-dep" title="${esc(st.ca_deprecated_note || T("deprecated"))}">${WARN_G}${esc(T("deprecated"))}</span>` : ""}</span>
         ${autoHTML(st)}
         <span class="sl-jump" title="${esc(jump)}">${esc(jump)}</span>
         <span class="sl-bh-right">${upd ? `<a class="sl-upd" href="#" title="${esc(T("updateHint"))}">${labelled(G.Sync, T("updateNow"))}</a>` : ""}${tpl}${gh}<span class="sl-x" role="button" tabindex="0" aria-label="${esc(T("close"))}" title="${esc(T("close"))}">${G.Close}</span></span>

@@ -317,10 +317,17 @@ func TestTheWindowHeaderHoldsTheSwitchesAndTheTemplateButtons(t *testing.T) {
 	css := read(t, filepath.Join("styles", "docker.css"))
 	for name, rule := range map[string]string{
 		"the buttons do not wrap":           `\.sl-bubble \.sl-bh-right\{[^}]*flex-wrap:wrap`,
+		"the switch does not sit right":     `\.sl-bubble \.sl-bh\{[^}]*justify-content:flex-end`,
+		"the version leaves the left edge":  `\.sl-bubble \.sl-bh-left\{[^}]*margin-right:auto`,
 		"the close button leaves its place": `\.sl-bubble \.sl-bh \.sl-x\{[^}]*position:absolute`,
 	} {
 		if !regexp.MustCompile(rule).MatchString(css) {
 			t.Error(name)
+		}
+	}
+	for _, script := range []string{"docker.js", "plugins.js"} {
+		if !strings.Contains(read(t, filepath.Join("scripts", script)), `<span class="sl-bh-left"><span class="sl-ver">`) {
+			t.Errorf("%s does not keep the version and its pills together on the left", script)
 		}
 	}
 	page := read(t, "shiplog.Docker.page")
