@@ -63,6 +63,8 @@
   "d_tplLead": "CA:n mallissa on nyt eri asetukset kuin kopiossasi. Mikään ei muutu itsestään: muokkaa konttia Unraidissa ottaaksesi ne käyttöön.",
   "d_tplAdded": "Uutta mallissa",
   "d_tplGone": "Vain kopiossasi",
+  "d_tplSame": "Mallissasi on samat asetukset kuin CA:n mallissa.",
+  "d_tplNone": "CA:ssa ei ole mitään, mihin malliasi voisi verrata.",
   "d_tpl": "Malli",
   "d_tplView": "Näytä",
   "d_tplHistory": "Historia",

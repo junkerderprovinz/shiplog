@@ -63,6 +63,8 @@
   "d_tplLead": "O modelo no CA agora tem outras opções além da sua cópia. Nada muda sozinho: edite o contêiner no Unraid para adotá-las.",
   "d_tplAdded": "Novo no modelo",
   "d_tplGone": "Só na sua cópia",
+  "d_tplSame": "Seu modelo tem as mesmas opções que o do CA.",
+  "d_tplNone": "No CA não há nada com que comparar o seu modelo.",
   "d_tpl": "Modelo",
   "d_tplView": "Ver",
   "d_tplHistory": "Histórico",

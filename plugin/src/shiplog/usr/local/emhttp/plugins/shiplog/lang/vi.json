@@ -63,6 +63,8 @@
   "d_tplLead": "Mẫu trong CA giờ có tùy chọn khác với bản của bạn. Không có gì tự thay đổi: hãy sửa container trong Unraid để nhận chúng.",
   "d_tplAdded": "Mới trong mẫu",
   "d_tplGone": "Chỉ có trong bản của bạn",
+  "d_tplSame": "Mẫu của bạn có cùng tùy chọn với mẫu trong CA.",
+  "d_tplNone": "CA không có gì để so sánh với mẫu của bạn.",
   "d_tpl": "Mẫu",
   "d_tplView": "Xem",
   "d_tplHistory": "Lịch sử",

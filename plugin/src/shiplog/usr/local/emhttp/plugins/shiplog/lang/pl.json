@@ -63,6 +63,8 @@
   "d_tplLead": "Szablon w CA ma teraz inne opcje niż twoja kopia. Nic nie zmienia się samo: edytuj kontener w Unraid, aby je przejąć.",
   "d_tplAdded": "Nowe w szablonie",
   "d_tplGone": "Tylko w twojej kopii",
+  "d_tplSame": "Twój szablon ma te same opcje co szablon w CA.",
+  "d_tplNone": "W CA nie ma niczego, z czym można porównać twój szablon.",
   "d_tpl": "Szablon",
   "d_tplView": "Zobacz",
   "d_tplHistory": "Historia",

@@ -63,6 +63,8 @@
   "d_tplLead": "A CA sablonja most más beállításokat kínál, mint a másolatod. Magától semmi sem változik: szerkeszd a konténert az Unraidben, hogy átvedd őket.",
   "d_tplAdded": "Új a sablonban",
   "d_tplGone": "Csak a másolatodban",
+  "d_tplSame": "A sablonodban ugyanazok a beállítások vannak, mint a CA sablonjában.",
+  "d_tplNone": "A CA-ban nincs mihez hasonlítani a sablonodat.",
   "d_tpl": "Sablon",
   "d_tplView": "Megtekintés",
   "d_tplHistory": "Előzmények",

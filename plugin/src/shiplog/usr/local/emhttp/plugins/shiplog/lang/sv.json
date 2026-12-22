@@ -63,6 +63,8 @@
   "d_tplLead": "Mallen i CA har nu andra inställningar än din kopia. Inget ändras av sig självt: redigera containern i Unraid för att ta in dem.",
   "d_tplAdded": "Nytt i mallen",
   "d_tplGone": "Bara i din kopia",
+  "d_tplSame": "Din mall har samma inställningar som den i CA.",
+  "d_tplNone": "I CA finns inget att jämföra din mall med.",
   "d_tpl": "Mall",
   "d_tplView": "Visa",
   "d_tplHistory": "Historik",

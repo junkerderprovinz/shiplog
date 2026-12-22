@@ -63,6 +63,8 @@
   "d_tplLead": "Šablona v CA má teď jiné volby než tvoje kopie. Samo se nic nezmění: uprav kontejner v Unraidu, abys je převzal.",
   "d_tplAdded": "Nové v šabloně",
   "d_tplGone": "Jen v tvé kopii",
+  "d_tplSame": "Tvoje šablona má stejné volby jako ta v CA.",
+  "d_tplNone": "V CA není nic, s čím by se tvoje šablona dala porovnat.",
   "d_tpl": "Šablona",
   "d_tplView": "Zobrazit",
   "d_tplHistory": "Historie",

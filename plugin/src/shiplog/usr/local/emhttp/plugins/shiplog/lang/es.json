@@ -63,6 +63,8 @@
   "d_tplLead": "La plantilla de CA tiene ahora otras opciones que tu copia. Nada cambia por sí solo: edita el contenedor en Unraid para adoptarlas.",
   "d_tplAdded": "Nuevo en la plantilla",
   "d_tplGone": "Solo en tu copia",
+  "d_tplSame": "Tu plantilla tiene las mismas opciones que la de CA.",
+  "d_tplNone": "En CA no hay nada con lo que comparar tu plantilla.",
   "d_tpl": "Plantilla",
   "d_tplView": "Ver",
   "d_tplHistory": "Historial",

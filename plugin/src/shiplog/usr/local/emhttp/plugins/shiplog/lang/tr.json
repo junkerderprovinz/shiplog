@@ -63,6 +63,8 @@
   "d_tplLead": "CA'daki şablonda artık kopyandan farklı seçenekler var. Hiçbir şey kendiliğinden değişmez: bunları almak için konteyneri Unraid'de düzenle.",
   "d_tplAdded": "Şablonda yeni",
   "d_tplGone": "Yalnızca kopyanda",
+  "d_tplSame": "Şablonundaki seçenekler CA'daki şablonla aynı.",
+  "d_tplNone": "CA'da şablonunla karşılaştırılacak bir şey yok.",
   "d_tpl": "Şablon",
   "d_tplView": "Görüntüle",
   "d_tplHistory": "Geçmiş",

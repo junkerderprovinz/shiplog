@@ -63,6 +63,8 @@
   "d_tplLead": "De template in CA heeft nu andere opties dan jouw kopie. Er verandert niets vanzelf: bewerk de container in Unraid om ze over te nemen.",
   "d_tplAdded": "Nieuw in de template",
   "d_tplGone": "Alleen in jouw kopie",
+  "d_tplSame": "Jouw template heeft dezelfde opties als die in CA.",
+  "d_tplNone": "In CA is er niets om jouw template mee te vergelijken.",
   "d_tpl": "Template",
   "d_tplView": "Bekijken",
   "d_tplHistory": "Geschiedenis",

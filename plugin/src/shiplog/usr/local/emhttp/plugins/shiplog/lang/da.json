@@ -63,6 +63,8 @@
   "d_tplLead": "Skabelonen i CA har nu andre indstillinger end din kopi. Intet ændrer sig af sig selv: rediger containeren i Unraid for at tage dem med.",
   "d_tplAdded": "Nyt i skabelonen",
   "d_tplGone": "Kun i din kopi",
+  "d_tplSame": "Din skabelon har de samme indstillinger som den i CA.",
+  "d_tplNone": "I CA er der ikke noget at sammenligne din skabelon med.",
   "d_tpl": "Skabelon",
   "d_tplView": "Vis",
   "d_tplHistory": "Historik",

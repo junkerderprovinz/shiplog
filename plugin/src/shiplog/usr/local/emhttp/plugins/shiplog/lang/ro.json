@@ -63,6 +63,8 @@
   "d_tplLead": "Șablonul din CA are acum alte opțiuni decât copia ta. Nimic nu se schimbă singur: editează containerul în Unraid ca să le preiei.",
   "d_tplAdded": "Nou în șablon",
   "d_tplGone": "Doar în copia ta",
+  "d_tplSame": "Șablonul tău are aceleași opțiuni ca cel din CA.",
+  "d_tplNone": "În CA nu există nimic cu care să fie comparat șablonul tău.",
   "d_tpl": "Șablon",
   "d_tplView": "Vezi",
   "d_tplHistory": "Istoric",

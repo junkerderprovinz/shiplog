@@ -63,6 +63,8 @@
   "d_tplLead": "Malen i CA har nå andre innstillinger enn kopien din. Ingenting endrer seg av seg selv: rediger containeren i Unraid for å ta dem i bruk.",
   "d_tplAdded": "Nytt i malen",
   "d_tplGone": "Bare i kopien din",
+  "d_tplSame": "Malen din har de samme innstillingene som den i CA.",
+  "d_tplNone": "I CA er det ingenting å sammenligne malen din med.",
   "d_tpl": "Mal",
   "d_tplView": "Vis",
   "d_tplHistory": "Historikk",
