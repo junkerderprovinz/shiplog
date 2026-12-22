@@ -35,6 +35,19 @@ known vulnerabilities. Optional AI summaries (Ollama, llama-swap or OpenRouter),
 Unraid, Discord, Matrix and more, and an auto-update that backs up first when
 your fortress has a backup app.
 
+### 1.7.3
+A container's window always tells you how its template compares with the one in Community Applications, and templates from repositories that renamed their branch, such as LinuxServer's, are compared too.
+
+⚡ **Improved**
+- **The window always shows the result of the template comparison.** When your template has the same options as the one in Community Applications, a line under the header says so. It also tells you when Community Applications has nothing to compare it with. Before, you only saw something when the options differed. Thanks to @Revan335 for asking ([#185](https://github.com/junkerderprovinz/shiplog/issues/185)).
+
+🐛 **Fixed**
+- **Templates are compared after their repository renamed its branch.** LinuxServer, for example, moved from master to main. ShipLog didn't find those templates in Community Applications and skipped the comparison.
+- **Template and History open the right page for older installs with a broken address.** Community Applications once saved a path from its own server in some templates. ShipLog finds the file behind it, so both links work and the comparison runs.
+
+🌐 **Translations**
+- The new lines are in all 26 languages.
+
 ### 1.7.2
 A container's window links its Community Applications template and the template's history, the auto-update switch moves into the window's header, and Python packages that Debian or Ubuntu has already patched stop showing up as vulnerable.
 
