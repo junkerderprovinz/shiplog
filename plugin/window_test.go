@@ -449,7 +449,7 @@ func TestTheContainerWindowNamesANewerTemplate(t *testing.T) {
 		t.Error("shiplog.Docker.page does not load template-drift.js before docker.js")
 	}
 	js := read(t, filepath.Join("scripts", "docker.js"))
-	for _, want := range []string{`"?path=template&name=" + encodeURIComponent(`, "window.ShipLogTemplateDrift.html(", "window.ShipLogTemplateDrift.links(", "res.status !== 200"} {
+	for _, want := range []string{`"?path=template&name=" + encodeURIComponent(`, "window.ShipLogTemplateDrift.html(", "window.ShipLogTemplateDrift.bar(", "window.ShipLogTemplateDrift.show(", "res.status !== 200"} {
 		if !strings.Contains(js, want) {
 			t.Errorf("docker.js lacks %s", want)
 		}

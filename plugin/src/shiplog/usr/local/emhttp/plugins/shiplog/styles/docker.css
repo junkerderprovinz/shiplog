@@ -326,6 +326,7 @@ html.tt-popups-on .sl-bubble .sl-aubar{border-bottom:none;background:var(--sl-ca
 /* The links to the container's template and its history. */
 .sl-bubble .sl-tplbar{display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap;padding:9px 16px;
   border-bottom:1px solid var(--sl-line)}
+.sl-bubble .sl-tplbar[hidden]{display:none}
 .sl-bubble .sl-tplbar-name{flex:1 1 auto;color:var(--sl-txt);font-size:13px;font-weight:600}
 html.tt-popups-on .sl-bubble .sl-tplbar{border-bottom:none;background:var(--sl-card);margin:10px 16px 0;padding:9px 14px;
   border-radius:10px;box-shadow:var(--tt-elev-1,0 1px 4px rgba(0,0,0,.35))}

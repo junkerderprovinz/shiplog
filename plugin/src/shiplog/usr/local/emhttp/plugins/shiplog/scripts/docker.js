@@ -776,7 +776,7 @@
       ${!st.unmaintained && st.ca_deprecated ? `<div class="sl-unmaint-note sl-dep-note"><h4>${WARN_G}${esc(T("deprecated"))}</h4>${esc(st.ca_deprecated_note || T("deprecated"))}</div>` : ""}
       ${nv ? `<div class="sl-unmaint-note sl-newer-note"><h4>${esc(T("pinned"))}</h4><div>${esc(fillV(T("newerNote"), nv))}</div><div class="sl-newer-why">${esc(fillV(T("newerWhy"), cur))}</div></div>` : ""}
       ${unraidStale(st) ? `<div class="sl-unmaint-note sl-newer-note sl-stale-note">${esc(T("unraidStale").replace("%d", () => fmtStamp(st.checked_at)))}</div>` : ""}
-      ${vulnRaisedHTML(st)}${guardHTML(st)}${autoHTML(st)}${vulnHTML(st)}${summary}${raw}
+      ${window.ShipLogTemplateDrift ? window.ShipLogTemplateDrift.bar(T, ghLink) : ""}${vulnRaisedHTML(st)}${guardHTML(st)}${autoHTML(st)}${vulnHTML(st)}${summary}${raw}
       ${src ? `<div class="sl-bf"><span>${src}</span></div>` : ""}`;
   }
 
@@ -1044,11 +1044,10 @@
       const res = await fetch(PROXY + "?path=template&name=" + encodeURIComponent(name), { headers: { Accept: "application/json" } });
       if (res.status !== 200 || open !== b) return;
       const d = await res.json();
-      const head = b.querySelector(".sl-bh");
-      if (!head || open !== b) return;
-      head.insertAdjacentHTML("afterend", window.ShipLogTemplateDrift.html(d, T) + window.ShipLogTemplateDrift.links(d, T, ghLink));
+      if (open !== b) return;
       const bar = b.querySelector(".sl-tplbar");
-      if (bar) { tintButtons(b); holdBubble(bar); }
+      bar.insertAdjacentHTML("beforebegin", window.ShipLogTemplateDrift.html(d, T));
+      window.ShipLogTemplateDrift.show(bar, d);
     } catch (e) {}
   }
 

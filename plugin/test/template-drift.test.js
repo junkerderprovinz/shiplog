@@ -48,18 +48,26 @@ test('an option named after its target shows the target once', () => {
 
 const button = (url, words, title) => `<a href="${url}" title="${title}">${words}</a>`;
 
-test('the template row links the file and its history', () => {
-  const html = drift.links({ view: 'https://github.com/a/b/blob/main/c.xml', history: 'https://github.com/a/b/commits/main/c.xml' }, T, button);
-  assert.match(html, /Template<.*blob\/main\/c\.xml" title="Template: View">View<.*commits\/main\/c\.xml" title="Template: History">History</s);
+function row() {
+  const links = ['view', 'history'].map((name) => ({ name, href: '', remove() { this.gone = true; } }));
+  return { hidden: true, links, querySelectorAll: () => links };
+}
+
+test('the template row waits hidden with a button for the file and one for its history', () => {
+  const html = drift.bar(T, button);
+  assert.match(html, /<div class="sl-tplbar" hidden>.*Template<.*title="Template: View">View<.*title="Template: History">History</s);
 });
 
-test('a template without a known history links the file alone', () => {
-  const html = drift.links({ view: 'https://example.org/c.xml' }, T, button);
-  assert.match(html, />View</);
-  assert.doesNotMatch(html, /History/);
+test('the template row opens with the addresses of the file and its history', () => {
+  const r = row();
+  drift.show(r, { view: 'https://github.com/a/b/blob/main/c.xml', history: 'https://github.com/a/b/commits/main/c.xml' });
+  assert.equal(r.hidden, false);
+  assert.deepEqual(r.links.map((l) => l.href), ['https://github.com/a/b/blob/main/c.xml', 'https://github.com/a/b/commits/main/c.xml']);
 });
 
-test('a template without an address gives no row', () => {
-  assert.equal(drift.links(null, T, button), '');
-  assert.equal(drift.links({ added: [] }, T, button), '');
+test('a template without a known history keeps the button for the file alone', () => {
+  const r = row();
+  drift.show(r, { view: 'https://example.org/c.xml' });
+  assert.equal(r.hidden, false);
+  assert.equal(r.links[1].gone, true);
 });
