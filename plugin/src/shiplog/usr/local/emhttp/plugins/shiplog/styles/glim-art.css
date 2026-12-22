@@ -48,11 +48,12 @@ html {
 /* The palette: the accent and its shade, the stone for bodies, the ground for
    an opening, the muted text for small details, the text colour for the
    brightest marks, and the settled green. The stone takes a share of the text
-   colour, so a body stands clear of the card it sits on in every mode, and on
-   a light ramp its shade leans toward the text, since a shade toward the white
-   ground would turn lighter than the lit half. On OLED black the shade keeps
-   more of the stone, so the body does not drop into the ground. Shades are their colour mixed toward
-   black, the stone's toward the ground, since black on a light ramp turns a
+   colour, so a body stands clear of the card it sits on in every mode, and so
+   does the ground on a light ramp, where both lie near the card. There the
+   stone's shade leans toward the text, since a shade toward the white ground
+   would turn lighter than the lit half. On OLED black the shade keeps more of
+   the stone, so the body does not drop into the ground. Shades are their colour
+   mixed toward black, the stone's toward the ground, since black on a light ramp turns a
    stripe into a heavy band. */
 .glim-art {
   --art-accent: #f5bd1f;
@@ -64,7 +65,8 @@ html {
 }
 html:is(.Theme--white, .Theme--azure) .glim-art {
   --art-accent: #e0a70a;
-  --art-stone: color-mix(in srgb, var(--text-color, #1c1b1b) 20%, var(--art-deep));
+  --art-deep: color-mix(in srgb, var(--text-color, #1c1b1b) 12%, var(--background-color, #f2f2f2));
+  --art-stone: color-mix(in srgb, var(--text-color, #1c1b1b) 28%, var(--art-deep));
   --art-ok: #24a148;
 }
 html.tt-popups-on .glim-art {
@@ -76,7 +78,8 @@ html.tt-popups-on .glim-art {
   --art-ok: var(--tt-ok, #78d694);
 }
 html.tt-popups-on:is(.Theme--white, .Theme--azure) .glim-art {
-  --art-stone: color-mix(in oklab, var(--tt-surface-3, #e0e0e0), var(--tt-text, #161616) 22%);
+  --art-deep: color-mix(in oklab, var(--tt-surface-base, #f4f4f4), var(--tt-text, #161616) 12%);
+  --art-stone: color-mix(in oklab, var(--tt-surface-3, #e0e0e0), var(--tt-text, #161616) 28%);
 }
 .glim-art {
   --art-on-ok: var(--art-cut);

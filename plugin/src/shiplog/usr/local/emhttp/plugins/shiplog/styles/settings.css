@@ -350,10 +350,13 @@ input[type="password"]::-ms-reveal, input[type="password"]::-ms-clear { display:
   html:not([data-tt-motion="off"]) #sl-cfg .sl-rbtn-unit:hover .sl-rbtn-sheen::after { animation: sl-rbtn-sheen .7s linear; }
 }
 
-/* The (i): a bare stroked glyph, never a filled badge. */
-.sl-info { display: inline-flex; flex: none; width: 15px; height: 15px; border-radius: 50%; color: inherit; opacity: .8; cursor: help; }
+/* The (i): its outline is this box, so it follows the theme's shape. */
+.sl-info { display: inline-flex; align-items: center; justify-content: center; flex: none; box-sizing: border-box; width: 15px; height: 15px; overflow: hidden; border-radius: calc(var(--tt-radius-control, 12px) / 2); color: inherit; opacity: .8; cursor: help; }
 .sl-info:hover { opacity: 1; }
-.sl-info svg { width: 15px; height: 15px; display: block; }
+.sl-info svg { width: 15px; height: 15px; flex: none; display: block; }
+.sl-info .glim-glyph-line, html[data-tt-glyphs="line"] .sl-info .glim-glyph-filled { display: none; }
+html[data-tt-glyphs="line"] .sl-info { border: 1.25px solid currentColor; }
+html[data-tt-glyphs="line"] .sl-info .glim-glyph-line { display: inline; }
 
 /* The bubble lives in <body>, outside .sl-cfg, so it names its colours itself. */
 .sl-bubble {

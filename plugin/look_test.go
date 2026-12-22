@@ -123,3 +123,32 @@ func TestAHintInACardIsANotice(t *testing.T) {
 		}
 	}
 }
+
+// TestTheInfoGlyphFollowsShapeAndGlyphStyle holds the three places that draw an
+// (i) to GlimStone's mark: a filled box with the letter cut out, a ring in the
+// line set, and an outline that takes the control radius.
+func TestTheInfoGlyphFollowsShapeAndGlyphStyle(t *testing.T) {
+	for _, c := range []struct{ script, css, sel string }{
+		{"shiplog.page", "styles/settings.css", ".sl-info"},
+		{"scripts/notify-card.js", "styles/notify-card.css", ".glim-nc-info"},
+		{"scripts/docker.js", "styles/docker.css", ".sl-bubble .sl-au-info"},
+	} {
+		src, css := read(t, c.script), read(t, c.css)
+		if strings.Contains(src, `<circle cx="8" cy="8" r="7"`) {
+			t.Errorf("%s draws the ring into its (i)", c.script)
+		}
+		for _, want := range []string{`<path class="glim-glyph-filled"`, `<g class="glim-glyph-line">`} {
+			if !strings.Contains(src, want) {
+				t.Errorf("%s: the (i) is missing %q", c.script, want)
+			}
+		}
+		rule := regexp.MustCompile(`(?m)^` + regexp.QuoteMeta(c.sel) + ` ?\{([^}]*)\}`).FindString(css)
+		if !regexp.MustCompile(`border-radius: ?calc\(var\(--tt-radius-control, ?12px\) / 2\)`).MatchString(rule) {
+			t.Errorf("%s: %s does not take the control radius: %q", c.css, c.sel, rule)
+		}
+		line := `html[data-tt-glyphs="line"] ` + c.sel
+		if !strings.Contains(css, line+" .glim-glyph-filled") || !regexp.MustCompile(regexp.QuoteMeta(line)+` ?\{ ?border: ?1.25px solid`).MatchString(css) {
+			t.Errorf("%s: the line set does not turn %s into a ring", c.css, c.sel)
+		}
+	}
+}

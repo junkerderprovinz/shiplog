@@ -129,3 +129,18 @@ func TestEveryMotionLevelAnswersEveryPictureDial(t *testing.T) {
 		t.Error("a rule names a lively level")
 	}
 }
+
+// TestThePicturesStandOffALightCard keeps GlimStone's shares of the text colour
+// in the light pictures: 28% in a body and 12% in an opening.
+func TestThePicturesStandOffALightCard(t *testing.T) {
+	css := read(t, "styles/glim-art.css")
+	for _, sel := range []string{"html:is(.Theme--white, .Theme--azure) .glim-art {", "html.tt-popups-on:is(.Theme--white, .Theme--azure) .glim-art {"} {
+		rule := css[strings.Index(css, sel):]
+		rule = rule[:strings.Index(rule, "}")]
+		for role, share := range map[string]string{"stone": "28%", "deep": "12%"} {
+			if !regexp.MustCompile(`--art-` + role + `: color-mix\([^;]*var\(--(tt-)?text(-color)?, #[0-9a-f]{6}\) ` + share).MatchString(rule) {
+				t.Errorf("%s --art-%s does not take %s of the text colour", sel, role, share)
+			}
+		}
+	}
+}

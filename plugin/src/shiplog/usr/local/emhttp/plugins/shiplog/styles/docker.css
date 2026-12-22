@@ -315,9 +315,12 @@ html.tt-popups-on .sl-bubble .sl-bf{margin-top:8px}
 .sl-bubble .sl-au-cb:checked + .sl-au-track::after{transform:translateX(16px);background:var(--tt-accent-fg,#fff)}
 .sl-bubble .sl-au-cb:focus-visible + .sl-au-track{box-shadow:0 0 0 var(--tt-focus-ring-width,2px) var(--tt-accent-ink,#ff8c2f)}
 .sl-bubble .sl-au-cb:disabled + .sl-au-track{opacity:.6}
-.sl-bubble .sl-au-info{display:inline-flex;color:var(--sl-dim2);opacity:.7;cursor:help;outline:none}
+.sl-bubble .sl-au-info{display:inline-flex;align-items:center;justify-content:center;flex:none;box-sizing:border-box;width:15px;height:15px;overflow:hidden;border-radius:calc(var(--tt-radius-control,12px) / 2);color:var(--sl-dim2);opacity:.7;cursor:help;outline:none}
 .sl-bubble .sl-au-info:hover,.sl-bubble .sl-au-info:focus{opacity:1;color:var(--sl-dim)}
-.sl-bubble .sl-au-info .sl-ico{width:15px;height:15px}
+.sl-bubble .sl-au-info .sl-ico{width:15px;height:15px;flex:none}
+.sl-bubble .sl-au-info .glim-glyph-line,html[data-tt-glyphs="line"] .sl-bubble .sl-au-info .glim-glyph-filled{display:none}
+html[data-tt-glyphs="line"] .sl-bubble .sl-au-info{border:1.25px solid currentColor}
+html[data-tt-glyphs="line"] .sl-bubble .sl-au-info .glim-glyph-line{display:inline}
 .sl-bubble .sl-au-state{order:10;flex:1 0 100%;text-align:right;color:var(--sl-dim);font-size:12px;line-height:1.4}
 .sl-bubble .sl-au-state:empty{margin-top:-6px}
 .sl-bubble .sl-aubar[data-au="error"] .sl-au-state{color:#e5645f}

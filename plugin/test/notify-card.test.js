@@ -625,14 +625,14 @@ test('the window buttons wear their glyphs before their words', async () => {
   for (const b of p.win().byClass('glim-nc-win-btn')) assert.match(b.children[0].html, /^<svg viewBox=/, b.textContent);
 });
 
-test("the (i) is GlimStone's stroked glyph with its words for the one bubble", async () => {
+test("the (i) is GlimStone's mark with its words for the one bubble", async () => {
   const p = mounted([{ id: 'unraid', kind: 'unraid', enabled: true, on: 'always' }]);
   await settle();
   const i = p.el.byClass('glim-nc-info')[0];
   assert.equal(i.attrs['data-tip'], en.nc_unraid_hint);
   assert.equal(i.attrs['aria-label'], en.nc_unraid_hint);
   assert.equal(i.attrs.tabindex, '0');
-  assert.match(i.html, /<circle cx="8" cy="8" r="7" stroke="currentColor"/);
+  assert.match(i.html, /<path class="glim-glyph-filled" fill="currentColor"/);
   const css = fs.readFileSync(path.join(PLUGIN, 'styles', 'notify-card.css'), 'utf8');
   assert.doesNotMatch(css, /glim-nc-info[^{]*::after/, 'no bubble of its own beside the shared one');
 });
@@ -654,7 +654,9 @@ test('a lit tile takes its brand colour before the accent, and nothing draws a l
   const layer = css.slice(css.indexOf('@layer glim-notify-card'));
   assert.match(layer, /button\.glim-nc-tile \{\s*background-color: var\(--nc-lit\) !important/);
   for (const file of ['notify-card.css']) {
-    const sheet = fs.readFileSync(path.join(PLUGIN, 'styles', file), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+    const sheet = fs.readFileSync(path.join(PLUGIN, 'styles', file), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
+      // The ring of the line set belongs to the (i) glyph, not to a surface.
+      .replace('html[data-tt-glyphs="line"] .glim-nc-info { border: 1.25px solid currentColor; }', '');
     assert.doesNotMatch(sheet, /(^|[;{\s])border(-(top|bottom|left|right|block|inline)(-(start|end))?)?:\s*\d[^;]*solid/m, file);
   }
 });
