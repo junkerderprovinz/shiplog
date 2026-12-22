@@ -666,7 +666,6 @@
   }
 
   let open = null;
-  const SZ_KEY = "shiplog.bubbleSize";
   function close() {
     if (open) {
       if (open._ro) { try { open._ro.disconnect(); } catch (e) {} }
@@ -1069,13 +1068,7 @@
     if (isLightBg()) b.classList.add("sl-light");
     document.body.appendChild(b);
     b._backdrop = bd;
-    // The stored size is the border-box size, which round-trips only because
-    // .sl-bubble uses box-sizing:border-box; otherwise it would grow on every open.
-    try {
-      const s = JSON.parse(localStorage.getItem(SZ_KEY) || "null");
-      if (s && s.w) b.style.width = s.w + "px";
-      if (s && s.h) b.style.height = s.h + "px";
-    } catch (e) {}
+    try { b._ro = window.ShipLogWindowSize.hold(b, localStorage, ResizeObserver); } catch (e) {}
     tintButtons(b);
     holdBubble(b);
     // CSS centres the window, so `anchor` goes unused.
@@ -1095,13 +1088,6 @@
     wireAuto(b, st);
     wireWithoutBackup(b, st);
     showTemplateDrift(b, st);
-    try {
-      const ro = new ResizeObserver(() => {
-        try { localStorage.setItem(SZ_KEY, JSON.stringify({ w: b.offsetWidth, h: b.offsetHeight })); } catch (e) {}
-      });
-      ro.observe(b);
-      b._ro = ro;
-    } catch (e) {}
     open = b;
   }
 

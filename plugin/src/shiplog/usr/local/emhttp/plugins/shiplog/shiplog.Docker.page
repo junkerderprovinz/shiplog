@@ -34,4 +34,5 @@ $slGlyphs = array('Sync' => $slG['Sync'], 'ExternalLink' => $slG['ExternalLink']
 <link type="text/css" rel="stylesheet" href="<?autov('/plugins/shiplog/styles/docker.css')?>">
 <script>window.shiplogPrefs={confirmUpdate:<?=$slConfirm?'true':'false'?>,silentUpdate:<?=$slSilent?'true':'false'?>,lang:<?=json_encode($slLang)?>,autoUpdate:{enabled:<?=$slAuEn?'true':'false'?>,exclude:<?=json_encode($slAuExcl, JSON_UNESCAPED_UNICODE)?>,withoutBackup:<?=json_encode($slAuWob, JSON_UNESCAPED_UNICODE)?>}};window.shiplogI18n=<?=json_encode($slI18n, JSON_UNESCAPED_UNICODE)?>;window.shiplogGlyphs=<?=json_encode($slGlyphs, JSON_UNESCAPED_SLASHES)?>;</script>
 <script defer src="<?autov('/plugins/shiplog/scripts/template-drift.js')?>"></script>
+<script defer src="<?autov('/plugins/shiplog/scripts/window-size.js')?>"></script>
 <script defer src="<?autov('/plugins/shiplog/scripts/docker.js')?>"></script>

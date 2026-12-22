@@ -526,3 +526,24 @@ func TestTheContainerWindowNamesANewerTemplate(t *testing.T) {
 		t.Fatalf("node --test: %v\n%s", err, out)
 	}
 }
+
+func TestTheContainerWindowKeepsOnlyADraggedSize(t *testing.T) {
+	page := read(t, "shiplog.Docker.page")
+	modAt := strings.Index(page, `<script defer src="<?autov('/plugins/shiplog/scripts/window-size.js')?>"></script>`)
+	if modAt < 0 || modAt > strings.Index(page, "scripts/docker.js") {
+		t.Error("shiplog.Docker.page does not load window-size.js before docker.js")
+	}
+	if !strings.Contains(read(t, filepath.Join("scripts", "docker.js")), "window.ShipLogWindowSize.hold(b, localStorage, ResizeObserver)") {
+		t.Error("docker.js does not hold the window's size")
+	}
+	node, err := exec.LookPath("node")
+	if err != nil {
+		if os.Getenv("CI") != "" {
+			t.Fatal("node is not installed")
+		}
+		t.Skip("node is not installed")
+	}
+	if out, err := exec.Command(node, "--test", filepath.Join("test", "window-size.test.js")).CombinedOutput(); err != nil {
+		t.Fatalf("node --test: %v\n%s", err, out)
+	}
+}
