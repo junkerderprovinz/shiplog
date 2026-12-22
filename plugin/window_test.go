@@ -300,9 +300,40 @@ func TestTheWindowHeaderShowsTheWholeReason(t *testing.T) {
 	}
 }
 
+// TestTheWindowHeaderHoldsTheSwitchesAndTheTemplateButtons keeps the
+// auto-update switches and the template's buttons in the header, the buttons
+// next to the repository, and the close button in the corner when they wrap.
+func TestTheWindowHeaderHoldsTheSwitchesAndTheTemplateButtons(t *testing.T) {
+	js := read(t, filepath.Join("scripts", "docker.js"))
+	header := regexp.MustCompile(`(?s)<div class="sl-bh">.*?</div>`).FindString(js)
+	if header == "" {
+		t.Fatal("docker.js has no window header")
+	}
+	for _, want := range []string{"${autoHTML(st)}", "${tpl}${gh}"} {
+		if !strings.Contains(header, want) {
+			t.Errorf("the window header lacks %s", want)
+		}
+	}
+	css := read(t, filepath.Join("styles", "docker.css"))
+	for name, rule := range map[string]string{
+		"the buttons do not wrap":           `\.sl-bubble \.sl-bh-right\{[^}]*flex-wrap:wrap`,
+		"the close button leaves its place": `\.sl-bubble \.sl-bh \.sl-x\{[^}]*position:absolute`,
+	} {
+		if !regexp.MustCompile(rule).MatchString(css) {
+			t.Error(name)
+		}
+	}
+	page := read(t, "shiplog.Docker.page")
+	for _, glyph := range []string{"FileText", "Clock"} {
+		if !strings.Contains(page, "'"+glyph+"' => $slG['"+glyph+"']") {
+			t.Errorf("shiplog.Docker.page does not hand docker.js the glyph %s", glyph)
+		}
+	}
+}
+
 // TestACardWithoutABadgeCentresItsText keeps a note or section that has no
 // badge on the card's top edge from keeping the room that badge would need,
-// and spaced like the switch bar above it.
+// and spaced like the other cards.
 func TestACardWithoutABadgeCentresItsText(t *testing.T) {
 	css := read(t, filepath.Join("styles", "docker.css"))
 	rule := regexp.MustCompile(`html\.tt-popups-on \.sl-bubble :is\(\.sl-sec,\.sl-unmaint-note\):not\(:has\(> h4, > summary > h4\)\)\{([^}]*)\}`).FindStringSubmatch(css)
@@ -449,7 +480,7 @@ func TestTheContainerWindowNamesANewerTemplate(t *testing.T) {
 		t.Error("shiplog.Docker.page does not load template-drift.js before docker.js")
 	}
 	js := read(t, filepath.Join("scripts", "docker.js"))
-	for _, want := range []string{`"?path=template&name=" + encodeURIComponent(`, "window.ShipLogTemplateDrift.html(", "window.ShipLogTemplateDrift.bar(", "window.ShipLogTemplateDrift.show(", "res.status !== 200"} {
+	for _, want := range []string{`"?path=template&name=" + encodeURIComponent(`, "window.ShipLogTemplateDrift.html(", "window.ShipLogTemplateDrift.buttons(", "window.ShipLogTemplateDrift.show(", "res.status !== 200"} {
 		if !strings.Contains(js, want) {
 			t.Errorf("docker.js lacks %s", want)
 		}

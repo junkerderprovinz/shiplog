@@ -113,7 +113,7 @@
   "s_au_ct_loading": "正在加载容器…",
   "s_au_ct_none": "还没有容器。首次扫描可能仍在进行。",
   "s_au_ct_gone": "未找到",
-  "d_autoLabel": "自动更新此容器",
+  "d_autoLabel": "自动更新",
   "d_autoHintOn": "已纳入 ShipLog 的定时自动更新。",
   "d_autoHintOff": "不在 ShipLog 的定时自动更新范围内。手动更新仍然可用。",
   "d_autoSaving": "正在保存并重启 ShipLog…",

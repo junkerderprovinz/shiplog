@@ -113,7 +113,7 @@
   "s_au_ct_loading": "Laster inn containere…",
   "s_au_ct_none": "Ingen containere ennå. Den første skanningen kan fortsatt pågå.",
   "s_au_ct_gone": "ikke funnet",
-  "d_autoLabel": "Auto-oppdater denne containeren",
+  "d_autoLabel": "Auto-oppdatering",
   "d_autoHintOn": "Med i ShipLogs planlagte auto-oppdatering.",
   "d_autoHintOff": "Holdt utenfor ShipLogs planlagte auto-oppdatering. Manuell oppdatering fungerer fortsatt.",
   "d_autoSaving": "Lagrer og starter ShipLog på nytt…",

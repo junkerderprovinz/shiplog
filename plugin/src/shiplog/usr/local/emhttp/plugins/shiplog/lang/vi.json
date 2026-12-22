@@ -113,7 +113,7 @@
   "s_au_ct_loading": "Đang tải container…",
   "s_au_ct_none": "Chưa có container nào. Lần quét đầu tiên có thể vẫn đang chạy.",
   "s_au_ct_gone": "không tìm thấy",
-  "d_autoLabel": "Tự động cập nhật container này",
+  "d_autoLabel": "Tự động cập nhật",
   "d_autoHintOn": "Nằm trong lịch tự động cập nhật của ShipLog.",
   "d_autoHintOff": "Nằm ngoài lịch tự động cập nhật của ShipLog. Cập nhật thủ công vẫn hoạt động.",
   "d_autoSaving": "Đang lưu và khởi động lại ShipLog…",

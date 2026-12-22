@@ -113,7 +113,7 @@
   "s_au_ct_loading": "Ladataan kontteja…",
   "s_au_ct_none": "Ei vielä kontteja. Ensimmäinen tarkistus voi olla vielä käynnissä.",
   "s_au_ct_gone": "ei löytynyt",
-  "d_autoLabel": "Päivitä tämä kontti automaattisesti",
+  "d_autoLabel": "Automaattipäivitys",
   "d_autoHintOn": "Mukana ShipLogin ajastetussa automaattipäivityksessä.",
   "d_autoHintOff": "Jätetty pois ShipLogin ajastetusta automaattipäivityksestä. Käsin päivittäminen toimii edelleen.",
   "d_autoSaving": "Tallennetaan ja käynnistetään ShipLog uudelleen…",

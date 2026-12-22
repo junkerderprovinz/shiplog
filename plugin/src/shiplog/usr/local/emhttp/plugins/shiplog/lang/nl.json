@@ -113,7 +113,7 @@
   "s_au_ct_loading": "Containers laden…",
   "s_au_ct_none": "Nog geen containers. De eerste scan loopt misschien nog.",
   "s_au_ct_gone": "niet gevonden",
-  "d_autoLabel": "Deze container automatisch bijwerken",
+  "d_autoLabel": "Automatisch bijwerken",
   "d_autoHintOn": "Opgenomen in het geplande automatisch bijwerken van ShipLog.",
   "d_autoHintOff": "Uitgesloten van het geplande automatisch bijwerken van ShipLog. Met de hand bijwerken werkt nog steeds.",
   "d_autoSaving": "Opslaan en ShipLog herstarten…",

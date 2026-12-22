@@ -28,23 +28,25 @@
       `<div>${esc(T('tplLead'))}</div>${added}${gone}</div>`;
   }
 
-  // bar is the row of links, hidden until show() has their addresses. It is in
-  // the window from the start because TowerTorch colours a window's buttons when
-  // it opens. button renders one link from its address, words and title.
-  function bar(T, button) {
-    const link = (words) => button('', words, `${T('tpl')}: ${words}`);
-    return `<div class="sl-tplbar" hidden><span class="sl-tplbar-name">${esc(T('tpl'))}</span>` +
-      `${link(T('tplView'))}${link(T('tplHistory'))}</div>`;
+  // buttons is the pair of links, hidden until show() has their addresses. They
+  // are in the window from the start because TowerTorch colours a window's
+  // buttons when it opens. button renders one link from its address, words,
+  // title and glyph.
+  function buttons(T, button) {
+    const title = (words) => `${T('tpl')}: ${words}`;
+    return '<span class="sl-tpl-links" hidden>' +
+      button('', T('tpl'), title(T('tplView')), 'FileText') +
+      button('', T('tplHistory'), title(T('tplHistory')), 'Clock') + '</span>';
   }
 
-  function show(row, d) {
+  function show(links, d) {
     if (!d.view) return;
-    const [view, history] = row.querySelectorAll('a');
+    const [view, history] = links.querySelectorAll('a');
     view.href = d.view;
     if (d.history) history.href = d.history;
     else history.remove();
-    row.hidden = false;
+    links.hidden = false;
   }
 
-  return { html: html, bar: bar, show: show };
+  return { html: html, buttons: buttons, show: show };
 });

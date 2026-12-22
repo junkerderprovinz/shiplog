@@ -81,7 +81,7 @@
     unraidStale: "Unraid still shows an update here, but this container already runs the newest image of its tag (checked %d). Unraid's display is out of date: click Check for Updates at the bottom of the Docker tab to clear it.",
     rateLimited: "GitHub's hourly rate limit was reached, so the release notes couldn't load. Add a GitHub token in ShipLog's settings (Sources) to raise it.",
     pinned: "pinned", localimg: "local image",
-    autoLabel: "Auto-update this container",
+    autoLabel: "Auto-update",
     autoHintOn: "Included in ShipLog's scheduled auto-update.",
     autoHintOff: "Left out of ShipLog's scheduled auto-update. Updating it by hand still works.",
     autoSaving: "Saving and restarting ShipLog…",
@@ -171,9 +171,9 @@
     return `<span class="sl-g">${glyph}</span><span class="sl-l">${esc(words)}</span>`;
   }
 
-  function ghLink(url, words, title) {
+  function ghLink(url, words, title, glyph) {
     const t = esc(title || words);
-    return `<a class="sl-gh" href="${esc(url)}" target="_blank" rel="noopener" title="${t}" aria-label="${t}">${labelled(G.ExternalLink, words)}</a>`;
+    return `<a class="sl-gh" href="${esc(url)}" target="_blank" rel="noopener" title="${t}" aria-label="${t}">${labelled(G[glyph || "ExternalLink"], words)}</a>`;
   }
 
   // renderMd escapes the whole release body before it rebuilds a few markdown
@@ -268,14 +268,14 @@
     if (!auEnabled || !AU_NAME_OK.test(name || "") || newerVersion(st)) return "";
     const excluded = auIsExcluded(name);
     const hint = esc(autoHint(excluded));
-    return `<div class="sl-aubar" data-au="${excluded ? "off" : "on"}">
-        <label class="sl-au-row">
+    return `<span class="sl-aubar" data-au="${excluded ? "off" : "on"}">
+        <span class="sl-au-ctl"><label class="sl-au-row">
           <input type="checkbox" class="sl-au-cb"${excluded ? "" : " checked"}>
           <span class="sl-au-track"></span><span>${esc(T("autoLabel"))}</span>
         </label>
-        <span class="sl-au-info" tabindex="0" role="img" aria-label="${hint}" title="${hint}">${INFO_ICON}</span>
+        <span class="sl-au-info" tabindex="0" role="img" aria-label="${hint}" title="${hint}">${INFO_ICON}</span></span>
         <span class="sl-au-state" aria-live="polite"></span>
-      </div>${wobHTML(name)}`;
+      </span>${wobHTML(name)}`;
   }
   // The second switch shows only while the fortress has a backup app on this
   // server, since only then does an update wait for a backup.
@@ -283,14 +283,14 @@
     if (!guards.backup) return "";
     const on = listed(auWithoutBackup, name);
     const hint = esc(T(on ? "wobHintOn" : "wobHintOff"));
-    return `<div class="sl-aubar sl-wobbar" data-au="${on ? "on" : "off"}">
-        <label class="sl-au-row">
+    return `<span class="sl-aubar sl-wobbar" data-au="${on ? "on" : "off"}">
+        <span class="sl-au-ctl"><label class="sl-au-row">
           <input type="checkbox" class="sl-au-cb sl-wob-cb"${on ? " checked" : ""}>
           <span class="sl-au-track"></span><span>${esc(T("wobLabel"))}</span>
         </label>
-        <span class="sl-au-info" tabindex="0" role="img" aria-label="${hint}" title="${hint}">${INFO_ICON}</span>
+        <span class="sl-au-info" tabindex="0" role="img" aria-label="${hint}" title="${hint}">${INFO_ICON}</span></span>
         <span class="sl-au-state" aria-live="polite"></span>
-      </div>`;
+      </span>`;
   }
   // A switch in the window says for a moment that it saved, and a failure
   // also comes as a toast where TowerTorch draws them (GlimStone, "Saving").
@@ -735,6 +735,7 @@
     // A changelog file is linked as it is, since its repo root may not exist
     // on a raw host.
     const gh = cl.provider === "file" && cl.url ? ghLink(cl.url, T("changelog")) : href ? ghLink(href, T("repository")) : "";
+    const tpl = window.ShipLogTemplateDrift ? window.ShipLogTemplateDrift.buttons(T, ghLink) : "";
     const src = cl.source ? `${esc(T("source"))}: ${esc(cl.source)}` : "";
 
     let raw = "";
@@ -769,14 +770,15 @@
         <span class="sl-pill sl-${rc}">${dotOrWarn}${pillTxt}</span>
         ${st.unmaintained ? `<span class="sl-pill sl-unmaint" title="${esc(st.unmaintained_reason || T("unmaintained"))}">${WARN_G}${esc(T("unmaintained"))}</span>` : ""}
         ${!st.unmaintained && st.ca_deprecated ? `<span class="sl-pill sl-dep" title="${esc(st.ca_deprecated_note || T("deprecated"))}">${WARN_G}${esc(T("deprecated"))}</span>` : ""}
+        ${autoHTML(st)}
         <span class="sl-jump" title="${esc(jump)}">${esc(jump)}</span>
-        <span class="sl-bh-right">${upd ? `<a class="sl-upd" href="#" title="${esc(T("updateHint"))}">${labelled(G.Sync, T("updateNow"))}</a>` : ""}${gh}<span class="sl-x" role="button" tabindex="0" aria-label="${esc(T("close"))}" title="${esc(T("close"))}">${G.Close}</span></span>
+        <span class="sl-bh-right">${upd ? `<a class="sl-upd" href="#" title="${esc(T("updateHint"))}">${labelled(G.Sync, T("updateNow"))}</a>` : ""}${tpl}${gh}<span class="sl-x" role="button" tabindex="0" aria-label="${esc(T("close"))}" title="${esc(T("close"))}">${G.Close}</span></span>
       </div>
       ${st.unmaintained ? `<div class="sl-unmaint-note"><h4>${WARN_G}${esc(T("unmaintained"))}</h4>${esc(st.unmaintained_reason || T("unmaintained"))}. ${esc(T("unmaintainedHint"))}</div>` : ""}
       ${!st.unmaintained && st.ca_deprecated ? `<div class="sl-unmaint-note sl-dep-note"><h4>${WARN_G}${esc(T("deprecated"))}</h4>${esc(st.ca_deprecated_note || T("deprecated"))}</div>` : ""}
       ${nv ? `<div class="sl-unmaint-note sl-newer-note"><h4>${esc(T("pinned"))}</h4><div>${esc(fillV(T("newerNote"), nv))}</div><div class="sl-newer-why">${esc(fillV(T("newerWhy"), cur))}</div></div>` : ""}
       ${unraidStale(st) ? `<div class="sl-unmaint-note sl-newer-note sl-stale-note">${esc(T("unraidStale").replace("%d", () => fmtStamp(st.checked_at)))}</div>` : ""}
-      ${window.ShipLogTemplateDrift ? window.ShipLogTemplateDrift.bar(T, ghLink) : ""}${vulnRaisedHTML(st)}${guardHTML(st)}${autoHTML(st)}${vulnHTML(st)}${summary}${raw}
+      ${vulnRaisedHTML(st)}${guardHTML(st)}${vulnHTML(st)}${summary}${raw}
       ${src ? `<div class="sl-bf"><span>${src}</span></div>` : ""}`;
   }
 
@@ -1045,9 +1047,9 @@
       if (res.status !== 200 || open !== b) return;
       const d = await res.json();
       if (open !== b) return;
-      const bar = b.querySelector(".sl-tplbar");
-      bar.insertAdjacentHTML("beforebegin", window.ShipLogTemplateDrift.html(d, T));
-      window.ShipLogTemplateDrift.show(bar, d);
+      const above = Array.from(b.querySelectorAll(":scope > .sl-bh, :scope > .sl-unmaint-note")).pop();
+      above.insertAdjacentHTML("afterend", window.ShipLogTemplateDrift.html(d, T));
+      window.ShipLogTemplateDrift.show(b.querySelector(".sl-tpl-links"), d);
     } catch (e) {}
   }
 

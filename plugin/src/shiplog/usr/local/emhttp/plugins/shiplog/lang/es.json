@@ -113,7 +113,7 @@
   "s_au_ct_loading": "Cargando contenedores…",
   "s_au_ct_none": "Aún no hay contenedores. Puede que el primer análisis siga en curso.",
   "s_au_ct_gone": "no encontrado",
-  "d_autoLabel": "Actualizar este contenedor automáticamente",
+  "d_autoLabel": "Actualización automática",
   "d_autoHintOn": "Incluido en la actualización automática programada de ShipLog.",
   "d_autoHintOff": "Excluido de la actualización automática programada de ShipLog. Actualizarlo a mano sigue funcionando.",
   "d_autoSaving": "Guardando y reiniciando ShipLog…",

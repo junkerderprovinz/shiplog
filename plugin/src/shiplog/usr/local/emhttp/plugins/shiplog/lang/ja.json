@@ -113,7 +113,7 @@
   "s_au_ct_loading": "コンテナを読み込み中…",
   "s_au_ct_none": "コンテナはまだありません。最初のスキャンがまだ実行中の可能性があります。",
   "s_au_ct_gone": "見つかりません",
-  "d_autoLabel": "このコンテナを自動更新する",
+  "d_autoLabel": "自動更新",
   "d_autoHintOn": "ShipLogのスケジュール自動更新の対象です。",
   "d_autoHintOff": "ShipLogのスケジュール自動更新の対象外です。手動での更新は引き続き使えます。",
   "d_autoSaving": "保存してShipLogを再起動しています…",

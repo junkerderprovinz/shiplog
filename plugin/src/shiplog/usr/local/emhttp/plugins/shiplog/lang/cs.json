@@ -113,7 +113,7 @@
   "s_au_ct_loading": "Načítání kontejnerů…",
   "s_au_ct_none": "Zatím žádné kontejnery. První kontrola možná ještě běží.",
   "s_au_ct_gone": "nenalezen",
-  "d_autoLabel": "Automaticky aktualizovat tento kontejner",
+  "d_autoLabel": "Automatická aktualizace",
   "d_autoHintOn": "Zahrnut do plánované automatické aktualizace ShipLogu.",
   "d_autoHintOff": "Vynechán z plánované automatické aktualizace ShipLogu. Ruční aktualizace dál funguje.",
   "d_autoSaving": "Ukládání a restart ShipLogu…",

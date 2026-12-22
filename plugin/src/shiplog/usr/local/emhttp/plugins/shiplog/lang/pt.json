@@ -113,7 +113,7 @@
   "s_au_ct_loading": "Carregando contêineres…",
   "s_au_ct_none": "Ainda não há contêineres. A primeira verificação pode estar em andamento.",
   "s_au_ct_gone": "não encontrado",
-  "d_autoLabel": "Atualizar este contêiner automaticamente",
+  "d_autoLabel": "Atualização automática",
   "d_autoHintOn": "Incluído na atualização automática agendada do ShipLog.",
   "d_autoHintOff": "Fora da atualização automática agendada do ShipLog. Atualizar manualmente continua funcionando.",
   "d_autoSaving": "Salvando e reiniciando o ShipLog…",

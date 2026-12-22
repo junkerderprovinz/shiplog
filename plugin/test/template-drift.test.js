@@ -46,19 +46,20 @@ test('an option named after its target shows the target once', () => {
   assert.match(html, /<li><code>POSTGRES_DB<\/code><\/li>/);
 });
 
-const button = (url, words, title) => `<a href="${url}" title="${title}">${words}</a>`;
+const button = (url, words, title, glyph) => `<a href="${url}" title="${title}" data-glyph="${glyph}">${words}</a>`;
 
 function row() {
   const links = ['view', 'history'].map((name) => ({ name, href: '', remove() { this.gone = true; } }));
   return { hidden: true, links, querySelectorAll: () => links };
 }
 
-test('the template row waits hidden with a button for the file and one for its history', () => {
-  const html = drift.bar(T, button);
-  assert.match(html, /<div class="sl-tplbar" hidden>.*Template<.*title="Template: View">View<.*title="Template: History">History</s);
+test('the template buttons wait hidden, each with a glyph of its own', () => {
+  const html = drift.buttons(T, button);
+  assert.match(html, /^<span class="sl-tpl-links" hidden>/);
+  assert.match(html, /title="Template: View" data-glyph="FileText">Template<.*title="Template: History" data-glyph="Clock">History</s);
 });
 
-test('the template row opens with the addresses of the file and its history', () => {
+test('the template buttons open with the addresses of the file and its history', () => {
   const r = row();
   drift.show(r, { view: 'https://github.com/a/b/blob/main/c.xml', history: 'https://github.com/a/b/commits/main/c.xml' });
   assert.equal(r.hidden, false);

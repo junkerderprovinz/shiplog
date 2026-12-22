@@ -113,7 +113,7 @@
   "s_au_ct_loading": "Konténerek betöltése…",
   "s_au_ct_none": "Még nincsenek konténerek. Lehet, hogy az első vizsgálat még fut.",
   "s_au_ct_gone": "nem található",
-  "d_autoLabel": "A konténer automatikus frissítése",
+  "d_autoLabel": "Automatikus frissítés",
   "d_autoHintOn": "Benne van a ShipLog ütemezett automatikus frissítésében.",
   "d_autoHintOff": "Kimarad a ShipLog ütemezett automatikus frissítéséből. A kézi frissítés továbbra is működik.",
   "d_autoSaving": "Mentés és a ShipLog újraindítása…",

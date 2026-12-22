@@ -113,7 +113,7 @@
   "s_au_ct_loading": "Se încarcă containerele…",
   "s_au_ct_none": "Încă nu există containere. Prima scanare poate fi încă în desfășurare.",
   "s_au_ct_gone": "negăsit",
-  "d_autoLabel": "Actualizează automat acest container",
+  "d_autoLabel": "Actualizare automată",
   "d_autoHintOn": "Inclus în actualizarea automată programată a ShipLog.",
   "d_autoHintOff": "Lăsat în afara actualizării automate programate a ShipLog. Actualizarea manuală funcționează în continuare.",
   "d_autoSaving": "Se salvează și se repornește ShipLog…",

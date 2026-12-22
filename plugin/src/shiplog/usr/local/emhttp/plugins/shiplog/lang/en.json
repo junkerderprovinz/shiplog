@@ -113,7 +113,7 @@
   "s_au_ct_loading": "Loading containers…",
   "s_au_ct_none": "No containers yet. The first scan may still be running.",
   "s_au_ct_gone": "not found",
-  "d_autoLabel": "Auto-update this container",
+  "d_autoLabel": "Auto-update",
   "d_autoHintOn": "Included in ShipLog's scheduled auto-update.",
   "d_autoHintOff": "Left out of ShipLog's scheduled auto-update. Updating it by hand still works.",
   "d_autoSaving": "Saving and restarting ShipLog…",

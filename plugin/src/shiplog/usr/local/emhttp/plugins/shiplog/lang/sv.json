@@ -113,7 +113,7 @@
   "s_au_ct_loading": "Läser in containrar…",
   "s_au_ct_none": "Inga containrar ännu. Den första genomsökningen kanske fortfarande pågår.",
   "s_au_ct_gone": "hittades inte",
-  "d_autoLabel": "Uppdatera den här containern automatiskt",
+  "d_autoLabel": "Automatisk uppdatering",
   "d_autoHintOn": "Ingår i ShipLogs schemalagda automatiska uppdatering.",
   "d_autoHintOff": "Utesluten från ShipLogs schemalagda automatiska uppdatering. Att uppdatera den för hand fungerar fortfarande.",
   "d_autoSaving": "Sparar och startar om ShipLog…",

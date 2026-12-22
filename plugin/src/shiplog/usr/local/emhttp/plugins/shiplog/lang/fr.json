@@ -113,7 +113,7 @@
   "s_au_ct_loading": "Chargement des conteneurs…",
   "s_au_ct_none": "Aucun conteneur pour l'instant. La première analyse est peut-être encore en cours.",
   "s_au_ct_gone": "introuvable",
-  "d_autoLabel": "Mettre à jour ce conteneur automatiquement",
+  "d_autoLabel": "Mise à jour automatique",
   "d_autoHintOn": "Inclus dans la mise à jour automatique planifiée de ShipLog.",
   "d_autoHintOff": "Exclu de la mise à jour automatique planifiée de ShipLog. La mise à jour à la main fonctionne toujours.",
   "d_autoSaving": "Enregistrement et redémarrage de ShipLog…",

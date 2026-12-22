@@ -113,7 +113,7 @@
   "s_au_ct_loading": "Wczytywanie kontenerów…",
   "s_au_ct_none": "Brak kontenerów. Pierwsze skanowanie może jeszcze trwać.",
   "s_au_ct_gone": "nie znaleziono",
-  "d_autoLabel": "Aktualizuj ten kontener automatycznie",
+  "d_autoLabel": "Automatyczna aktualizacja",
   "d_autoHintOn": "Objęty zaplanowaną automatyczną aktualizacją ShipLog.",
   "d_autoHintOff": "Pominięty w zaplanowanej automatycznej aktualizacji ShipLog. Ręczna aktualizacja nadal działa.",
   "d_autoSaving": "Zapisywanie i restart ShipLog…",

@@ -113,7 +113,7 @@
   "s_au_ct_loading": "Konteynerler yükleniyor…",
   "s_au_ct_none": "Henüz konteyner yok. İlk tarama hâlâ sürüyor olabilir.",
   "s_au_ct_gone": "bulunamadı",
-  "d_autoLabel": "Bu konteyneri otomatik güncelle",
+  "d_autoLabel": "Otomatik güncelleme",
   "d_autoHintOn": "ShipLog'un zamanlanmış otomatik güncellemesine dahil.",
   "d_autoHintOff": "ShipLog'un zamanlanmış otomatik güncellemesinin dışında. Elle güncellemek yine çalışır.",
   "d_autoSaving": "Kaydediliyor ve ShipLog yeniden başlatılıyor…",
