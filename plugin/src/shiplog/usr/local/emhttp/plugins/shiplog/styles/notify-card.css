@@ -158,9 +158,9 @@ html.tt-popups-on .glim-nc {
 /* Arabic hangs its tails and dots below the line, so the clip reaches past it and gives the room back. */
 .glim-nc-l { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-block: .15em; margin-block: -.15em; }
 
-/* GlimStone's (i): a bare stroked glyph in the muted ink, whose opacity
-   carries hover and focus. Keyboard focus also draws the ring, the one line
-   GlimStone allows. Its words open in the bubble below. */
+/* GlimStone's (i) in the muted ink, whose opacity carries hover and focus.
+   Its outline is this box, so it follows the theme's shape. Keyboard focus
+   also draws the ring. Its words open in the bubble below. */
 .glim-nc-info {
   display: inline-flex; align-items: center; justify-content: center; flex: none; box-sizing: border-box; width: 15px; height: 15px;
   overflow: hidden; border-radius: calc(var(--tt-radius-control, 12px) / 2); color: var(--nc-dim, var(--tt-text-dim, var(--alt-text-color, #8d8d8d))); opacity: .8; cursor: help;
