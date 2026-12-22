@@ -16,7 +16,7 @@
  *                                                       -> another member's status and log
  *   GET  status.php?path=openrouter|openrouter-models   -> whether a key is saved, the model list
  *   GET  status.php?path=plugins                        -> the installed Unraid plugins (/api/plugins)
- *   GET  status.php?path=template&name=<container>      -> what CA's newer template changed
+ *   GET  status.php?path=template&name=<container>      -> its template's links and what CA's newer one changed
  *   POST status.php  path=refresh|override|unmaintained-suppression|fortress/join|fortress/leave|
  *                    fortress/out|fortress/rejoin|notify|notify/test,
  *                    method=POST|PUT|DELETE, data=<JSON body>

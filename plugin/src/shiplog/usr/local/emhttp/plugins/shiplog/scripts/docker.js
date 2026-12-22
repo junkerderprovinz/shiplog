@@ -74,6 +74,7 @@
     tplTitle: "Newer template in Community Applications",
     tplLead: "CA's template now has different options from your copy. Nothing changes on its own: edit the container in Unraid to take them over.",
     tplAdded: "New in the template", tplGone: "Only in your copy",
+    tpl: "Template", tplView: "View", tplHistory: "History",
     updateAll: "Update all", updateAllHint: "triggers Unraid's own update for every container with a pending update",
     none: "No changelog text found for this image. Open the repo (top-right) for the release notes.",
     noSource: "This image names no source repository, so ShipLog has no release notes to show. If the project keeps them on GitHub or in a changelog file, set that under \"source\" in its row on ShipLog's status page.",
@@ -168,6 +169,11 @@
   // A button's glyph and words, which TowerTorch's label mode shows or hides in docker.css.
   function labelled(glyph, words) {
     return `<span class="sl-g">${glyph}</span><span class="sl-l">${esc(words)}</span>`;
+  }
+
+  function ghLink(url, words, title) {
+    const t = esc(title || words);
+    return `<a class="sl-gh" href="${esc(url)}" target="_blank" rel="noopener" title="${t}" aria-label="${t}">${labelled(G.ExternalLink, words)}</a>`;
   }
 
   // renderMd escapes the whole release body before it rebuilds a few markdown
@@ -728,8 +734,6 @@
     const href = repoRoot(c.source) || repoRoot(cl.url) || ghFromImage(c.repo || c.image);
     // A changelog file is linked as it is, since its repo root may not exist
     // on a raw host.
-    const ghLink = (url, words) =>
-      `<a class="sl-gh" href="${esc(url)}" target="_blank" rel="noopener" title="${esc(words)}">${labelled(G.ExternalLink, words)}</a>`;
     const gh = cl.provider === "file" && cl.url ? ghLink(cl.url, T("changelog")) : href ? ghLink(href, T("repository")) : "";
     const src = cl.source ? `${esc(T("source"))}: ${esc(cl.source)}` : "";
 
@@ -1031,17 +1035,20 @@
     });
   }
 
-  // A newer CA template is told once the window is open, so a slow answer
-  // never holds the window back.
+  // The template's links and the note on a newer one come once the window is
+  // open, so a slow answer never holds it back.
   async function showTemplateDrift(b, st) {
     const name = st.container && st.container.name;
     if (!name || !window.ShipLogTemplateDrift) return;
     try {
       const res = await fetch(PROXY + "?path=template&name=" + encodeURIComponent(name), { headers: { Accept: "application/json" } });
       if (res.status !== 200 || open !== b) return;
-      const note = window.ShipLogTemplateDrift.html(await res.json(), T);
+      const d = await res.json();
       const head = b.querySelector(".sl-bh");
-      if (note && head && open === b) head.insertAdjacentHTML("afterend", note);
+      if (!head || open !== b) return;
+      head.insertAdjacentHTML("afterend", window.ShipLogTemplateDrift.html(d, T) + window.ShipLogTemplateDrift.links(d, T, ghLink));
+      const bar = b.querySelector(".sl-tplbar");
+      if (bar) { tintButtons(b); holdBubble(bar); }
     } catch (e) {}
   }
 

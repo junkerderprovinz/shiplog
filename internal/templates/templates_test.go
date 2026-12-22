@@ -191,3 +191,32 @@ func TestCompareLeavesOutTheVariableCAAddsOnInstall(t *testing.T) {
 		t.Errorf("CA's own variable counts as a difference: %+v, %+v", added, gone)
 	}
 }
+
+func TestLinksOpenATemplateAndItsHistory(t *testing.T) {
+	for _, c := range []struct{ url, view, history string }{
+		{
+			"https://raw.githubusercontent.com/someone/templates/main/apps/nextcloud.xml",
+			"https://github.com/someone/templates/blob/main/apps/nextcloud.xml",
+			"https://github.com/someone/templates/commits/main/apps/nextcloud.xml",
+		},
+		{
+			"https://raw.githubusercontent.com/someone/templates/refs/heads/main/my%20app.xml?token=abc",
+			"https://github.com/someone/templates/blob/refs/heads/main/my%20app.xml",
+			"https://github.com/someone/templates/commits/refs/heads/main/my%20app.xml",
+		},
+		{
+			"https://github.com/someone/templates/raw/main/nextcloud.xml",
+			"https://github.com/someone/templates/blob/main/nextcloud.xml",
+			"https://github.com/someone/templates/commits/main/nextcloud.xml",
+		},
+		{"https://gitlab.com/someone/templates/-/raw/main/app.xml", "https://gitlab.com/someone/templates/-/raw/main/app.xml", ""},
+		{"https://raw.githubusercontent.com/someone/templates", "https://raw.githubusercontent.com/someone/templates", ""},
+		{"javascript:alert(1)", "", ""},
+		{"/boot/config/plugins/community.applications/private/app.xml", "", ""},
+		{"", "", ""},
+	} {
+		if view, history := Links(c.url); view != c.view || history != c.history {
+			t.Errorf("Links(%q) = %q, %q, want %q, %q", c.url, view, history, c.view, c.history)
+		}
+	}
+}

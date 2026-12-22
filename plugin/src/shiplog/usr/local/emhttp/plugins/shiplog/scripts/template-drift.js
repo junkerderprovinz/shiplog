@@ -1,6 +1,7 @@
-/* The note in a container's window when Community Applications lists a newer
- * template than the one installed: what it adds and what only the installed
- * copy has. ShipLog changes nothing; Unraid's own edit takes the new options. */
+/* A container's template in its window: the links to the file and its history,
+ * and, when Community Applications lists a newer one than the one installed, a
+ * note on what it adds and what only the installed copy has. ShipLog changes
+ * nothing; Unraid's own edit takes the new options. */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory();
   else root.ShipLogTemplateDrift = factory();
@@ -27,5 +28,13 @@
       `<div>${esc(T('tplLead'))}</div>${added}${gone}</div>`;
   }
 
-  return { html: html };
+  // button renders one link from its address, words and title.
+  function links(d, T, button) {
+    if (!d || !d.view) return '';
+    const link = (url, words) => (url ? button(url, words, `${T('tpl')}: ${words}`) : '');
+    return `<div class="sl-tplbar"><span class="sl-tplbar-name">${esc(T('tpl'))}</span>` +
+      `${link(d.view, T('tplView'))}${link(d.history, T('tplHistory'))}</div>`;
+  }
+
+  return { html: html, links: links };
 });

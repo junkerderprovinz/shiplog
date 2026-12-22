@@ -8,6 +8,7 @@ import (
 	"bytes"
 	"encoding/xml"
 	"fmt"
+	"net/url"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -173,6 +174,28 @@ func (f Folder) Options(name string) (string, []Option, error) {
 		opts = append(opts, Option{Name: c.Name, Type: c.Type, Target: c.Target})
 	}
 	return strings.TrimSpace(t.TemplateURL), opts, nil
+}
+
+// Links returns the web addresses of a template and of its history. A file on
+// GitHub has both, one anywhere else on the web only its own address.
+func Links(templateURL string) (view, history string) {
+	u, err := url.Parse(templateURL)
+	if err != nil || u.Host == "" || (u.Scheme != "https" && u.Scheme != "http") {
+		return "", ""
+	}
+	p := strings.SplitN(strings.TrimPrefix(u.EscapedPath(), "/"), "/", 3)
+	if len(p) < 3 {
+		return templateURL, ""
+	}
+	file, onGitHub := p[2], strings.EqualFold(u.Host, "raw.githubusercontent.com")
+	if strings.EqualFold(u.Host, "github.com") {
+		file, onGitHub = strings.CutPrefix(file, "raw/")
+	}
+	if !onGitHub {
+		return templateURL, ""
+	}
+	repo := "https://github.com/" + p[0] + "/" + p[1]
+	return repo + "/blob/" + file, repo + "/commits/" + file
 }
 
 // caAdds is the variable Community Applications appends to a template when it

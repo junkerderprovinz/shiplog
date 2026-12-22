@@ -144,32 +144,39 @@ type CATemplates interface {
 	TemplateOptions(templateURL string) ([]templates.Option, bool)
 }
 
-// WithTemplates enables /api/template/{name}, which compares a container's
-// installed template with the newer one CA lists at the same URL.
+// WithTemplates enables /api/template/{name}, which links a container's
+// template and compares the installed copy with the newer one CA lists at the
+// same URL.
 func (a *API) WithTemplates(mine TemplateReader, ca CATemplates) *API {
 	a.mine, a.caTmpl = mine, ca
 	return a
 }
 
-// templateDrift answers 204 when there is nothing to tell: no template, one
-// CA does not list, or one that offers the options CA's does.
+// templateInfo is the answer of /api/template/{name}.
+type templateInfo struct {
+	Added   []templates.Option `json:"added,omitempty"`
+	Gone    []templates.Option `json:"gone,omitempty"`
+	View    string             `json:"view,omitempty"`
+	History string             `json:"history,omitempty"`
+}
+
+// templateDrift answers 204 for a container whose template has no web address.
 func (a *API) templateDrift(w http.ResponseWriter, r *http.Request) {
 	url, mine, err := a.mine.Options(r.PathValue("name"))
-	if err != nil || url == "" {
+	if err != nil {
 		w.WriteHeader(http.StatusNoContent)
 		return
 	}
-	ca, ok := a.caTmpl.TemplateOptions(url)
-	if !ok {
+	var info templateInfo
+	info.View, info.History = templates.Links(url)
+	if info.View == "" {
 		w.WriteHeader(http.StatusNoContent)
 		return
 	}
-	added, gone := templates.Compare(mine, ca)
-	if len(added) == 0 && len(gone) == 0 {
-		w.WriteHeader(http.StatusNoContent)
-		return
+	if ca, ok := a.caTmpl.TemplateOptions(url); ok {
+		info.Added, info.Gone = templates.Compare(mine, ca)
 	}
-	writeJSON(w, http.StatusOK, map[string][]templates.Option{"added": added, "gone": gone})
+	writeJSON(w, http.StatusOK, info)
 }
 
 // WithUpdateCheck enables /api/applied, which reads the containers from docker
