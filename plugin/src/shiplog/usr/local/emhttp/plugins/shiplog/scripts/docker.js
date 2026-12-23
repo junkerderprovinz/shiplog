@@ -307,6 +307,15 @@
     if (ok) setTimeout(() => { if (state.textContent === text) state.textContent = ""; }, 2500);
     else if (window.TTTheme && window.TTTheme.toast) window.TTTheme.toast(text, "error");
   }
+  // A touch screen shows no title, so a tap on an (i) puts its sentence into the
+  // line under the switch and the next one takes it away. TowerTorch draws a
+  // bubble for it instead.
+  document.addEventListener("pointerup", (e) => {
+    const info = e.pointerType !== "mouse" && e.target.closest(".sl-au-info");
+    if (!info || document.documentElement.classList.contains("tt-popups-on")) return;
+    const state = info.closest(".sl-aubar").querySelector(".sl-au-state"), hint = info.getAttribute("aria-label");
+    state.textContent = state.textContent === hint ? "" : hint;
+  });
   function wireWithoutBackup(b, st) {
     const cb = b.querySelector(".sl-wob-cb");
     if (!cb) return;

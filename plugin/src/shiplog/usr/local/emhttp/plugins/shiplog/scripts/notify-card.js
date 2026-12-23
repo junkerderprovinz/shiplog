@@ -356,11 +356,17 @@
     function out(e) {
       if (on && !(e.relatedTarget && on.contains(e.relatedTarget))) hide();
     }
+    // A press on an (i) opens its bubble too, the only way in on a touch screen.
+    function press(e) {
+      keys = false;
+      hide();
+      over(e);
+    }
     doc.addEventListener('mouseover', over);
     doc.addEventListener('mouseout', out);
     doc.addEventListener('focusin', over);
     doc.addEventListener('focusout', out);
-    doc.addEventListener('pointerdown', function () { keys = false; hide(); }, true);
+    doc.addEventListener('pointerdown', press, true);
     doc.addEventListener('keydown', function (e) { keys = true; if (e.key === 'Escape') hide(); }, true);
     if (doc.defaultView) doc.defaultView.addEventListener('scroll', hide, true);
   }

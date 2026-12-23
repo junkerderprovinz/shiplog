@@ -62,10 +62,15 @@
     hideTip();
   });
   // Focus that follows a click is a side effect of the click, so only the
-  // keyboard opens a bubble on focus.
+  // keyboard opens a bubble on focus. A press on an (i) opens it as well, the
+  // only way in on a touch screen, and the focus it takes leaves it open.
   document.addEventListener("focusin", function (e) { if (pointerLast) return; var t = tipTarget(e); if (t) showTip(t); });
-  document.addEventListener("focusout", function () { if (tipFor) hideTip(); });
-  document.addEventListener("pointerdown", function () { pointerLast = true; hideTip(); }, true);
+  document.addEventListener("focusout", function (e) { if (tipFor && e.relatedTarget !== tipFor) hideTip(); });
+  document.addEventListener("pointerdown", function (e) {
+    pointerLast = true;
+    var t = tipTarget(e);
+    if (t && t.classList.contains("sl-info")) showTip(t); else hideTip();
+  }, true);
   document.addEventListener("keydown", function (e) {
     pointerLast = false;
     if (e.key === "Escape" && tipFor) hideTip();

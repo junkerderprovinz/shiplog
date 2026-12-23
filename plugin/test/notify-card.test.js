@@ -32,7 +32,7 @@ function dom() {
     return !attr || n.getAttribute(attr) === value;
   });
   class El {
-    constructor(tag) { this.tagName = tag.toUpperCase(); this.children = []; this.attrs = {}; this.listeners = {}; this.value = ''; this.className = ''; this.text = ''; this.disabled = false; this.checked = false; this.style = {}; this.clientHeight = 0; this.offsetParent = {}; }
+    constructor(tag) { this.tagName = tag.toUpperCase(); this.children = []; this.attrs = {}; this.listeners = {}; this.value = ''; this.className = ''; this.text = ''; this.disabled = false; this.checked = false; this.style = { setProperty() {} }; this.clientHeight = 0; this.offsetParent = {}; }
     get id() { return this.attrs.id || ''; }
     get isConnected() { let n = this; while (n.parent) n = n.parent; return n === doc.body || n === doc.root; }
     appendChild(c) { this.children.push(c); c.parent = this; return c; }
@@ -42,7 +42,7 @@ function dom() {
     getAttribute(k) { return k in this.attrs ? this.attrs[k] : null; }
     addEventListener(type, fn) { (this.listeners[type] = this.listeners[type] || []).push(fn); }
     fire(type, e) { const ev = Object.assign({ target: this, preventDefault() {} }, e); for (const fn of this.listeners[type] || []) fn(ev); if (this['on' + type]) this['on' + type](ev); }
-    get classList() { const n = this; const list = () => n.className.split(' ').filter(Boolean); return { add: (...c) => { n.className = [...new Set([...list(), ...c])].join(' '); }, remove: (...c) => { n.className = list().filter((x) => !c.includes(x)).join(' '); }, contains: (c) => list().includes(c) }; }
+    get classList() { const n = this; const list = () => n.className.split(' ').filter(Boolean); return { add: (...c) => { n.className = [...new Set([...list(), ...c])].join(' '); }, remove: (...c) => { n.className = list().filter((x) => !c.includes(x)).join(' '); }, contains: (c) => list().includes(c), toggle: (c, on) => { n.className = [...list().filter((x) => x !== c), ...(on ? [c] : [])].join(' '); } }; }
     removeAttribute(k) { delete this.attrs[k]; }
     click() { if (!this.disabled) this.fire('click'); }
     focus() { doc.activeElement = this; }
@@ -635,6 +635,26 @@ test("the (i) is GlimStone's mark with its words for the one bubble", async () =
   assert.match(i.html, /<path class="glim-glyph-filled" fill="currentColor"/);
   const css = fs.readFileSync(path.join(PLUGIN, 'styles', 'notify-card.css'), 'utf8');
   assert.doesNotMatch(css, /glim-nc-info[^{]*::after/, 'no bubble of its own beside the shared one');
+});
+
+test('a tap on an (i) opens its bubble, which stays until a press elsewhere', async () => {
+  const p = mounted([{ id: 'unraid', kind: 'unraid', enabled: true, on: 'always' }]);
+  await settle();
+  const doc = p.el.ownerDocument, i = p.el.byClass('glim-nc-info')[0];
+  doc.documentElement = doc.createElement('html');
+  const send = (type, target, relatedTarget) => { for (const fn of doc.listeners[type] || []) fn({ type, target, relatedTarget }); };
+  const field = { closest: () => null }, glyph = { closest: () => i };
+  i.contains = (n) => n === glyph || n === i;
+  const shown = () => { const b = doc.body.byClass('glim-nc-bubble')[0]; return !!b && b.style.display === 'block'; };
+
+  send('pointerdown', glyph);
+  assert.ok(shown(), 'open without a mouse event, which a phone may not send');
+  send('mouseover', glyph);
+  send('focusout', field, i);
+  send('focusin', glyph);
+  assert.ok(shown(), 'open after the tap');
+  send('pointerdown', field);
+  assert.ok(!shown(), 'closed by a press elsewhere');
 });
 
 test("under the theme plugin a quiet button hovers to its accent-hued ground, and a field's focus stays grey", () => {
