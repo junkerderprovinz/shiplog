@@ -81,6 +81,7 @@
   "d_noSource": "Bu imaj bir kaynak depo belirtmiyor, bu yüzden ShipLog'un gösterecek sürüm notu yok. Proje bunları GitHub'da veya bir changelog dosyasında yayınlıyorsa, ShipLog durum sayfasında satırındaki \"source\" altında ayarla.",
   "d_unraidStale": "Unraid burada hâlâ bir güncelleme gösteriyor, ama bu konteyner zaten etiketinin en yeni imajıyla çalışıyor (denetlendi: %d). Unraid'in görünümü yalnızca eskimiş: Docker sekmesinin altındaki \"Güncellemeleri denetle\"ye tıklayınca kaybolur.",
   "d_rateLimited": "GitHub'ın saatlik istek sınırına ulaşıldı, bu yüzden sürüm notları yüklenemedi. Sınırı yükseltmek için ShipLog ayarlarında (Kaynaklar) bir GitHub token'ı ekle.",
+  "d_tokenGuide": "Token kılavuzu",
   "d_pinned": "sabitlendi",
   "d_localimg": "yerel imaj",
   "t_general": "Genel",

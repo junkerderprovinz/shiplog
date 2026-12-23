@@ -549,3 +549,36 @@ func TestTheContainerWindowKeepsOnlyADraggedSize(t *testing.T) {
 		t.Fatalf("node --test: %v\n%s", err, out)
 	}
 }
+
+// TestTheTokenGuideIsLinkedWhereATokenHelps ties the README's section to the
+// note about GitHub's rate limit and to the token's field in the settings.
+func TestTheTokenGuideIsLinkedWhereATokenHelps(t *testing.T) {
+	readme, err := os.ReadFile(filepath.Join("..", "README.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(readme), "\n### GitHub token\n") {
+		t.Error("README.md lacks the section #github-token points at")
+	}
+	const guide = "https://github.com/junkerderprovinz/shiplog#github-token"
+	js := read(t, filepath.Join("scripts", "docker.js"))
+	if !strings.Contains(js, `ghLink("`+guide+`", T("tokenGuide"))`) {
+		t.Error("the rate limit note in docker.js does not link the guide")
+	}
+	if !strings.Contains(read(t, "shiplog.page"), `$slLink('`+guide+`', $L['d_tokenGuide'])`) {
+		t.Error("the GitHub token's row in shiplog.page does not link the guide")
+	}
+	files, err := filepath.Glob(filepath.Join(pluginDir, "lang", "*.json"))
+	if err != nil || len(files) < 26 {
+		t.Fatalf("lang files = %d, %v", len(files), err)
+	}
+	for _, f := range files {
+		var texts map[string]any
+		if err := json.Unmarshal([]byte(read(t, filepath.Join("lang", filepath.Base(f)))), &texts); err != nil {
+			t.Fatalf("%s: %v", f, err)
+		}
+		if v, _ := texts["d_tokenGuide"].(string); strings.TrimSpace(v) == "" {
+			t.Errorf("%s lacks d_tokenGuide", filepath.Base(f))
+		}
+	}
+}

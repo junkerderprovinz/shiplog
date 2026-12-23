@@ -81,6 +81,7 @@
   "d_noSource": "Tämä vedos ei kerro lähdekoodivarastoa, joten ShipLogilla ei ole julkaisutietoja näytettäväksi. Jos projekti julkaisee ne GitHubissa tai changelog-tiedostossa, aseta se kohtaan \"source\" sen rivillä ShipLogin tilasivulla.",
   "d_unraidStale": "Unraid näyttää tässä yhä päivityksen, mutta kontti ajaa jo taginsa uusinta imagea (tarkistettu %d). Unraidin näkymä on vain vanhentunut: napsauta Docker-välilehden alareunassa ”Tarkista päivitykset”, niin se poistuu.",
   "d_rateLimited": "GitHubin tuntikohtainen pyyntöraja täyttyi, joten julkaisutietoja ei voitu ladata. Nosta rajaa lisäämällä GitHub-token ShipLogin asetuksiin (Lähteet).",
+  "d_tokenGuide": "Token-ohje",
   "d_pinned": "kiinnitetty",
   "d_localimg": "paikallinen vedos",
   "t_general": "Yleiset",

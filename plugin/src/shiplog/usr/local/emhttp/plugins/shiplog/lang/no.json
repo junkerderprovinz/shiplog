@@ -81,6 +81,7 @@
   "d_noSource": "Dette imaget oppgir ikke noe kilde-repo, så ShipLog har ingen versjonsmerknader å vise. Hvis prosjektet publiserer dem på GitHub eller i en changelog-fil, angi det under \"source\" i raden på ShipLogs statusside.",
   "d_unraidStale": "Unraid viser fortsatt en oppdatering her, men containeren kjører allerede det nyeste imaget for taggen sin (sjekket %d). Unraids visning er bare utdatert: klikk «Se etter oppdateringer» nederst i Docker-fanen for å fjerne den.",
   "d_rateLimited": "GitHubs timegrense for forespørsler ble nådd, så versjonsmerknadene kunne ikke lastes inn. Legg til et GitHub-token i ShipLogs innstillinger (Kilder) for å øke den.",
+  "d_tokenGuide": "Veiledning for token",
   "d_pinned": "festet",
   "d_localimg": "lokalt image",
   "t_general": "Generelt",

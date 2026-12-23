@@ -123,9 +123,21 @@ On Unraid, install ShipLog from [Community Applications](https://ca.unraid.net/a
 https://raw.githubusercontent.com/junkerderprovinz/shiplog/main/plugin/unraid/shiplog.plg
 ```
 
-The chips appear in the Docker tab after the first check. The settings are under **Settings → ShipLog**, where a GitHub token raises the rate limit for release notes, the auto-update is switched on and the status page opens.
+The chips appear in the Docker tab after the first check. The settings are under **Settings → ShipLog**, where a [GitHub token](#github-token) raises the rate limit for release notes, the auto-update is switched on and the status page opens.
 
 Running your own images or templates? [docs/own-apps-checklist.md](docs/own-apps-checklist.md) lists what to set so that both Unraid's update column and ShipLog stay right.
+
+### GitHub token
+
+Without a token, GitHub answers only about 60 requests an hour. With many containers that runs out quickly, and changelogs stay empty until the next hour. A free token raises the limit to about 5,000.
+
+1. Sign in to GitHub and open [Personal access tokens (classic)](https://github.com/settings/tokens).
+2. Click **Generate new token**, then **Generate new token (classic)**.
+3. Enter a note such as `ShipLog`, pick an expiration and leave every scope unticked. Public release notes need none of them.
+4. Click **Generate token** and copy it right away, because GitHub shows it only once.
+5. In Unraid, open **Settings → ShipLog → Sources**, paste it under **GitHub token** and click **Check**.
+
+Once the token expires, create a new one and paste it in the same place.
 
 ### Notifications
 

@@ -86,6 +86,7 @@
     noSource: "This image names no source repository, so ShipLog has no release notes to show. If the project keeps them on GitHub or in a changelog file, set that under \"source\" in its row on ShipLog's status page.",
     unraidStale: "Unraid still shows an update here, but this container already runs the newest image of its tag (checked %d). Unraid's display is out of date: click Check for Updates at the bottom of the Docker tab to clear it.",
     rateLimited: "GitHub's hourly rate limit was reached, so the release notes couldn't load. Add a GitHub token in ShipLog's settings (Sources) to raise it.",
+    tokenGuide: "Token guide",
     pinned: "pinned", localimg: "local image",
     autoLabel: "Auto-update",
     autoHintOn: "Included in ShipLog's scheduled auto-update.",
@@ -806,7 +807,7 @@
 
     let raw = "";
     if (cl.rate_limited) {
-      raw = `<div class="sl-sec"><div style="color:var(--sl-dim2)">${esc(T("rateLimited"))}</div></div>`;
+      raw = `<div class="sl-sec"><div style="color:var(--sl-dim2)">${esc(T("rateLimited"))}</div><div class="sl-sec-act">${ghLink("https://github.com/junkerderprovinz/shiplog#github-token", T("tokenGuide"))}</div></div>`;
     } else if (entries.length) {
       raw = entries.map((e) => {
         const d = fmtDate(e.published_at);

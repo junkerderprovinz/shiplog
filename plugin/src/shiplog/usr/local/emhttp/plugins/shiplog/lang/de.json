@@ -81,6 +81,7 @@
   "d_noSource": "Dieses Image nennt kein Quell-Repository, daher hat ShipLog keine Release Notes zum Anzeigen. Liegen sie auf GitHub oder in einer Changelog-Datei, trag das auf ShipLogs Statusseite in der Zeile des Containers unter „source“ ein.",
   "d_unraidStale": "Unraid zeigt hier noch ein Update an, dabei läuft der Container schon mit dem neuesten Image seines Tags (geprüft %d). Unraids Anzeige ist nur veraltet: Ein Klick auf „Nach Updates suchen“ unten im Docker-Tab räumt sie weg.",
   "d_rateLimited": "GitHubs stündliches Anfragelimit wurde erreicht, daher konnten die Release Notes nicht geladen werden. Füge in ShipLogs Einstellungen (Quellen) einen GitHub-Token hinzu, um es anzuheben.",
+  "d_tokenGuide": "Token-Anleitung",
   "d_pinned": "gepinnt",
   "d_localimg": "lokales Image",
   "t_general": "Allgemein",

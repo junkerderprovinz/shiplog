@@ -81,6 +81,7 @@
   "d_noSource": "Această imagine nu indică niciun repository sursă, așa că ShipLog nu are note de lansare de afișat. Dacă proiectul le publică pe GitHub sau într-un fișier changelog, setează asta la \"source\" pe rândul lui din pagina de stare ShipLog.",
   "d_unraidStale": "Unraid încă arată o actualizare aici, dar acest container rulează deja cea mai nouă imagine a tagului său (verificat %d). Afișarea Unraid e doar învechită: apasă „Caută actualizări” în partea de jos a filei Docker ca să dispară.",
   "d_rateLimited": "Limita orară de solicitări a GitHub a fost atinsă, așa că notele de lansare nu au putut fi încărcate. Adaugă un token GitHub în setările ShipLog (Surse) pentru a o crește.",
+  "d_tokenGuide": "Ghid pentru token",
   "d_pinned": "fixat",
   "d_localimg": "imagine locală",
   "t_general": "General",

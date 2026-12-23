@@ -81,6 +81,7 @@
   "d_noSource": "Tento obraz neuvádí žádný zdrojový repozitář, takže ShipLog nemá žádné poznámky k vydání, které by mohl zobrazit. Pokud je projekt zveřejňuje na GitHubu nebo v souboru changelogu, nastavte to pod \"source\" v jeho řádku na stavové stránce ShipLogu.",
   "d_unraidStale": "Unraid tu stále ukazuje aktualizaci, ale tento kontejner už běží s nejnovějším image svého tagu (kontrola %d). Zobrazení v Unraidu je jen zastaralé: kliknutím na „Vyhledat aktualizace“ dole na kartě Docker ho smažete.",
   "d_rateLimited": "Byl dosažen hodinový limit požadavků GitHubu, takže se poznámky k vydání nepodařilo načíst. Přidejte v nastavení ShipLog (Zdroje) token GitHubu, abyste jej zvýšili.",
+  "d_tokenGuide": "Návod k tokenu",
   "d_pinned": "připnuto",
   "d_localimg": "místní obraz",
   "t_general": "Obecné",

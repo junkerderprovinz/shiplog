@@ -81,6 +81,7 @@
   "d_noSource": "Ten obraz nie wskazuje repozytorium źródłowego, więc ShipLog nie ma informacji o wydaniu do pokazania. Jeśli projekt publikuje je na GitHubie lub w pliku changelog, ustaw to w polu \"source\" w jego wierszu na stronie stanu ShipLog.",
   "d_unraidStale": "Unraid wciąż pokazuje tu aktualizację, ale ten kontener działa już na najnowszym obrazie swojego tagu (sprawdzono %d). Widok Unraida jest po prostu nieaktualny: kliknij „Sprawdź aktualizacje” na dole karty Docker, aby go usunąć.",
   "d_rateLimited": "Osiągnięto godzinny limit żądań GitHuba, więc nie udało się załadować informacji o wydaniu. Dodaj token GitHub w ustawieniach ShipLog (Źródła), aby go zwiększyć.",
+  "d_tokenGuide": "Instrukcja tokenu",
   "d_pinned": "przypięte",
   "d_localimg": "obraz lokalny",
   "t_general": "Ogólne",

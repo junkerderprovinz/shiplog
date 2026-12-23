@@ -80,11 +80,14 @@ $slInfo = function ($html) use ($slE, $slPlain, $slInfoSvg) {
 $slBtn = function ($glyph, $label) use ($G, $slE) {
   return '<span class="sl-g">'.$G[$glyph].'</span><span class="sl-l">'.$slE($label).'</span>';
 };
+$slLink = function ($url, $label) use ($slBtn, $slE) {
+  return '<a class="button sl-btn" href="'.$slE($url).'" target="_blank" rel="noopener noreferrer">'.$slBtn('ExternalLink', $label).'</a>';
+};
 /* A link inside a help text stands beside its control as a badge. */
-$slLinks = function ($html) use ($slBtn, $slE, $slPlain) {
+$slLinks = function ($html) use ($slLink, $slPlain) {
   $out = '';
   if (preg_match_all('/<a\s[^>]*href="([^"]+)"[^>]*>(.*?)<\/a>/i', (string)$html, $m, PREG_SET_ORDER)) {
-    foreach ($m as $a) $out .= '<a class="button sl-btn" href="'.$slE($a[1]).'" target="_blank" rel="noopener noreferrer">'.$slBtn('ExternalLink', $slPlain($a[2])).'</a>';
+    foreach ($m as $a) $out .= $slLink($a[1], $slPlain($a[2]));
   }
   return $out;
 };
@@ -322,7 +325,7 @@ $slWin = function ($id, $title, $intro, $body) use ($slE, $slBtn, $L) {
         <div class="sl-res" id="sl-gh-result" role="status"></div>
       </div>
       <div class="sl-row sl-row-act">
-        <div class="sl-ctl"><span class="sl-act"><?=$slLinks($L['s_gh_hint'])?></span></div>
+        <div class="sl-ctl"><span class="sl-act"><?=$slLinks($L['s_gh_hint']).$slLink('https://github.com/junkerderprovinz/shiplog#github-token', $L['d_tokenGuide'])?></span></div>
       </div>
       <div class="sl-row">
         <div class="sl-lbl"><label for="sl-DOCKERHUB_USERNAME"><?=$slE($L['s_dh_user'])?></label></div>

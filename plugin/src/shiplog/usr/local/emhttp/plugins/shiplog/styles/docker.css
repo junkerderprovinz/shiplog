@@ -197,6 +197,7 @@ html.tt-popups-on[data-tt-labels-buttons="reactive"] .sl-bubble :is(.sl-gh,.sl-u
       margin-left var(--tt-motion-label-dur,160ms) var(--tt-motion-label-ease,ease-out)}
 }
 .sl-bubble .sl-sec{padding:12px 16px;border-bottom:1px solid var(--sl-line)}
+.sl-bubble .sl-sec-act{display:flex;margin-top:10px}
 .sl-bubble h4{font:600 11px/1.4 "Segoe UI",sans-serif;text-transform:uppercase;letter-spacing:.7px;
   color:var(--sl-dim2);margin:0 0 8px;display:flex;align-items:center;gap:8px}
 .sl-bubble h4 .sl-g{display:inline-flex;line-height:0}

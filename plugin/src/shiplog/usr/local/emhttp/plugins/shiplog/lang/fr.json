@@ -81,6 +81,7 @@
   "d_noSource": "Cette image n'indique aucun dépôt source, ShipLog n'a donc aucune note de version à afficher. Si le projet les publie sur GitHub ou dans un fichier changelog, indique-le sous « source » dans sa ligne sur la page d'état de ShipLog.",
   "d_unraidStale": "Unraid affiche encore une mise à jour ici, mais ce conteneur utilise déjà la dernière image de son tag (vérifié %d). L'affichage d'Unraid est simplement en retard : cliquez sur « Rechercher des mises à jour » en bas de l'onglet Docker pour l'effacer.",
   "d_rateLimited": "La limite horaire de requêtes de GitHub a été atteinte, les notes de version n'ont donc pas pu se charger. Ajoute un token GitHub dans les réglages de ShipLog (Sources) pour l'augmenter.",
+  "d_tokenGuide": "Guide du token",
   "d_pinned": "épinglé",
   "d_localimg": "image locale",
   "t_general": "Général",
