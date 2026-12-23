@@ -141,6 +141,7 @@ html:is(.Theme--white, .Theme--azure) .sl-hero { --sl-hero-sil: 30%; }
 }
 .sl-ctl > .sl-act { display: flex; align-items: center; gap: 8px; min-width: 0; max-width: 100%; }
 .sl-act > .sl-btn { max-width: 100%; }
+.sl-row-act .sl-act { flex-wrap: wrap; justify-content: flex-end; }
 @media (max-width: 1023px) {
   .sl-cfg { --sl-fw: 300px; }
 }

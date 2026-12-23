@@ -291,6 +291,7 @@ html.tt-popups-on .sl-bubble .sl-unmaint-note{
 /* A card without a badge keeps no room for one: its text sits in the middle,
    and it stands as far from its neighbour as the switch bar does. */
 html.tt-popups-on .sl-bubble :is(.sl-sec,.sl-unmaint-note):not(:has(> h4, > summary > h4)){padding:12px 14px;margin-top:10px}
+html.tt-popups-on .sl-bubble > :is(.sl-sec,.sl-unmaint-note):last-child{margin-bottom:16px}
 html.tt-popups-on .sl-bubble .sl-unmaint-note h4{
   display:inline-flex;background:var(--tt-err,#d9433f);color:var(--tt-err-fg,#fff);
   border-radius:999px;padding:3px 12px;

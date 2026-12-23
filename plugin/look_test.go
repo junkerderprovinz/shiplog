@@ -205,3 +205,17 @@ func TestAGlyphTakesTheInkOfAFilledButton(t *testing.T) {
 		t.Errorf("the ink rule sits at %d, it has to follow the light window's at %d", filled, light)
 	}
 }
+
+// TestAWindowWithoutAFootKeepsAGapBelowItsLastCard covers a window that names
+// no source, where the last card is also the last thing in it.
+func TestAWindowWithoutAFootKeepsAGapBelowItsLastCard(t *testing.T) {
+	if !strings.Contains(read(t, "styles/docker.css"), "html.tt-popups-on .sl-bubble > :is(.sl-sec,.sl-unmaint-note):last-child{margin-bottom:16px}") {
+		t.Error("the last card touches the window's edge")
+	}
+}
+
+func TestTwoLinksInARowWrapOnANarrowPage(t *testing.T) {
+	if !strings.Contains(read(t, "styles/settings.css"), ".sl-row-act .sl-act { flex-wrap: wrap; justify-content: flex-end; }") {
+		t.Error("a second link runs out of its card")
+	}
+}
