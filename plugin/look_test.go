@@ -152,3 +152,45 @@ func TestTheInfoGlyphFollowsShapeAndGlyphStyle(t *testing.T) {
 		}
 	}
 }
+
+// TestAGlyphKeepsItsAccentOnALightPage follows GlimStone's --accent-glyph: a
+// glyph is a shape and not text, so on a light page only an accent paler than
+// 0.86 darkens, and with more contrast it takes the ink's step.
+func TestAGlyphKeepsItsAccentOnALightPage(t *testing.T) {
+	glyph := func(hue string) string {
+		return "oklab(from " + hue + " min(l, var(--sl-glyph-l)) calc(a * min(1, var(--sl-glyph-l) / l)) calc(b * min(1, var(--sl-glyph-l) / l)))"
+	}
+	for f, want := range map[string][]string{
+		"styles/settings.css": {
+			"html.tt-popups-on:is(.Theme--white, .Theme--azure) .sl-tab { --sl-glyph-l: .86; --sl-glyph: " + glyph("var(--sl-hue, var(--tt-accent, #FCC419))") + "; }",
+			"html.tt-popups-on:is(.Theme--white, .Theme--azure) .sl-tab { --sl-glyph-l: .4; }",
+			"html.tt-popups-on .sl-tab .sl-tabico { color: var(--sl-glyph); }",
+		},
+		"styles/docker.css": {
+			"html.tt-popups-on .sl-bubble.sl-light{--sl-glyph-l:.86}",
+			"html.tt-popups-on .sl-bubble.sl-light{--sl-glyph-l:.4}",
+			"color:" + glyph("var(--sl-tint)") + "}",
+		},
+	} {
+		css := read(t, f)
+		for _, w := range want {
+			if !strings.Contains(css, w) {
+				t.Errorf("%s is missing %q", f, w)
+			}
+		}
+	}
+}
+
+// TestAMarkShowsOnALightButton keeps the give and help marks apart from a light
+// button's ground, in GlimStone's brand colours for the light theme.
+func TestAMarkShowsOnALightButton(t *testing.T) {
+	css := read(t, "styles/settings.css")
+	for _, want := range []string{
+		"html.tt-popups-on:is(.Theme--white, .Theme--azure) #sl-cfg .sl-rbtn-unit { --sl-brand-coffee: #ffcc00; --sl-brand-paypal: #003087; --sl-brand-github: #181717; --sl-brand-discord: #5865f2; }",
+		"#sl-cfg .sl-github-mark { color: var(--sl-brand-github); }",
+	} {
+		if !strings.Contains(css, want) {
+			t.Errorf("settings.css is missing %q", want)
+		}
+	}
+}

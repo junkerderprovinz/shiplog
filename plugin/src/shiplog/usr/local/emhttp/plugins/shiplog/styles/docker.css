@@ -253,6 +253,12 @@ html.tt-popups-on .sl-bubble .sl-gh:is(:hover,:focus-visible){background:var(--t
 html.tt-popups-on .sl-bubble .sl-x:is(:hover,:focus-visible){background:var(--tt-hover,color-mix(in srgb,var(--tt-chip,rgba(128,128,128,.18)),var(--sl-tint) 22%))}
 html.tt-popups-on .sl-bubble :is(.sl-gh,.sl-x):is(:hover,:focus-visible) svg,
 html.tt-popups-on .sl-bubble .sl-relx:is(:hover,:focus-visible){color:var(--sl-tint)}
+/* A pale tint would vanish on the light window, so a glyph there darkens to
+   GlimStone's .86, and with more contrast to the ink's step. */
+html.tt-popups-on .sl-bubble.sl-light{--sl-glyph-l:.86}
+@media (prefers-contrast:more){html.tt-popups-on .sl-bubble.sl-light{--sl-glyph-l:.4}}
+html.tt-popups-on .sl-bubble.sl-light :is(.sl-gh,.sl-x):is(:hover,:focus-visible) svg,
+html.tt-popups-on .sl-bubble.sl-light .sl-relx:is(:hover,:focus-visible){color:oklab(from var(--sl-tint) min(l, var(--sl-glyph-l)) calc(a * min(1, var(--sl-glyph-l) / l)) calc(b * min(1, var(--sl-glyph-l) / l)))}
 html.tt-popups-on .sl-bubble .sl-upd.sl-upd-off{box-shadow:none;background:var(--sl-card);color:var(--sl-dim)}
 /* Each badge overhangs its card's top edge by half its height. Vertical margins
    between siblings collapse, so only the top margin sets the gap, and 18px

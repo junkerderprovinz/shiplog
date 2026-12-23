@@ -318,7 +318,9 @@ input[type="password"]::-ms-reveal, input[type="password"]::-ms-clear { display:
    at rest, the brand's own colour and one sheen under the pointer. */
 #sl-cfg .sl-rbtn-rows { display: flex; flex-wrap: wrap; gap: 13px; margin-top: 12px; }
 #sl-cfg .sl-rbtn-rows.sl-give { margin-top: 21px; }
-#sl-cfg .sl-rbtn-unit { position: relative; display: inline-flex; border-radius: var(--tt-radius-pill, 9999px); overflow: hidden; isolation: isolate; --sl-brand-coffee: #ffdd00; --sl-brand-paypal: #4fb5f0; --sl-brand-bitcoin: #f7931a; --sl-brand-discord: #949cf7; }
+#sl-cfg .sl-rbtn-unit { position: relative; display: inline-flex; border-radius: var(--tt-radius-pill, 9999px); overflow: hidden; isolation: isolate; --sl-brand-coffee: #ffdd00; --sl-brand-paypal: #4fb5f0; --sl-brand-bitcoin: #f7931a; --sl-brand-github: #fff; --sl-brand-discord: #949cf7; }
+/* TowerTorch's light button ground swallows a white or a pale mark. */
+html.tt-popups-on:is(.Theme--white, .Theme--azure) #sl-cfg .sl-rbtn-unit { --sl-brand-coffee: #ffcc00; --sl-brand-paypal: #003087; --sl-brand-github: #181717; --sl-brand-discord: #5865f2; }
 #sl-cfg .sl-rbtn { position: relative; display: block; flex: none; box-sizing: border-box; width: 160px; height: 46.6px; padding: 0; background: var(--tt-surface-3, #2e2e2e); text-decoration: none; cursor: pointer; }
 #sl-cfg .sl-rbtn:hover { text-decoration: none; }
 #sl-cfg .sl-rbtn:focus-visible { outline: none !important; filter: none !important; box-shadow: inset 0 0 0 var(--tt-focus-ring-width, 2px) var(--sl-focus) !important; }
@@ -332,7 +334,7 @@ input[type="password"]::-ms-reveal, input[type="password"]::-ms-clear { display:
 #sl-cfg .sl-rbtn-name { max-width: 100%; overflow: hidden; white-space: nowrap; padding-block: .15em; margin-block: -.15em; font-size: var(--tt-text-body, 14px); font-weight: 700; }
 #sl-cfg .sl-paypal-mark { color: var(--sl-brand-paypal); }
 #sl-cfg .sl-bitcoin-mark { color: var(--sl-brand-bitcoin); }
-#sl-cfg .sl-github-mark { color: #fff; }
+#sl-cfg .sl-github-mark { color: var(--sl-brand-github); }
 #sl-cfg .sl-discord-mark { color: var(--sl-brand-discord); }
 #sl-cfg .sl-tile-github { --sl-give: #181717; --sl-give-ink: #fff; }
 #sl-cfg .sl-tile-discord { --sl-give: #5865f2; --sl-give-ink: #fff; }
@@ -675,10 +677,18 @@ html.tt-popups-on .sl-cfg .sl-tab:not([aria-selected="true"]):hover { background
 /* The tab-strip colour rule: an idle tab's glyph wears its colour, the open tab
    wears it as its fill, and in the reactive mode an idle glyph rests grey until
    the pointer or the focus reaches it. */
-html.tt-popups-on .sl-tab .sl-tabico { color: var(--sl-hue, var(--tt-accent, #FCC419)); }
+html.tt-popups-on .sl-tab { --sl-glyph: var(--sl-hue, var(--tt-accent, #FCC419)); }
+/* GlimStone's --accent-glyph: a glyph is a shape and not text, so on a light
+   page only an accent paler than .86 comes down to that step, and with more
+   contrast it takes the ink's. */
+html.tt-popups-on:is(.Theme--white, .Theme--azure) .sl-tab { --sl-glyph-l: .86; --sl-glyph: oklab(from var(--sl-hue, var(--tt-accent, #FCC419)) min(l, var(--sl-glyph-l)) calc(a * min(1, var(--sl-glyph-l) / l)) calc(b * min(1, var(--sl-glyph-l) / l))); }
+@media (prefers-contrast: more) {
+  html.tt-popups-on:is(.Theme--white, .Theme--azure) .sl-tab { --sl-glyph-l: .4; }
+}
+html.tt-popups-on .sl-tab .sl-tabico { color: var(--sl-glyph); }
 html.tt-popups-on .sl-tab[aria-selected="true"] .sl-tabico,
 html.tt-popups-on .sl-reactive .sl-tab .sl-tabico { color: inherit; }
-html.tt-popups-on .sl-reactive .sl-tab:not([aria-selected="true"]):is(:hover, :focus-visible) .sl-tabico { color: var(--sl-hue, var(--tt-accent, #FCC419)); }
+html.tt-popups-on .sl-reactive .sl-tab:not([aria-selected="true"]):is(:hover, :focus-visible) .sl-tabico { color: var(--sl-glyph); }
 html.tt-popups-on .sl-bubble {
   --sl-bubble-bg: var(--tt-surface-window, #242424);
   background: var(--sl-bubble-bg); color: var(--tt-text, #e6e6e6);
