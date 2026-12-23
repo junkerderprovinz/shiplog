@@ -133,6 +133,21 @@ test('the support thread is linked only when it is a web address', async () => {
   }
 });
 
+test('a plugin installed from GitHub links its repository', async () => {
+  const { win } = await opened([]);
+  const html = (pluginURL) => win.shiplogPlugins.windowHTML({ ...plugins[0], support: '', pluginURL });
+  for (const url of [
+    'https://raw.githubusercontent.com/unraid/unassigned.devices/master/unassigned.devices.plg',
+    'https://github.com/unraid/unassigned.devices/raw/master/unassigned.devices.plg',
+    'https://github.com/unraid/unassigned.devices/releases/latest/download/unassigned.devices.plg'
+  ]) {
+    assert.match(html(url), /class="sl-gh" href="https:\/\/github\.com\/unraid\/unassigned\.devices"[^>]*>.*Repository/, url);
+  }
+  for (const other of [undefined, '', 'https://example.com/unraid/unassigned.devices/a.plg', 'https://github.com.evil.example/a/b/c.plg', 'https://github.com/a"onclick="x/b/c.plg']) {
+    assert.doesNotMatch(html(other), /sl-gh/, String(other));
+  }
+});
+
 test('a plugin CA deprecated wears the deprecated chip and gives the reason in its window', async () => {
   const dep = { ...plugins[0], state: 'current', ca: 'deprecated', caNote: 'Use the NG plugin' };
   const { doc, win } = await opened([['a.plg', { update: false }]], [dep]);

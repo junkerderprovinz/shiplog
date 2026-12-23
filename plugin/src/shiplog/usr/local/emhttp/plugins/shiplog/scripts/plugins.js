@@ -27,7 +27,7 @@
     plgUnchecked: "Not checked yet",
     plgUncheckedHint: "Unraid has not checked this plugin for updates since boot. Click Check for Updates at the top of the Plugins tab.",
     plgNoNotes: "This plugin ships no release notes.",
-    plgSupport: "Support thread",
+    plgSupport: "Support thread", repository: "Repository",
     plgRemoved: "Removed from Community Applications",
     deprecated: "DEPRECATED", unmaintained: "Discontinued",
     unmaintainedHint: "No more updates. Consider migrating to a maintained alternative.",
@@ -111,12 +111,24 @@
     return [p.min ? "≥ " + p.min : "", p.max ? "≤ " + p.max : ""].filter(Boolean).join(", ");
   }
 
+  function linkButton(url, words) {
+    const t = esc(words);
+    return `<a class="sl-gh" href="${esc(url)}" target="_blank" rel="noopener" title="${t}" aria-label="${t}">${labelled(G.ExternalLink, words)}</a>`;
+  }
+  // The GitHub repository a plugin's .plg is installed from, or "" for one
+  // hosted elsewhere.
+  function repoURL(plg) {
+    const m = /^https:\/\/(?:raw\.githubusercontent|github)\.com\/([\w.-]+\/[\w.-]+)\//i.exec(plg || "");
+    return m ? "https://github.com/" + m[1] : "";
+  }
+
   function windowHTML(p) {
     const upd = p.state === "available";
     const ver = (upd || p.state === "incompatible") && p.latest
       ? `${esc(p.installed)} → <b>${esc(p.latest)}</b>` : `<b>${esc(p.installed)}</b>`;
-    const support = /^https?:\/\//i.test(p.support || "")
-      ? `<a class="sl-gh" href="${esc(p.support)}" target="_blank" rel="noopener" title="${esc(T("plgSupport"))}">${labelled(G.ExternalLink, T("plgSupport"))}</a>` : "";
+    const repo = repoURL(p.pluginURL);
+    const repository = repo ? linkButton(repo, T("repository")) : "";
+    const support = /^https?:\/\//i.test(p.support || "") ? linkButton(p.support, T("plgSupport")) : "";
     const update = upd
       ? `<a class="sl-upd" href="#" title="${esc(T("plgUpdateHint"))}">${labelled(G.Sync, T("updateNow"))}</a>` : "";
     let note = "";
@@ -134,7 +146,7 @@
         <span class="sl-pill sl-${dot(p)}"><span class="sl-dot"></span>${esc(stateLabel(p))}</span>
         ${caPill(p)}</span>
         <span class="sl-jump" title="${esc(p.name)}">${esc(p.name)}</span>
-        <span class="sl-bh-right">${update}${support}<span class="sl-x" role="button" tabindex="0" aria-label="${esc(T("close"))}" title="${esc(T("close"))}">${G.Close || "×"}</span></span>
+        <span class="sl-bh-right">${update}${repository}${support}<span class="sl-x" role="button" tabindex="0" aria-label="${esc(T("close"))}" title="${esc(T("close"))}">${G.Close || "×"}</span></span>
       </div>
       ${caNote(p)}${note}${notes}`;
   }
