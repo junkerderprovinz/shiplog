@@ -8,44 +8,18 @@ import (
 	"testing"
 )
 
-// TestACheckRefusesATokenInItsURL keeps the GitHub and Docker Hub tokens out
-// of nginx's access log, which records every URL with its query: a check that
-// gets its token as a GET parameter answers without using it.
-func TestACheckRefusesATokenInItsURL(t *testing.T) {
-	for _, check := range []string{"github-check.php", "dockerhub-check.php"} {
-		path, err := filepath.Abs(filepath.Join(pluginDir, "server", check))
-		if err != nil {
-			t.Fatal(err)
-		}
-		var got struct {
-			OK      bool   `json:"ok"`
-			Message string `json:"message"`
-		}
-		runPHP(t, "N", "notify.php", `$_SERVER['REQUEST_METHOD'] = 'GET'; $_GET = ['user' => 'someone', 'token' => 'ghp_leaked']; include `+phpString(path)+`;`, &got)
-		if got.OK || strings.Contains(got.Message, "ghp_leaked") {
-			t.Errorf("%s took a token from its URL: %+v", check, got)
-		}
-		src := read(t, filepath.Join("server", check))
-		if strings.Contains(src, "$_GET") {
-			t.Errorf("%s still reads the query string", check)
-		}
-	}
-}
-
-// TestTheChecksPostTheirTokens sends the tokens to the checks in the body of
-// a POST, which Unraid checks for its CSRF token.
-func TestTheChecksPostTheirTokens(t *testing.T) {
+// TestATokenIsCheckedInTheBodyOfAPost keeps the GitHub and Docker Hub tokens
+// out of nginx's access log, which records every URL with its query.
+func TestATokenIsCheckedInTheBodyOfAPost(t *testing.T) {
 	js := read(t, filepath.Join("scripts", "settings.js"))
-	if regexp.MustCompile(`[?&](token|user)=`).MatchString(js) {
-		t.Error("settings.js still puts a token or a login in a check's URL")
+	if regexp.MustCompile(`[?&](token|user|secret)=`).MatchString(js) {
+		t.Error("settings.js puts a token or a login in a check's URL")
 	}
-	for _, kind := range []string{"github", "dockerhub"} {
-		if !regexp.MustCompile(kind + `: function \(\) \{ return \{ post: \{`).MatchString(js) {
-			t.Errorf("the %s check does not post its fields", kind)
-		}
+	if !strings.Contains(js, `engine("tokens/check", "POST", {`) {
+		t.Error("settings.js does not post a token to the engine")
 	}
-	if !strings.Contains(js, `body.set("csrf_token", window.csrf_token || "")`) {
-		t.Error("a posted check goes without Unraid's CSRF token")
+	if !strings.Contains(read(t, filepath.Join("server", "status.php")), `'tokens/check' => ['POST']`) {
+		t.Error("status.php does not pass the check on")
 	}
 }
 

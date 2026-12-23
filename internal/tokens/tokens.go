@@ -112,6 +112,17 @@ func (w *Watch) Look(ctx context.Context) []State {
 	return set
 }
 
+// Check has the provider judge a secret typed into the settings, saved or not.
+// It reports false for a token it does not know.
+func (w *Watch) Check(ctx context.Context, id, secret string) (State, bool) {
+	for _, t := range w.Tokens {
+		if t.ID == id {
+			return judge(ctx, t, secret), true
+		}
+	}
+	return State{}, false
+}
+
 // ask returns one state per token, empty where none is set, and the indexes of
 // the tokens a provider was asked about.
 func (w *Watch) ask(ctx context.Context) (states []State, asked []int) {

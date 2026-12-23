@@ -205,7 +205,7 @@ func main() {
 	}
 	a := api.New(db, db, eng, cfg.GithubToken).
 		WithUpdateCheck(docker, msg).
-		WithTokens(toks.Look).
+		WithTokens(toks).
 		WithFortress(report).
 		WithGuards(db, func() bool { return backups != nil && backups.Available() })
 	if notifier != nil && cfg.NotifyFile != "" {

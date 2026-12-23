@@ -404,19 +404,27 @@
     e.dispatchEvent(new Event("change", { bubbles: true }));
   }
   var CHECKS = {
-    github: function () { return { post: { token: val("GITHUB_TOKEN") }, url: "github-check.php" }; },
-    dockerhub: function () { return { post: { user: val("DOCKERHUB_USERNAME"), token: val("DOCKERHUB_TOKEN") }, url: "dockerhub-check.php" }; },
     ollama: function () { return "ollama-check.php?url=" + encodeURIComponent(val("OLLAMA_URL")) + "&model=" + encodeURIComponent(val("OLLAMA_MODEL")); },
     "ollama-detect": function () { return "ollama-detect.php?url=" + encodeURIComponent(val("OLLAMA_URL")); },
     llamaswap: function () { return "llamaswap-check.php?url=" + encodeURIComponent(val("LLAMASWAP_URL")) + "&model=" + encodeURIComponent(val("LLAMASWAP_MODEL")); }
   };
-  // A check that carries a token posts it, so it never stands in a URL that
-  // nginx logs.
-  function checkRequest(c) {
-    if (typeof c === "string") return ["/plugins/shiplog/server/" + c];
-    var body = new URLSearchParams(c.post);
-    body.set("csrf_token", window.csrf_token || "");
-    return ["/plugins/shiplog/server/" + c.url, { method: "POST", body: body, credentials: "same-origin" }];
+  var TOKEN_FIELDS = { github: ["GITHUB_TOKEN"], dockerhub: ["DOCKERHUB_USERNAME", "DOCKERHUB_TOKEN"] };
+  // The token goes in the body of a POST, since nginx logs every URL.
+  function checkToken(id, btn, out) {
+    var empty = TOKEN_FIELDS[id].filter(function (n) { return !val(n).trim(); })[0];
+    if (empty) {
+      verdict(btn, out, false);
+      form.querySelector('[name="' + empty + '"]').focus();
+      return;
+    }
+    var secret = TOKEN_FIELDS[id].map(function (n) { return val(n).trim(); }).join(":");
+    engine("tokens/check", "POST", { id: id, secret: secret })
+      .then(function (s) {
+        if (s.error) throw new Error(s.error);
+        verdict(btn, out, s.state === "valid");
+        tokenLine(out, s);
+      })
+      .catch(function () { verdict(btn, out, false, plain(T.s_unreachable)); });
   }
   root.querySelectorAll("[data-sl-check]").forEach(function (btn) {
     var kind = btn.getAttribute("data-sl-check"), out = byId(btn.getAttribute("data-sl-out"));
@@ -427,7 +435,8 @@
       btn.setAttribute("aria-busy", "true");
       out.className = "sl-res run";
       out.textContent = (kind === "ollama-detect" ? T.s_autodetect : T.s_check) + " …";
-      fetch.apply(window, checkRequest(CHECKS[kind]()))
+      if (TOKEN_FIELDS[kind]) { checkToken(kind, btn, out); return; }
+      fetch("/plugins/shiplog/server/" + CHECKS[kind]())
         .then(function (r) { return r.json(); })
         .then(function (d) {
           verdict(btn, out, !!d.ok, d.message);
@@ -614,6 +623,11 @@
   /* Under each token's field stands whether it still works and until when, as
      the engine heard it from the provider. */
   var TOKEN_LINES = { github: "sl-gh-result", dockerhub: "sl-dh-result", openrouter: "sl-or-key-result" };
+  function tokenLine(out, state) {
+    var said = window.ShipLogTokens.line(state, T, window.SL_LANG, new Date());
+    out.className = "sl-res " + said.tone;
+    out.textContent = said.text;
+  }
   function loadTokens() {
     orGet("tokens")
       .then(function (d) {
@@ -621,9 +635,8 @@
         d.tokens.forEach(function (t) { states[t.id] = t; });
         Object.keys(TOKEN_LINES).forEach(function (id) {
           var out = byId(TOKEN_LINES[id]);
-          var said = states[id] ? window.ShipLogTokens.line(states[id], T, window.SL_LANG, new Date()) : { tone: "", text: "" };
-          out.className = "sl-res " + said.tone;
-          out.textContent = said.text;
+          if (states[id]) tokenLine(out, states[id]);
+          else out.textContent = "";
         });
       })
       .catch(function () {});

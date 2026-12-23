@@ -94,7 +94,7 @@ type API struct {
 	hub        func(context.Context) bool
 	channels   Channels
 	openRouter *openRouterRoutes
-	tokens     func(context.Context) []tokens.State
+	tokens     TokenWatch
 	plugins    PluginScanner
 	mine       TemplateReader
 	caTmpl     CATemplates
@@ -284,10 +284,34 @@ func verifyChangelogFile(ctx context.Context, client *http.Client, url string) s
 	return ""
 }
 
-// WithTokens serves /api/tokens, which never carries a token itself.
-func (a *API) WithTokens(look func(context.Context) []tokens.State) *API {
-	a.tokens = look
+// TokenWatch knows the state of the saved tokens and checks a typed one.
+type TokenWatch interface {
+	Look(ctx context.Context) []tokens.State
+	Check(ctx context.Context, id, secret string) (tokens.State, bool)
+}
+
+// WithTokens serves /api/tokens, whose answers never carry a token itself.
+func (a *API) WithTokens(w TokenWatch) *API {
+	a.tokens = w
 	return a
+}
+
+func (a *API) listTokens(w http.ResponseWriter, r *http.Request) {
+	writeJSON(w, http.StatusOK, map[string]any{"tokens": a.tokens.Look(r.Context())})
+}
+
+func (a *API) checkToken(w http.ResponseWriter, r *http.Request) {
+	var req struct {
+		ID     string `json:"id"`
+		Secret string `json:"secret"`
+	}
+	err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 4<<10)).Decode(&req)
+	state, known := a.tokens.Check(r.Context(), req.ID, req.Secret)
+	if err != nil || !known {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid"})
+		return
+	}
+	writeJSON(w, http.StatusOK, state)
 }
 
 // verifyGitHubRepo checks a normalized "https://github.com/owner/repo" source.
@@ -340,9 +364,8 @@ func (a *API) Handler() http.Handler {
 	mux.HandleFunc("GET /api/guards", a.listGuards)
 	mux.HandleFunc("GET /api/notify-hub", a.notifyHub)
 	if a.tokens != nil {
-		mux.HandleFunc("GET /api/tokens", func(w http.ResponseWriter, r *http.Request) {
-			writeJSON(w, http.StatusOK, map[string]any{"tokens": a.tokens(r.Context())})
-		})
+		mux.HandleFunc("GET /api/tokens", a.listTokens)
+		mux.HandleFunc("POST /api/tokens/check", a.checkToken)
 	}
 	if a.mine != nil {
 		mux.HandleFunc("PUT /api/template-hidden", a.setTemplateHidden)

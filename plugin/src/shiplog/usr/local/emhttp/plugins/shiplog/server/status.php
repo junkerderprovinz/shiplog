@@ -21,9 +21,9 @@
  *                    fortress/leave|fortress/out|fortress/rejoin|notify|notify/test,
  *                    method=POST|PUT|DELETE, data=<JSON body>
  *   POST status.php  path=fortress/member, method=DELETE, id=<member id>
- *   POST status.php  path=openrouter/key (PUT, DELETE)|openrouter/check|openrouter/try (POST)
+ *   POST status.php  path=openrouter/key (PUT, DELETE)|openrouter/check|openrouter/try|tokens/check (POST)
  *
- * The OpenRouter key comes in the body of a POST alone, and no answer carries it.
+ * A key or token comes in the body of a POST alone, and no answer carries it.
  */
 
 $sock   = '/var/run/shiplog.sock';
@@ -41,7 +41,8 @@ $writes = ['refresh' => ['POST'], 'override' => ['PUT', 'DELETE'],
            'fortress/leave' => ['POST'], 'fortress/out' => ['POST'], 'fortress/rejoin' => ['POST'],
            'fortress/member' => ['DELETE'],
            'notify' => ['PUT'], 'notify/test' => ['POST'],
-           'openrouter/key' => ['PUT', 'DELETE'], 'openrouter/check' => ['POST'], 'openrouter/try' => ['POST']];
+           'openrouter/key' => ['PUT', 'DELETE'], 'openrouter/check' => ['POST'], 'openrouter/try' => ['POST'],
+           'tokens/check' => ['POST']];
 
 $deny = function ($code) {
     http_response_code($code);

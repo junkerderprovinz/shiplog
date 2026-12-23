@@ -67,6 +67,20 @@ func TestLookReportsWhatTheProviderSays(t *testing.T) {
 	}
 }
 
+func TestCheckJudgesATypedTokenWithoutAnnouncingIt(t *testing.T) {
+	d := &desk{secret: "saved", at: now, err: ErrRejected}
+	w := d.watch(memory{})
+	if got, ok := w.Check(context.Background(), "github", "typed"); !ok || got != (State{ID: "github", State: "rejected"}) {
+		t.Errorf("got %+v, %v", got, ok)
+	}
+	if len(d.sent) != 0 {
+		t.Errorf("sent %q", d.sent)
+	}
+	if _, ok := w.Check(context.Background(), "gitlab", "typed"); ok || d.asked != 1 {
+		t.Errorf("an unknown token was checked, %d asked", d.asked)
+	}
+}
+
 func TestLookAsksOnceADayAndAtOnceForANewToken(t *testing.T) {
 	d := &desk{secret: "a", at: now}
 	w := d.watch(memory{})
