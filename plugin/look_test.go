@@ -194,3 +194,14 @@ func TestAMarkShowsOnALightButton(t *testing.T) {
 		}
 	}
 }
+
+// TestAGlyphTakesTheInkOfAFilledButton covers TowerTorch's neutral rainbow,
+// which fills a hovered button with the accent the glyph would take.
+func TestAGlyphTakesTheInkOfAFilledButton(t *testing.T) {
+	css := read(t, "styles/docker.css")
+	filled := strings.Index(css, "html.tt-popups-on.tt-shares-rbneutral .sl-bubble :is(.sl-gh,.sl-x):hover svg{color:inherit}")
+	light := strings.Index(css, "html.tt-popups-on .sl-bubble.sl-light :is(.sl-gh,.sl-x):is(:hover,:focus-visible) svg")
+	if filled < 0 || filled < light {
+		t.Errorf("the ink rule sits at %d, it has to follow the light window's at %d", filled, light)
+	}
+}
