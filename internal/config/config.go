@@ -56,6 +56,9 @@ type Config struct {
 	// NotifyTemplates (NOTIFY_TEMPLATES) announces the options a container's
 	// template gained in Community Applications.
 	NotifyTemplates bool
+	// NotifyTokens (NOTIFY_TOKENS, on unless "false") announces a token that is
+	// about to expire or that its provider rejects.
+	NotifyTokens bool
 	// NotifyMinRisk (NOTIFY_MIN_RISK: low|medium|high|critical) sends no
 	// notice for an update of lower risk. Empty sends every one.
 	NotifyMinRisk string
@@ -122,6 +125,7 @@ func Load() Config {
 		NotifyFile:        os.Getenv("NOTIFY_FILE"),
 		NotifyBatch:       truthy("NOTIFY_BATCH"),
 		NotifyTemplates:   truthy("NOTIFY_TEMPLATES"),
+		NotifyTokens:      !falsy("NOTIFY_TOKENS"),
 		NotifyMinRisk:     minRisk(os.Getenv("NOTIFY_MIN_RISK")),
 		FortressDir:       os.Getenv("FORTRESS_DIR"),
 		RunsFile:          os.Getenv("RUNS_FILE"),

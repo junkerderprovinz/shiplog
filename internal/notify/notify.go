@@ -15,6 +15,7 @@ import (
 	"sort"
 	"strings"
 	"sync"
+	"time"
 
 	kit "github.com/junkerderprovinz/parleyport/kit/notify"
 	"github.com/junkerderprovinz/parleyport/kit/notify/legacy"
@@ -366,6 +367,26 @@ func NewerTemplates(ts []NewerTemplate) kit.Event {
 	}
 	e.Body = strings.Join(body, "\n")
 	return e
+}
+
+// TokenExpires is the message ahead of the day a token stops working. Page is
+// where a new one is made.
+func TokenExpires(name, page string, at time.Time) kit.Event {
+	return token("token.expires", name+" expires on "+at.Local().Format("2 January 2006"), page,
+		"Create a new one and save it in ShipLog's settings under Sources.")
+}
+
+// TokenRejected is the message about a token its provider no longer takes.
+func TokenRejected(name, page string) kit.Event {
+	return token("token.rejected", name+" rejected", page,
+		"It may have expired or been revoked. Create a new one and save it in ShipLog's settings under Sources.")
+}
+
+func token(kind, title, page, body string) kit.Event {
+	return kit.Event{
+		Kind: kind, Severity: kit.SeverityWarning, Title: title, Body: body, Link: page,
+		HTML: fmt.Sprintf(`🚢 <b>ShipLog</b> · <b>%s</b>: %s<br/><a href="%s">%s</a>`, esc(title), esc(body), esc(page), esc(page)),
+	}
 }
 
 // maxKey is the longest key TollRoll takes.

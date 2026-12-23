@@ -24,6 +24,7 @@ import (
 	"github.com/junkerderprovinz/shiplog/internal/sources"
 	"github.com/junkerderprovinz/shiplog/internal/store"
 	"github.com/junkerderprovinz/shiplog/internal/templates"
+	"github.com/junkerderprovinz/shiplog/internal/tokens"
 )
 
 //go:embed status.html
@@ -93,6 +94,7 @@ type API struct {
 	hub        func(context.Context) bool
 	channels   Channels
 	openRouter *openRouterRoutes
+	tokens     func(context.Context) []tokens.State
 	plugins    PluginScanner
 	mine       TemplateReader
 	caTmpl     CATemplates
@@ -282,6 +284,12 @@ func verifyChangelogFile(ctx context.Context, client *http.Client, url string) s
 	return ""
 }
 
+// WithTokens serves /api/tokens, which never carries a token itself.
+func (a *API) WithTokens(look func(context.Context) []tokens.State) *API {
+	a.tokens = look
+	return a
+}
+
 // verifyGitHubRepo checks a normalized "https://github.com/owner/repo" source.
 // Anything but a 200 or 404 leaves checked false, so a rate limit or network
 // error does not block a save.
@@ -331,6 +339,11 @@ func (a *API) Handler() http.Handler {
 	mux.HandleFunc("DELETE /api/unmaintained-suppression", a.deleteSuppression)
 	mux.HandleFunc("GET /api/guards", a.listGuards)
 	mux.HandleFunc("GET /api/notify-hub", a.notifyHub)
+	if a.tokens != nil {
+		mux.HandleFunc("GET /api/tokens", func(w http.ResponseWriter, r *http.Request) {
+			writeJSON(w, http.StatusOK, map[string]any{"tokens": a.tokens(r.Context())})
+		})
+	}
 	if a.mine != nil {
 		mux.HandleFunc("PUT /api/template-hidden", a.setTemplateHidden)
 		mux.HandleFunc("DELETE /api/template-hidden", a.setTemplateHidden)

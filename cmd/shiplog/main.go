@@ -41,6 +41,7 @@ import (
 	"github.com/junkerderprovinz/shiplog/internal/store"
 	"github.com/junkerderprovinz/shiplog/internal/summarize"
 	"github.com/junkerderprovinz/shiplog/internal/templates"
+	"github.com/junkerderprovinz/shiplog/internal/tokens"
 	"github.com/junkerderprovinz/shiplog/internal/updater"
 	"github.com/junkerderprovinz/shiplog/internal/updates"
 	"github.com/junkerderprovinz/shiplog/internal/vulns"
@@ -177,6 +178,11 @@ func main() {
 		}
 	}
 	eng.WithTemplateWatch(watch.Look)
+	toks := &tokens.Watch{Tokens: tokenList(cfg), Store: db}
+	if cfg.NotifyTokens && notifier != nil {
+		toks.Send = notifier.Send
+	}
+	go toks.Run(ctx)
 	ran := make(chan struct{})
 	go func() {
 		eng.Run(ctx)
@@ -199,6 +205,7 @@ func main() {
 	}
 	a := api.New(db, db, eng, cfg.GithubToken).
 		WithUpdateCheck(docker, msg).
+		WithTokens(toks.Look).
 		WithFortress(report).
 		WithGuards(db, func() bool { return backups != nil && backups.Available() })
 	if notifier != nil && cfg.NotifyFile != "" {

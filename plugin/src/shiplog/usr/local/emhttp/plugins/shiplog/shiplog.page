@@ -36,6 +36,7 @@ $vulnCheck = (!isset($cfg['VULN_CHECK']) || $cfg['VULN_CHECK'] !== 'false');
 /* Update notices: one per container and every risk unless chosen otherwise. */
 $notifyBatch = (isset($cfg['NOTIFY_BATCH']) && $cfg['NOTIFY_BATCH'] === 'true');
 $notifyTemplates = (isset($cfg['NOTIFY_TEMPLATES']) && $cfg['NOTIFY_TEMPLATES'] === 'true');
+$notifyTokens = (!isset($cfg['NOTIFY_TOKENS']) || $cfg['NOTIFY_TOKENS'] !== 'false');
 $notifyMinRisk = (isset($cfg['NOTIFY_MIN_RISK']) && in_array($cfg['NOTIFY_MIN_RISK'], array('medium', 'high', 'critical'), true)) ? $cfg['NOTIFY_MIN_RISK'] : '';
 /* Auto-update settings, all off by default. */
 $auEn    = (isset($cfg['AUTOUPDATE_ENABLED']) && $cfg['AUTOUPDATE_ENABLED']==='true');
@@ -310,6 +311,10 @@ $slWin = function ($id, $title, $intro, $body) use ($slE, $slBtn, $L) {
         <div class="sl-lbl"><label for="sl-notify-templates-cb"><?=$slE($L['s_notify_templates'])?></label><?=$slInfo($L['s_notify_templates_desc'])?></div>
         <div class="sl-ctl"><?=$slSwitch('sl-notify-templates', 'NOTIFY_TEMPLATES', $notifyTemplates)?></div>
       </div>
+      <div class="sl-row">
+        <div class="sl-lbl"><label for="sl-notify-tokens-cb"><?=$slE($L['s_notify_tokens'])?></label><?=$slInfo($L['s_notify_tokens_desc'])?></div>
+        <div class="sl-ctl"><?=$slSwitch('sl-notify-tokens', 'NOTIFY_TOKENS', $notifyTokens)?></div>
+      </div>
     </section>
   </div>
 
@@ -565,6 +570,7 @@ var SL_LANG = <?=json_encode($lang !== '' ? $lang : 'en')?>;
 <script src="<?autov('/plugins/shiplog/scripts/release-notes.js')?>"></script>
 <script src="<?autov('/plugins/shiplog/scripts/version-card.js')?>"></script>
 <script src="<?autov('/plugins/shiplog/scripts/model-list.js')?>"></script>
+<script src="<?autov('/plugins/shiplog/scripts/token-state.js')?>"></script>
 <script src="<?autov('/plugins/shiplog/scripts/settings.js')?>"></script>
 <script src="<?autov('/plugins/shiplog/scripts/fortress-card.js')?>"></script>
 <script src="<?autov('/plugins/shiplog/scripts/fortress.js')?>"></script>

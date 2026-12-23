@@ -35,6 +35,15 @@ func TestTheVulnerabilityCheckIsOnUntilSwitchedOff(t *testing.T) {
 	}
 }
 
+func TestTheTokenMessagesAreOnUntilSwitchedOff(t *testing.T) {
+	for v, want := range map[string]bool{"": true, "true": true, "false": false} {
+		t.Setenv("NOTIFY_TOKENS", v)
+		if got := Load().NotifyTokens; got != want {
+			t.Errorf("NOTIFY_TOKENS=%q: %v, want %v", v, got, want)
+		}
+	}
+}
+
 func TestTheUpdateNoticesAreSingleAndUnfilteredByDefault(t *testing.T) {
 	t.Setenv("NOTIFY_BATCH", "")
 	t.Setenv("NOTIFY_MIN_RISK", "")

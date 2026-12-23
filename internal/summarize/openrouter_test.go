@@ -9,9 +9,11 @@ import (
 	"log"
 	"net/http"
 	"net/http/httptest"
+	"strconv"
 	"strings"
 	"sync"
 	"testing"
+	"time"
 
 	"github.com/junkerderprovinz/shiplog/internal/model"
 )
@@ -28,6 +30,7 @@ type fakeOpenRouter struct {
 	chatCode int    // status of /chat/completions, 200 when 0
 	answer   string // content of the chat answer
 	limit    string // limit_remaining of /key, null when ""
+	expires  string
 	echo     bool   // error bodies repeat the Authorization header
 	served   string // model of the chat answer, absent when ""
 	raw      string // metadata.raw of a chat error, absent when ""
@@ -69,7 +72,11 @@ func (f *fakeOpenRouter) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		if f.limit != "" {
 			limit = f.limit
 		}
-		_, _ = fmt.Fprintf(w, `{"data":{"label":"sk-or-v1-012...def","limit_remaining":%s,"is_free_tier":false}}`, limit)
+		expires := "null"
+		if f.expires != "" {
+			expires = strconv.Quote(f.expires)
+		}
+		_, _ = fmt.Fprintf(w, `{"data":{"label":"sk-or-v1-012...def","limit_remaining":%s,"is_free_tier":false,"expires_at":%s}}`, limit, expires)
 	case "/api/v1/chat/completions":
 		var b bytes.Buffer
 		_, _ = b.ReadFrom(r.Body)
@@ -188,6 +195,19 @@ func TestTheKeyCheckNamesWhatIsWrong(t *testing.T) {
 				t.Errorf("CheckKey = %q, want %q", got, tc.want)
 			}
 		})
+	}
+}
+
+func TestTheKeysExpirationComesFromTheKeyCall(t *testing.T) {
+	for expires, want := range map[string]time.Time{
+		"":                     {},
+		"2027-12-31T23:59:59Z": time.Date(2027, 12, 31, 23, 59, 59, 0, time.UTC),
+	} {
+		o := openRouterAt(t, &fakeOpenRouter{expires: expires}, "z-ai/glm-4.6", testKey)
+		got, err := o.expiration(context.Background(), testKey)
+		if err != nil || !got.Equal(want) {
+			t.Errorf("%q: got %v, %v, want %v", expires, got, err, want)
+		}
 	}
 }
 

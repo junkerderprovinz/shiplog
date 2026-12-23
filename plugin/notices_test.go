@@ -11,7 +11,7 @@ import (
 var noticeKeys = []string{
 	"s_notices", "s_notices_sub", "s_notify_batch", "s_notify_batch_desc", "s_notify_min_risk",
 	"s_notify_min_risk_desc", "s_nmr_all", "s_nmr_medium", "s_nmr_high", "s_nmr_critical", "s_notices_hub",
-	"s_notify_templates", "s_notify_templates_desc",
+	"s_notify_templates", "s_notify_templates_desc", "s_notify_tokens", "s_notify_tokens_desc",
 }
 
 func TestEveryLanguageNamesTheUpdateNoticeSettings(t *testing.T) {

@@ -116,7 +116,7 @@
       .then(function () {
         var t = new Date().toLocaleTimeString(window.SL_LANG, { hour: "2-digit", minute: "2-digit" });
         note("ok", T.s_saved + " · " + t);
-        if (j.restart) loadStatus();
+        if (j.restart) { loadStatus(); loadTokens(); }
       })
       .catch(function (e) {
         j.undo.forEach(function (fn) { fn(); });
@@ -521,6 +521,7 @@
         if (d.error) throw new Error(T["s_or_err_" + d.error] || T.s_or_err_save_failed);
         orState(d);
         savedNow();
+        loadTokens();
         return true;
       })
       .catch(function (e) {
@@ -540,6 +541,7 @@
         if (d.error) throw new Error(T.s_or_err_save_failed);
         orState(d);
         savedNow();
+        loadTokens();
       })
       .catch(function (e) { orFailed(orKeyOut, e.message || plain(T.s_unreachable)); fail(orRemove); });
   });
@@ -603,6 +605,25 @@
       .catch(function () { show("err", T.s_unreachable, T.s_unreachable_hint); auLoaded(null); });
   }
   loadStatus();
+
+  /* Under each token's field stands whether it still works and until when, as
+     the engine heard it from the provider. */
+  var TOKEN_LINES = { github: "sl-gh-result", dockerhub: "sl-dh-result", openrouter: "sl-or-key-result" };
+  function loadTokens() {
+    orGet("tokens")
+      .then(function (d) {
+        var states = {};
+        d.tokens.forEach(function (t) { states[t.id] = t; });
+        Object.keys(TOKEN_LINES).forEach(function (id) {
+          var out = byId(TOKEN_LINES[id]);
+          var said = states[id] ? window.ShipLogTokens.line(states[id], T, window.SL_LANG, new Date()) : { tone: "", text: "" };
+          out.className = "sl-res " + said.tone;
+          out.textContent = said.text;
+        });
+      })
+      .catch(function () {});
+  }
+  loadTokens();
 
   /* While a TollRoll of the fortress takes the messages over, the
      notifications tab says so above the channels it stands in for and on

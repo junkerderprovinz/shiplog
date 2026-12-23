@@ -181,6 +181,21 @@ func (o *OpenRouter) CheckKey(ctx context.Context) error {
 	return nil
 }
 
+// OpenRouterKeyExpiration asks OpenRouter when the key expires, zero for never.
+func OpenRouterKeyExpiration(ctx context.Context, key string) (time.Time, error) {
+	return (&OpenRouter{base: openRouterBase, client: openRouterClient()}).expiration(ctx, key)
+}
+
+func (o *OpenRouter) expiration(ctx context.Context, key string) (time.Time, error) {
+	var info struct {
+		Data struct {
+			ExpiresAt time.Time `json:"expires_at"`
+		} `json:"data"`
+	}
+	err := o.call(ctx, http.MethodGet, "/key", key, nil, &info)
+	return info.Data.ExpiresAt, err
+}
+
 // trialChangelog is what Try summarises: a real request at the cost of a few
 // hundred tokens.
 const trialChangelog = "## 1.1.0\n- Adds a dark mode.\n- Fixes a crash when the config file is empty."

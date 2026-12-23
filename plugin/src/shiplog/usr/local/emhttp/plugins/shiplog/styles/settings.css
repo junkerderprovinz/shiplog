@@ -150,6 +150,7 @@ html:is(.Theme--white, .Theme--azure) .sl-hero { --sl-hero-sil: 30%; }
 .sl-res { flex: 1 0 100%; text-align: end; font-size: 13px; overflow-wrap: anywhere; }
 .sl-res:empty { display: none; }
 .sl-res.ok { color: var(--sl-ok); }
+.sl-res.warn { color: var(--sl-warn); }
 .sl-res.err { color: var(--sl-err); }
 .sl-res.run, .sl-hint, .sl-unit { color: var(--sl-dim); font-size: 13px; }
 /* A check that runs wears the accent, as every running state does. */
