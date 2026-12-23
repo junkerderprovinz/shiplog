@@ -180,6 +180,21 @@ func TestCompareNamesWhatTheNewerTemplateAddsDropsAndKeeps(t *testing.T) {
 	}
 }
 
+func TestCompareTakesAPathWithAClosingSlashAsTheSame(t *testing.T) {
+	mine := []Option{{Name: "Shares", Type: "Path", Target: "/mnt/user"}, {Name: "Root", Type: "Path", Target: "/"}, {Name: "Prefix", Type: "Variable", Target: "PREFIX"}}
+	ca := []Option{{Name: "File path", Type: "Path", Target: "/mnt/user/"}, {Name: "Other prefix", Type: "Variable", Target: "PREFIX/"}}
+	added, gone, same := Compare(mine, ca)
+	if want := ca[1:]; !reflect.DeepEqual(added, want) {
+		t.Errorf("added = %+v, want %+v", added, want)
+	}
+	if want := mine[1:]; !reflect.DeepEqual(gone, want) {
+		t.Errorf("gone = %+v, want %+v", gone, want)
+	}
+	if want := mine[:1]; !reflect.DeepEqual(same, want) {
+		t.Errorf("same = %+v, want %+v", same, want)
+	}
+}
+
 func TestCompareNamesARepeatedOptionOnce(t *testing.T) {
 	ts := Option{Name: "Old port", Type: "Port", Target: "15636"}
 	_, gone, _ := Compare([]Option{ts, ts, ts}, nil)

@@ -10,6 +10,7 @@ import (
 	"fmt"
 	"net/url"
 	"os"
+	"path"
 	"path/filepath"
 	"regexp"
 	"strings"
@@ -149,8 +150,15 @@ type Option struct {
 	Target string `json:"target"`
 }
 
-// Key tells options apart by their kind and target, whatever their label.
-func (o Option) Key() string { return strings.ToLower(o.Type) + "\x00" + o.Target }
+// Key tells options apart by their kind and target, whatever their label. Docker
+// mounts /data and /data/ in the same place, so a path is cleaned first.
+func (o Option) Key() string {
+	kind, target := strings.ToLower(o.Type), o.Target
+	if kind == "path" {
+		target = path.Clean(target)
+	}
+	return kind + "\x00" + target
+}
 
 // find returns the path of the named container's template, whose file name may
 // differ from the container's in case.
