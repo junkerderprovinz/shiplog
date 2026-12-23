@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"maps"
+	"reflect"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -1864,5 +1865,24 @@ func TestPriorSummaryIsDroppedAfterAModelChange(t *testing.T) {
 	}
 	if priorSummary(prior, true, same, writer{"llama3"}) != nil {
 		t.Error("a summary from a model no longer set needs asking again")
+	}
+}
+
+func TestAFinishedSweepHandsOnTheContainersItCovers(t *testing.T) {
+	col, res, st := threeMoved()
+	col.list[1].Managed = true
+	var got [][]string
+	look := func(_ context.Context, names []string) { got = append(got, names) }
+	e := New(col, res, &fakeChangelog{}, st, time.Hour).WithTemplateWatch(look)
+	_ = e.Sweep(context.Background())
+	_ = e.WithIgnoreUnmanaged(true).Sweep(context.Background())
+	if want := [][]string{{"app-a", "app-b", "app-c"}, {"app-b"}}; !reflect.DeepEqual(got, want) {
+		t.Errorf("handed on %v, want %v", got, want)
+	}
+	stopped, cancel := context.WithCancel(context.Background())
+	cancel()
+	got = nil
+	if _ = e.Sweep(stopped); got != nil {
+		t.Errorf("a cancelled sweep handed on %v", got)
 	}
 }

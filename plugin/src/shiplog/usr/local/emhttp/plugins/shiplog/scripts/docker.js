@@ -78,6 +78,8 @@
     tplMine: "Your copy", tplCa: "Template in CA", tplMissing: "missing", tplEqual: "The same on both sides:",
     tplSame: "Your template has the same options as the one in CA.", tplNone: "CA has nothing to compare your template with.",
     tplNewer: "Newer template", tplNewerHint: "The template in CA has options your copy doesn't have. Click to see them.",
+    tplHide: "Hide hint", tplHideHint: "Takes the hint off this container's row until the template in CA gets another option.",
+    tplShow: "Show hint again", tplShowHint: "Puts the hint back on this container's row.",
     tpl: "Template", tplView: "View", tplHistory: "History",
     updateAll: "Update all", updateAllHint: "triggers Unraid's own update for every container with a pending update",
     none: "No changelog text found for this image. Open the repo (top-right) for the release notes.",
@@ -516,6 +518,59 @@
     }
   }
 
+  function refreshTemplateBadges() {
+    for (const tr of findRows()) {
+      const row = tr.querySelector(".sl-chiprow");
+      const st = row && byName[norm(rowName(tr))];
+      if (!st) continue;
+      const have = row.querySelector(":scope > .sl-tplnew");
+      if (st.template_new && !have) row.appendChild(templateBadge(st));
+      else if (!st.template_new && have) have.remove();
+    }
+  }
+
+  function hintHTML(st) {
+    const h = window.ShipLogTemplateDrift.hint(st);
+    if (!h) return "";
+    return `<span class="sl-tpl-hint"><a class="sl-gh" href="#" role="button" title="${esc(T(h.title))}">${labelled(G[h.glyph], T(h.words))}</a>` +
+      `<span class="sl-au-state" aria-live="polite"></span></span>`;
+  }
+  async function hintSave(name, method) {
+    const body = new URLSearchParams({ path: "template-hidden", method, data: JSON.stringify({ name }), csrf_token: window.csrf_token || "" });
+    try {
+      const res = await fetch(PROXY, { method: "POST", body });
+      // Unraid answers a POST with a bad CSRF token with an empty 200.
+      return res.ok && typeof (await res.json()).hidden === "boolean";
+    } catch (e) { return false; }
+  }
+  function wireHint(b, st) {
+    const box = b.querySelector(".sl-tpl-hint");
+    if (!box) return;
+    const btn = box.querySelector("a"), state = box.querySelector(".sl-au-state");
+    let saving = false;
+    const press = async (e) => {
+      e.preventDefault(); e.stopPropagation();
+      if (saving) return;
+      saving = true;
+      const name = st.container.name, method = window.ShipLogTemplateDrift.hint(st).method;
+      const ok = await hintSave(name, method);
+      saving = false;
+      settled(state, ok);
+      if (!ok) return;
+      // The list may have been loaded anew while the window was open.
+      for (const s of [st, byName[norm(name)]]) {
+        if (s) { s.template_new = method === "DELETE"; s.template_hidden = method === "PUT"; }
+      }
+      const h = window.ShipLogTemplateDrift.hint(st);
+      btn.title = T(h.title);
+      btn.querySelector(".sl-g").innerHTML = G[h.glyph];
+      btn.querySelector(".sl-l").textContent = T(h.words);
+      refreshTemplateBadges();
+    };
+    btn.addEventListener("click", press);
+    btn.addEventListener("keydown", (e) => { if (e.key === " ") press(e); });
+  }
+
   function hasUpdate(st) {
     const k = st && st.kind;
     return k && k !== "none";
@@ -746,7 +801,7 @@
     // on a raw host.
     const gh = cl.provider === "file" && cl.url ? ghLink(cl.url, T("changelog")) : href ? ghLink(href, T("repository")) : "";
     const tpl = window.ShipLogTemplateDrift ? window.ShipLogTemplateDrift.buttons(st.template, T, ghLink) : "";
-    const tplNote = window.ShipLogTemplateDrift ? window.ShipLogTemplateDrift.html(st.template, T) : "";
+    const tplNote = window.ShipLogTemplateDrift ? window.ShipLogTemplateDrift.html(st.template, T, hintHTML(st)) : "";
     const src = cl.source ? `${esc(T("source"))}: ${esc(cl.source)}` : "";
 
     let raw = "";
@@ -1081,6 +1136,7 @@
     });
     wireAuto(b, st);
     wireWithoutBackup(b, st);
+    wireHint(b, st);
     open = b;
   }
 

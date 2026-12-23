@@ -35,6 +35,7 @@ $ignoreUnmanaged = (isset($cfg['IGNORE_UNMANAGED']) && $cfg['IGNORE_UNMANAGED']=
 $vulnCheck = (!isset($cfg['VULN_CHECK']) || $cfg['VULN_CHECK'] !== 'false');
 /* Update notices: one per container and every risk unless chosen otherwise. */
 $notifyBatch = (isset($cfg['NOTIFY_BATCH']) && $cfg['NOTIFY_BATCH'] === 'true');
+$notifyTemplates = (isset($cfg['NOTIFY_TEMPLATES']) && $cfg['NOTIFY_TEMPLATES'] === 'true');
 $notifyMinRisk = (isset($cfg['NOTIFY_MIN_RISK']) && in_array($cfg['NOTIFY_MIN_RISK'], array('medium', 'high', 'critical'), true)) ? $cfg['NOTIFY_MIN_RISK'] : '';
 /* Auto-update settings, all off by default. */
 $auEn    = (isset($cfg['AUTOUPDATE_ENABLED']) && $cfg['AUTOUPDATE_ENABLED']==='true');
@@ -301,6 +302,10 @@ $slWin = function ($id, $title, $intro, $body) use ($slE, $slBtn, $L) {
             <option value="critical" <?=$notifyMinRisk==='critical'?'selected':''?>><?=$slE($L['s_nmr_critical'])?></option>
           </select>
         </div>
+      </div>
+      <div class="sl-row">
+        <div class="sl-lbl"><label for="sl-notify-templates-cb"><?=$slE($L['s_notify_templates'])?></label><?=$slInfo($L['s_notify_templates_desc'])?></div>
+        <div class="sl-ctl"><?=$slSwitch('sl-notify-templates', 'NOTIFY_TEMPLATES', $notifyTemplates)?></div>
       </div>
     </section>
   </div>

@@ -11,6 +11,7 @@ import (
 var noticeKeys = []string{
 	"s_notices", "s_notices_sub", "s_notify_batch", "s_notify_batch_desc", "s_notify_min_risk",
 	"s_notify_min_risk_desc", "s_nmr_all", "s_nmr_medium", "s_nmr_high", "s_nmr_critical", "s_notices_hub",
+	"s_notify_templates", "s_notify_templates_desc",
 }
 
 func TestEveryLanguageNamesTheUpdateNoticeSettings(t *testing.T) {
@@ -49,13 +50,15 @@ func TestEveryUpdateGetsItsOwnMessageUntilChosen(t *testing.T) {
 		`$notifyBatch = (isset($cfg['NOTIFY_BATCH']) && $cfg['NOTIFY_BATCH'] === 'true');`,
 		`$slSwitch('sl-notify-batch', 'NOTIFY_BATCH', $notifyBatch)`,
 		`name="NOTIFY_MIN_RISK"`,
+		`$notifyTemplates = (isset($cfg['NOTIFY_TEMPLATES']) && $cfg['NOTIFY_TEMPLATES'] === 'true');`,
+		`$slSwitch('sl-notify-templates', 'NOTIFY_TEMPLATES', $notifyTemplates)`,
 	} {
 		if !strings.Contains(page, want) {
 			t.Errorf("shiplog.page lacks %s", want)
 		}
 	}
 	rc := read(t, filepath.Join("scripts", "rc.shiplog"))
-	for _, want := range []string{"\nNOTIFY_BATCH=\"false\"\n", "\nNOTIFY_MIN_RISK=\"\"\n", " NOTIFY_BATCH NOTIFY_MIN_RISK "} {
+	for _, want := range []string{"\nNOTIFY_BATCH=\"false\"\n", "\nNOTIFY_MIN_RISK=\"\"\n", "\nNOTIFY_TEMPLATES=\"false\"\n", " NOTIFY_BATCH NOTIFY_MIN_RISK NOTIFY_TEMPLATES "} {
 		if !strings.Contains(rc, want) {
 			t.Errorf("rc.shiplog lacks %q", want)
 		}

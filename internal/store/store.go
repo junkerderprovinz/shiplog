@@ -103,6 +103,11 @@ CREATE TABLE IF NOT EXISTS unmaintained_suppressions (
 	repo       TEXT PRIMARY KEY,
 	updated_at INTEGER
 );
+CREATE TABLE IF NOT EXISTS template_options (
+	name   TEXT PRIMARY KEY,
+	hidden TEXT,
+	seen   TEXT
+);
 CREATE TABLE IF NOT EXISTS guards (
 	name       TEXT PRIMARY KEY,
 	state      TEXT NOT NULL,

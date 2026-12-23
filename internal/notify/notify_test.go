@@ -16,6 +16,7 @@ import (
 	kit "github.com/junkerderprovinz/parleyport/kit/notify"
 
 	"github.com/junkerderprovinz/shiplog/internal/model"
+	"github.com/junkerderprovinz/shiplog/internal/templates"
 )
 
 // cfgEnv reads a shiplog.cfg the way rc.shiplog does before it starts the
@@ -348,5 +349,37 @@ func TestABatchOfOneUpdateIsTheUsualNotice(t *testing.T) {
 	}
 	if len(r.calls) != 1 || argValue(r.calls[0], "-s") != "shelfmark: update available" {
 		t.Errorf("calls = %q", r.calls)
+	}
+}
+
+func TestANewerTemplateNamesTheContainerAndItsNewOptions(t *testing.T) {
+	const history = "https://github.com/someone/templates/commits/main/nextcloud.xml"
+	nextcloud := NewerTemplate{Name: "Nextcloud", Link: history, Options: []templates.Option{
+		{Name: "Redis host", Type: "Variable", Target: "REDIS_HOST"}, {Name: "LANG", Type: "Variable", Target: "LANG"}, {Type: "Path", Target: "/cache"}}}
+	e := NewerTemplates([]NewerTemplate{nextcloud})
+	if e.Kind != "template.changed" || e.Severity != kit.SeverityInfo || e.Title != "Nextcloud: newer template" || e.Link != history {
+		t.Errorf("event = %+v", e)
+	}
+	if want := "New options in Community Applications: Redis host (REDIS_HOST), LANG, /cache"; e.Body != want {
+		t.Errorf("body = %q, want %q", e.Body, want)
+	}
+	if want := "🚢 <b>ShipLog</b> · <b>Nextcloud</b>: the template in Community Applications has new options: Redis host (<code>REDIS_HOST</code>), <code>LANG</code>, <code>/cache</code>" +
+		`<br/><a href="` + history + `">` + history + "</a>"; e.HTML != want {
+		t.Errorf("html\n got %q\nwant %q", e.HTML, want)
+	}
+}
+
+func TestSeveralNewerTemplatesAreOneMessageWithALineEach(t *testing.T) {
+	lang := []templates.Option{{Name: "<b>", Type: "Variable", Target: "LANG"}}
+	e := NewerTemplates([]NewerTemplate{{Name: "Plex", Options: lang, Link: "https://example.org/plex"}, {Name: "Nextcloud", Options: lang}})
+	if e.Title != "2 containers have a newer template" || e.Link != "" {
+		t.Errorf("event = %+v", e)
+	}
+	if want := "Plex: <b> (LANG)\nNextcloud: <b> (LANG)"; e.Body != want {
+		t.Errorf("body = %q, want %q", e.Body, want)
+	}
+	if want := "🚢 <b>ShipLog</b> · 2 containers have a newer template<br/>• <b>Plex</b>: &lt;b&gt; (<code>LANG</code>)" +
+		` · <a href="https://example.org/plex">history</a><br/>• <b>Nextcloud</b>: &lt;b&gt; (<code>LANG</code>)`; e.HTML != want {
+		t.Errorf("html\n got %q\nwant %q", e.HTML, want)
 	}
 }

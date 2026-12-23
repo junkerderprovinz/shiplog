@@ -21,8 +21,17 @@
       `<tbody>${rows.map((r) => `<tr>${r}</tr>`).join('')}</tbody></table>`;
   }
 
-  // d is the template of a container in /api/containers; T gives the words by key.
-  function html(d, T) {
+  // What the button at the note does to the pill in the container's row, or
+  // null for a container the pill never marked.
+  function hint(st) {
+    if (st.template_new) return { method: 'PUT', words: 'tplHide', title: 'tplHideHint', glyph: 'EyeOff' };
+    if (st.template_hidden) return { method: 'DELETE', words: 'tplShow', title: 'tplShowHint', glyph: 'Eye' };
+    return null;
+  }
+
+  // d is the template of a container in /api/containers; T gives the words by
+  // key, and control is the markup of the button for the hint.
+  function html(d, T, control) {
     if (!d) return '';
     const line = { same: 'tplSame', none: 'tplNone' }[d.result];
     if (line) return `<div class="sl-tpl-line">${esc(T(line))}</div>`;
@@ -32,7 +41,7 @@
     const same = (d.same || []).map((o) => cell(o) + cell(o));
     const shared = same.length ? `<details class="sl-tpl-same"><summary>${esc(T('tplEqual'))} ${same.length}</summary>${table(same, T)}</details>` : '';
     return `<div class="sl-unmaint-note sl-newer-note sl-tpl-note"><h4>${esc(T('tplTitle'))}</h4>` +
-      `<div>${esc(T('tplLead'))}</div>${table(rows, T)}${shared}</div>`;
+      `<div class="sl-tpl-lead"><span>${esc(T('tplLead'))}</span>${control || ''}</div>${table(rows, T)}${shared}</div>`;
   }
 
   // button renders one link from its address, words, title and glyph.
@@ -43,5 +52,5 @@
       (d.history ? button(d.history, T('tplHistory'), title(T('tplHistory')), 'Clock') : '');
   }
 
-  return { html: html, buttons: buttons };
+  return { html: html, buttons: buttons, hint: hint };
 });

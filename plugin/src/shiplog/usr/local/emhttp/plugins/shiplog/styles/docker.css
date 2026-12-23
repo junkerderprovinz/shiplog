@@ -338,6 +338,10 @@ html.tt-popups-on .sl-bubble .sl-au-track::after{background:var(--tt-toggle-knob
 
 /* The note on a newer CA template: the installed copy beside it. */
 .sl-bubble .sl-tpl-line{padding:6px 16px 4px;color:var(--sl-dim);font-size:13px}
+.sl-bubble .sl-tpl-lead{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:8px 14px}
+.sl-bubble .sl-tpl-lead > span:first-child{flex:1 1 22em}
+.sl-bubble .sl-tpl-hint{display:flex;flex-direction:column;align-items:flex-end;gap:2px;margin-inline-start:auto}
+.sl-bubble .sl-tpl-hint .sl-au-state{flex:none;max-width:17em;line-height:1.2}
 .sl-bubble .sl-tpl-cmp{width:100%;table-layout:fixed;border-collapse:collapse;margin:10px 0 0;background:none}
 .sl-bubble .sl-tpl-cmp :is(th,td){padding:5px 10px;border:1px solid var(--sl-line);background:none;color:inherit;text-align:start;vertical-align:top;overflow-wrap:anywhere;line-height:1.4;white-space:normal}
 .sl-bubble .sl-tpl-cmp th{font-weight:600}

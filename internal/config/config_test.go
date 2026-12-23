@@ -54,6 +54,15 @@ func TestLoadReadsTheBatchAndTheMinimumRisk(t *testing.T) {
 	}
 }
 
+func TestNewTemplateOptionsAreAnnouncedOnlyWhenSwitchedOn(t *testing.T) {
+	for v, want := range map[string]bool{"": false, "false": false, "true": true} {
+		t.Setenv("NOTIFY_TEMPLATES", v)
+		if got := Load().NotifyTemplates; got != want {
+			t.Errorf("NOTIFY_TEMPLATES=%q: %v, want %v", v, got, want)
+		}
+	}
+}
+
 func TestBadDurationFallsBack(t *testing.T) {
 	t.Setenv("POLL_INTERVAL", "not-a-duration")
 	if Load().PollInterval != 6*time.Hour {

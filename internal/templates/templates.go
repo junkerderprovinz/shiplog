@@ -149,7 +149,8 @@ type Option struct {
 	Target string `json:"target"`
 }
 
-func (o Option) key() string { return strings.ToLower(o.Type) + "\x00" + o.Target }
+// Key tells options apart by their kind and target, whatever their label.
+func (o Option) Key() string { return strings.ToLower(o.Type) + "\x00" + o.Target }
 
 // find returns the path of the named container's template, whose file name may
 // differ from the container's in case.
@@ -258,7 +259,7 @@ func SameFile(templateURL string) string {
 
 // caAdds is the variable Community Applications appends to a template when it
 // installs one, so no template of an author carries it.
-var caAdds = Option{Type: "Variable", Target: "CA_TS_FALLBACK_DIR"}.key()
+var caAdds = Option{Type: "Variable", Target: "CA_TS_FALLBACK_DIR"}.Key()
 
 // Compare names the options a newer template has that the installed one
 // lacks, those the installed one has that the newer one dropped, and those both
@@ -269,16 +270,28 @@ func Compare(installed, newer []Option) (added, gone, same []Option) {
 	return missing(newer, installed), gone, missing(installed, gone)
 }
 
+// WithoutLabels leaves the labels out of opts: dashboards read them, the app
+// does not, and they would mark every container whose template gained some.
+func WithoutLabels(opts []Option) []Option {
+	var out []Option
+	for _, o := range opts {
+		if !strings.EqualFold(o.Type, "Label") {
+			out = append(out, o)
+		}
+	}
+	return out
+}
+
 // missing returns each option of from that other lacks, once.
 func missing(from, other []Option) []Option {
 	seen := map[string]bool{caAdds: true}
 	for _, o := range other {
-		seen[o.key()] = true
+		seen[o.Key()] = true
 	}
 	var out []Option
 	for _, o := range from {
-		if !seen[o.key()] {
-			seen[o.key()] = true
+		if !seen[o.Key()] {
+			seen[o.Key()] = true
 			out = append(out, o)
 		}
 	}

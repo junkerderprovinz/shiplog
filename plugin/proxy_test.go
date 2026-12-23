@@ -6,6 +6,7 @@ import (
 	"net"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -68,11 +69,11 @@ func TestTheProxySendsAnUnchangedListOnlyOnce(t *testing.T) {
 		_, _ = fmt.Fprint(w, list)
 	}))
 	defer engine.Close()
-	url := serveProxy(t, engine.URL)
+	proxy := serveProxy(t, engine.URL)
 
 	get := func(etag string) (*http.Response, string) {
 		t.Helper()
-		req, err := http.NewRequest(http.MethodGet, url, nil)
+		req, err := http.NewRequest(http.MethodGet, proxy, nil)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -102,5 +103,30 @@ func TestTheProxySendsAnUnchangedListOnlyOnce(t *testing.T) {
 	list = `[]`
 	if changed, body := get(etag); changed.StatusCode != http.StatusOK || body != list {
 		t.Errorf("a changed list: status %d, body %s", changed.StatusCode, body)
+	}
+}
+
+func TestTheProxyPassesOnAHiddenHint(t *testing.T) {
+	var got []string
+	engine := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		body, _ := io.ReadAll(r.Body)
+		got = append(got, r.Method+" "+r.URL.Path+" "+string(body))
+		_, _ = fmt.Fprint(w, `{"hidden":true}`)
+	}))
+	defer engine.Close()
+	proxy := serveProxy(t, engine.URL)
+	for method, want := range map[string]int{"PUT": http.StatusOK, "DELETE": http.StatusOK, "POST": http.StatusBadRequest} {
+		got = nil
+		res, err := http.PostForm(proxy, url.Values{"path": {"template-hidden"}, "method": {method}, "data": {`{"name":"planka"}`}})
+		if err != nil {
+			t.Fatal(err)
+		}
+		_ = res.Body.Close()
+		if res.StatusCode != want {
+			t.Errorf("%s: status %d, want %d", method, res.StatusCode, want)
+		}
+		if want == http.StatusOK && (len(got) != 1 || got[0] != method+` /api/template-hidden {"name":"planka"}`) {
+			t.Errorf("%s: the engine got %q", method, got)
+		}
 	}
 }

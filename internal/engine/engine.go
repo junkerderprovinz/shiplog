@@ -111,6 +111,8 @@ type Engine struct {
 	// started carries the containers Started picked from the event stream to
 	// Run. A full queue drops one, and the next look picks it up.
 	started chan string
+	// templateWatch is handed the containers of every finished sweep.
+	templateWatch func(ctx context.Context, names []string)
 
 	ignoreUnmanaged bool
 	// autoApplies reports whether the scheduled auto-update run will apply an
@@ -179,6 +181,13 @@ func (e *Engine) WithMinRisk(min model.RiskLevel) *Engine {
 // apply.
 func (e *Engine) WithAutoApply(applies func(model.UpdateStatus) bool) *Engine {
 	e.autoApplies = applies
+	return e
+}
+
+// WithTemplateWatch calls look with the names of the containers a sweep covers
+// once it is done, when the CA feed is as fresh as it gets.
+func (e *Engine) WithTemplateWatch(look func(ctx context.Context, names []string)) *Engine {
+	e.templateWatch = look
 	return e
 }
 
@@ -334,8 +343,12 @@ func (e *Engine) sweep(ctx context.Context, only map[string]struct{}) error {
 	// A container that was removed or recreated under a new ID would otherwise
 	// leave its old row behind for good.
 	live := make(map[string]struct{}, len(containers))
+	var names []string
 	for _, c := range containers {
 		live[c.ID] = struct{}{}
+		if c.Managed || !e.ignoreUnmanaged {
+			names = append(names, c.Name)
+		}
 	}
 	if rows, lerr := e.store.List(); lerr == nil {
 		for _, r := range rows {
@@ -343,6 +356,9 @@ func (e *Engine) sweep(ctx context.Context, only map[string]struct{}) error {
 				_ = e.store.Delete(r.Container.ID)
 			}
 		}
+	}
+	if e.templateWatch != nil && ctx.Err() == nil {
+		e.templateWatch(ctx, names)
 	}
 	return nil
 }

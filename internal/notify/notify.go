@@ -20,6 +20,7 @@ import (
 	"github.com/junkerderprovinz/parleyport/kit/notify/legacy"
 
 	"github.com/junkerderprovinz/shiplog/internal/model"
+	"github.com/junkerderprovinz/shiplog/internal/templates"
 )
 
 const source = "ShipLog"
@@ -313,6 +314,57 @@ func Batch(sts []model.UpdateStatus) kit.Event {
 	}
 	e.Body = strings.Join(t, "\n")
 	e.HTML = "🚢 <b>ShipLog</b> · " + esc(head) + "<br/>" + strings.Join(h, "<br/>")
+	return e
+}
+
+// NewerTemplate is a container whose template in Community Applications has
+// gained options. Link leads to the template's history, where it is known.
+type NewerTemplate struct {
+	Name    string
+	Options []templates.Option
+	Link    string
+}
+
+// options lists the new options as text and as HTML.
+func (t NewerTemplate) options() (text, html string) {
+	var tl, hl []string
+	for _, o := range t.Options {
+		plain, code := o.Target, "<code>"+esc(o.Target)+"</code>"
+		if o.Name != "" && o.Name != o.Target {
+			plain, code = o.Name+" ("+plain+")", esc(o.Name)+" ("+code+")"
+		}
+		tl, hl = append(tl, plain), append(hl, code)
+	}
+	return strings.Join(tl, ", "), strings.Join(hl, ", ")
+}
+
+// NewerTemplates is the message about the templates one sweep found new
+// options in.
+func NewerTemplates(ts []NewerTemplate) kit.Event {
+	e := kit.Event{Kind: "template.changed", Severity: kit.SeverityInfo}
+	if len(ts) == 1 {
+		t := ts[0]
+		text, html := t.options()
+		e.Title, e.Link = t.Name+": newer template", t.Link
+		e.Body = "New options in Community Applications: " + text
+		e.HTML = fmt.Sprintf("🚢 <b>ShipLog</b> · <b>%s</b>: the template in Community Applications has new options: %s", esc(t.Name), html)
+		if t.Link != "" {
+			e.HTML += `<br/><a href="` + esc(t.Link) + `">` + esc(t.Link) + `</a>`
+		}
+		return e
+	}
+	e.Title = fmt.Sprintf("%d containers have a newer template", len(ts))
+	var body []string
+	e.HTML = "🚢 <b>ShipLog</b> · " + esc(e.Title)
+	for _, t := range ts {
+		text, html := t.options()
+		body = append(body, t.Name+": "+text)
+		e.HTML += "<br/>• <b>" + esc(t.Name) + "</b>: " + html
+		if t.Link != "" {
+			e.HTML += ` · <a href="` + esc(t.Link) + `">history</a>`
+		}
+	}
+	e.Body = strings.Join(body, "\n")
 	return e
 }
 

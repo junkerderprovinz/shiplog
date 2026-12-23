@@ -6,9 +6,11 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"reflect"
+	"strings"
 	"testing"
 
 	"github.com/junkerderprovinz/shiplog/internal/model"
+	"github.com/junkerderprovinz/shiplog/internal/store"
 	"github.com/junkerderprovinz/shiplog/internal/templates"
 )
 
@@ -45,6 +47,22 @@ type listedRow struct {
 	Container   model.Container
 	Template    *templateBody
 	TemplateNew bool `json:"template_new"`
+	Hidden      bool `json:"template_hidden"`
+}
+
+type fakeHidden map[string][]string
+
+func (f fakeHidden) TemplateOptions() (map[string]store.TemplateOptions, error) {
+	out := map[string]store.TemplateOptions{}
+	for name, keys := range f {
+		out[name] = store.TemplateOptions{Hidden: keys}
+	}
+	return out, nil
+}
+
+func (f fakeHidden) HideOptions(name string, keys []string) error {
+	f[name] = keys
+	return nil
 }
 
 func listed(t *testing.T, mine fakeTemplates, ca fakeCATemplates, name string) listedRow {
@@ -52,7 +70,7 @@ func listed(t *testing.T, mine fakeTemplates, ca fakeCATemplates, name string) l
 	src := fakeSource{rows: []model.UpdateStatus{{Container: model.Container{Name: name}}}}
 	a := New(src, &fakeOverrides{}, &fakeRefresher{}, "")
 	if mine != nil {
-		a = a.WithTemplates(mine, ca)
+		a = a.WithTemplates(mine, ca, fakeHidden{})
 	}
 	rec := httptest.NewRecorder()
 	a.Handler().ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/api/containers", nil))
@@ -108,6 +126,52 @@ func TestTheListMarksAContainerWhoseTemplateInCAHasNewOptions(t *testing.T) {
 		}
 		if got := listed(t, fakeTemplates{"Nextcloud": c.mine}, ca, "Nextcloud").TemplateNew; got != c.want {
 			t.Errorf("%s: marked = %v, want %v", name, got, c.want)
+		}
+	}
+}
+
+func TestAHiddenHintComesBackWithTheNextNewOption(t *testing.T) {
+	port := templates.Option{Name: "WebUI", Type: "Port", Target: "443"}
+	redis := templates.Option{Name: "Redis host", Type: "Variable", Target: "REDIS_HOST"}
+	lang := templates.Option{Name: "Language", Type: "Variable", Target: "LANG"}
+	ca := fakeCATemplates{nextcloudURL: {port, redis}}
+	src := fakeSource{rows: []model.UpdateStatus{{Container: model.Container{Name: "Nextcloud"}}}}
+	h := New(src, &fakeOverrides{}, &fakeRefresher{}, "").
+		WithTemplates(fakeTemplates{"Nextcloud": {port}}, ca, fakeHidden{}).Handler()
+	call := func(method, body string) int {
+		rec := httptest.NewRecorder()
+		h.ServeHTTP(rec, httptest.NewRequest(method, "/api/template-hidden", strings.NewReader(body)))
+		return rec.Code
+	}
+	check := func(when string, marked, hidden bool) {
+		t.Helper()
+		rec := httptest.NewRecorder()
+		h.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/api/containers", nil))
+		var rows []listedRow
+		if err := json.Unmarshal(rec.Body.Bytes(), &rows); err != nil || len(rows) != 1 {
+			t.Fatalf("%s: %v, %s", when, err, rec.Body)
+		}
+		if r := rows[0]; r.TemplateNew != marked || r.Hidden != hidden || len(r.Template.Added) == 0 {
+			t.Errorf("%s: marked %v, hidden %v, template %+v", when, r.TemplateNew, r.Hidden, r.Template)
+		}
+	}
+	const nextcloud = `{"name":"Nextcloud"}`
+	check("at first", true, false)
+	if code := call(http.MethodPut, nextcloud); code != http.StatusOK {
+		t.Fatalf("hide = %d", code)
+	}
+	check("hidden", false, true)
+	ca[nextcloudURL] = []templates.Option{port, redis, lang}
+	check("with another option", true, false)
+	call(http.MethodPut, nextcloud)
+	check("hidden again", false, true)
+	if code := call(http.MethodDelete, nextcloud); code != http.StatusOK {
+		t.Fatalf("show = %d", code)
+	}
+	check("shown again", true, false)
+	for body, want := range map[string]int{`{"name":" "}`: http.StatusBadRequest, `nonsense`: http.StatusBadRequest, `{"name":"Nobody"}`: http.StatusNotFound} {
+		if code := call(http.MethodPut, body); code != want {
+			t.Errorf("PUT %s = %d, want %d", body, code, want)
 		}
 	}
 }

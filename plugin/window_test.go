@@ -482,7 +482,7 @@ func TestTheContainerWindowNamesANewerTemplate(t *testing.T) {
 		t.Error("shiplog.Docker.page does not load template-drift.js before docker.js")
 	}
 	js := read(t, filepath.Join("scripts", "docker.js"))
-	for _, want := range []string{"window.ShipLogTemplateDrift.html(st.template, T)", "window.ShipLogTemplateDrift.buttons(st.template, T, ghLink)", "if (st.template_new) row.appendChild(templateBadge(st))"} {
+	for _, want := range []string{"window.ShipLogTemplateDrift.html(st.template, T, hintHTML(st))", "wireHint(b, st);", "window.ShipLogTemplateDrift.buttons(st.template, T, ghLink)", "if (st.template_new) row.appendChild(templateBadge(st))"} {
 		if !strings.Contains(js, want) {
 			t.Errorf("docker.js lacks %s", want)
 		}
@@ -496,7 +496,7 @@ func TestTheContainerWindowNamesANewerTemplate(t *testing.T) {
 		if err := json.Unmarshal([]byte(read(t, filepath.Join("lang", filepath.Base(f)))), &texts); err != nil {
 			t.Fatalf("%s: %v", f, err)
 		}
-		for _, k := range []string{"tplTitle", "tplLead", "tplMine", "tplCa", "tplMissing", "tplEqual", "tplSame", "tplNone", "tplNewer", "tplNewerHint", "tpl", "tplView", "tplHistory"} {
+		for _, k := range []string{"tplTitle", "tplLead", "tplMine", "tplCa", "tplMissing", "tplEqual", "tplSame", "tplNone", "tplNewer", "tplNewerHint", "tplHide", "tplHideHint", "tplShow", "tplShowHint", "tpl", "tplView", "tplHistory"} {
 			v, _ := texts["d_"+k].(string)
 			if strings.TrimSpace(v) == "" {
 				t.Errorf("%s lacks d_%s", filepath.Base(f), k)

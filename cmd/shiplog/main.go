@@ -31,6 +31,7 @@ import (
 	"github.com/junkerderprovinz/shiplog/internal/changelog"
 	"github.com/junkerderprovinz/shiplog/internal/config"
 	"github.com/junkerderprovinz/shiplog/internal/dockercli"
+	"github.com/junkerderprovinz/shiplog/internal/drift"
 	"github.com/junkerderprovinz/shiplog/internal/engine"
 	"github.com/junkerderprovinz/shiplog/internal/fortress"
 	"github.com/junkerderprovinz/shiplog/internal/model"
@@ -166,6 +167,16 @@ func main() {
 			log.Printf("shiplog: update notices: batch=%v, min risk=%q", cfg.NotifyBatch, cfg.NotifyMinRisk)
 		}
 	}
+	// The watch reads the feed the sweep has just loaded. It runs with the
+	// message switched off too, so switching it on announces nothing old.
+	ca := cafeed.NewCache(cfg.DataDir)
+	watch := &drift.Watch{Mine: templates.Folder(templates.Dir), CA: ca, Store: db}
+	if cfg.NotifyTemplates && notifier != nil {
+		watch.Send = func(ctx context.Context, ts []notify.NewerTemplate) error {
+			return notifier.Send(ctx, notify.NewerTemplates(ts))
+		}
+	}
+	eng.WithTemplateWatch(watch.Look)
 	ran := make(chan struct{})
 	go func() {
 		eng.Run(ctx)
@@ -206,14 +217,13 @@ func main() {
 	// On Unraid the API also lists the installed plugins. It reads what
 	// Unraid's own plugin check fetched and the CA feed the sweep keeps, and
 	// fetches nothing itself.
-	ca := cafeed.NewCache(cfg.DataDir)
 	if s := plugins.Default(); s != nil {
 		s.CA = ca
 		a.WithPlugins(s)
 	}
 	// The container window names what a newer CA template offers, read from
 	// the user templates and the same feed.
-	a.WithTemplates(templates.Folder(templates.Dir), ca)
+	a.WithTemplates(templates.Folder(templates.Dir), ca, db)
 	// The key is written through the socket only, which the settings page reaches.
 	if cfg.OpenRouterKeyFile != "" {
 		a.WithOpenRouter(openRouterSettings(summarize.KeyFile{Path: cfg.OpenRouterKeyFile}))

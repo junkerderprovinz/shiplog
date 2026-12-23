@@ -30,6 +30,17 @@ test('the options both sides have fold away under their number', () => {
   assert.doesNotMatch(drift.html({ added: [redis] }, T), /<details/);
 });
 
+test('a marked container can lose its hint, and one without it gets it back', () => {
+  assert.deepEqual(drift.hint({ template_new: true }), { method: 'PUT', words: 'tplHide', title: 'tplHideHint', glyph: 'EyeOff' });
+  assert.deepEqual(drift.hint({ template_hidden: true }), { method: 'DELETE', words: 'tplShow', title: 'tplShowHint', glyph: 'Eye' });
+  assert.equal(drift.hint({ template: { result: 'changed', gone: [cache] } }), null);
+});
+
+test('the note keeps the button for the hint beside its first sentence', () => {
+  const html = drift.html({ added: [redis] }, T, '<a>Hide hint</a>');
+  assert.match(html, /<div class="sl-tpl-lead"><span>Your settings stay\.<\/span><a>Hide hint<\/a><\/div><table/);
+});
+
 test('an option without a label shows its target alone', () => {
   const html = drift.html({ gone: [{ name: '', type: 'Variable', target: 'PUID' }] }, T);
   assert.match(html, /<td><code>PUID<\/code><\/td>/);

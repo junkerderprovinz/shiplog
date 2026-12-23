@@ -96,6 +96,7 @@ type API struct {
 	plugins    PluginScanner
 	mine       TemplateReader
 	caTmpl     CATemplates
+	hints      HiddenHints
 }
 
 // New builds the API. ghToken, if set, is used to check a manual source repo
@@ -145,10 +146,18 @@ type CATemplates interface {
 	TemplateOptions(templateURL string) (opts []templates.Option, listed, known bool)
 }
 
-// WithTemplates links each container's template in the list and compares the
-// installed copy with the newer one CA lists at the same URL.
-func (a *API) WithTemplates(mine TemplateReader, ca CATemplates) *API {
-	a.mine, a.caTmpl = mine, ca
+// HiddenHints keeps which options no longer mark their container, as
+// store.Store does.
+type HiddenHints interface {
+	TemplateOptions() (map[string]store.TemplateOptions, error)
+	HideOptions(name string, keys []string) error
+}
+
+// WithTemplates links each container's template in the list, compares the
+// installed copy with the newer one CA lists at the same URL, and enables
+// /api/template-hidden, which hides the hint about the new options.
+func (a *API) WithTemplates(mine TemplateReader, ca CATemplates, hidden HiddenHints) *API {
+	a.mine, a.caTmpl, a.hints = mine, ca, hidden
 	return a
 }
 
@@ -165,11 +174,13 @@ type templateInfo struct {
 }
 
 // listRow is a container in /api/containers. TemplateNew marks one whose
-// template in CA has options the installed copy lacks.
+// template in CA has options the installed copy lacks, TemplateHidden one where
+// the user hid that hint and no further option came since.
 type listRow struct {
 	model.UpdateStatus
-	Template    *templateInfo `json:"template,omitempty"`
-	TemplateNew bool          `json:"template_new,omitempty"`
+	Template       *templateInfo `json:"template,omitempty"`
+	TemplateNew    bool          `json:"template_new,omitempty"`
+	TemplateHidden bool          `json:"template_hidden,omitempty"`
 }
 
 // templateOf returns nil for a container without a template.
@@ -192,10 +203,46 @@ func (a *API) templateOf(name string) *templateInfo {
 	return &info
 }
 
-// hasNewOption leaves labels out: dashboards read them, the app does not, and
-// they would mark every container whose template gained some.
-func (t *templateInfo) hasNewOption() bool {
-	return slices.ContainsFunc(t.Added, func(o templates.Option) bool { return !strings.EqualFold(o.Type, "Label") })
+// newKeys names the options that mark the container.
+func (t *templateInfo) newKeys() []string {
+	var keys []string
+	for _, o := range templates.WithoutLabels(t.Added) {
+		keys = append(keys, o.Key())
+	}
+	return keys
+}
+
+type templateHiddenReq struct {
+	Name string `json:"name"`
+}
+
+// setTemplateHidden hides the hint about the options a container's template
+// has gained so far (PUT) or shows it again (DELETE).
+func (a *API) setTemplateHidden(w http.ResponseWriter, r *http.Request) {
+	var req templateHiddenReq
+	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 4<<10)).Decode(&req); err != nil {
+		http.Error(w, "invalid JSON body", http.StatusBadRequest)
+		return
+	}
+	name := strings.TrimSpace(req.Name)
+	if name == "" {
+		http.Error(w, "name is required", http.StatusBadRequest)
+		return
+	}
+	t := a.templateOf(name)
+	if t == nil {
+		http.Error(w, "that container has no template", http.StatusNotFound)
+		return
+	}
+	var keys []string
+	if r.Method == http.MethodPut {
+		keys = t.newKeys()
+	}
+	if err := a.hints.HideOptions(name, keys); err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]bool{"hidden": len(keys) > 0})
 }
 
 // WithUpdateCheck enables /api/applied, which reads the containers from docker
@@ -284,6 +331,10 @@ func (a *API) Handler() http.Handler {
 	mux.HandleFunc("DELETE /api/unmaintained-suppression", a.deleteSuppression)
 	mux.HandleFunc("GET /api/guards", a.listGuards)
 	mux.HandleFunc("GET /api/notify-hub", a.notifyHub)
+	if a.mine != nil {
+		mux.HandleFunc("PUT /api/template-hidden", a.setTemplateHidden)
+		mux.HandleFunc("DELETE /api/template-hidden", a.setTemplateHidden)
+	}
 	if a.plugins != nil {
 		mux.HandleFunc("GET /api/plugins", a.listPlugins)
 	}
@@ -326,6 +377,11 @@ func (a *API) listJSON(w http.ResponseWriter, _ *http.Request) {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return
 	}
+	var kept map[string]store.TemplateOptions
+	if a.hints != nil {
+		// A failed read shows a hidden hint again at worst.
+		kept, _ = a.hints.TemplateOptions()
+	}
 	rows := make([]listRow, len(sts))
 	for i, st := range sts {
 		rows[i].UpdateStatus = st
@@ -333,7 +389,11 @@ func (a *API) listJSON(w http.ResponseWriter, _ *http.Request) {
 			continue
 		}
 		if t := a.templateOf(st.Container.Name); t != nil {
-			rows[i].Template, rows[i].TemplateNew = t, t.hasNewOption()
+			hidden := kept[st.Container.Name].Hidden
+			keys := t.newKeys()
+			rows[i].Template = t
+			rows[i].TemplateNew = slices.ContainsFunc(keys, func(k string) bool { return !slices.Contains(hidden, k) })
+			rows[i].TemplateHidden = len(keys) > 0 && !rows[i].TemplateNew
 		}
 	}
 	writeJSON(w, http.StatusOK, rows)

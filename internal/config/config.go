@@ -53,6 +53,9 @@ type Config struct {
 	// NotifyBatch (NOTIFY_BATCH) sends the updates one check finds as one
 	// message instead of one message per container.
 	NotifyBatch bool
+	// NotifyTemplates (NOTIFY_TEMPLATES) announces the options a container's
+	// template gained in Community Applications.
+	NotifyTemplates bool
 	// NotifyMinRisk (NOTIFY_MIN_RISK: low|medium|high|critical) sends no
 	// notice for an update of lower risk. Empty sends every one.
 	NotifyMinRisk string
@@ -118,6 +121,7 @@ func Load() Config {
 		OpenRouterKeyFile: os.Getenv("OPENROUTER_KEY_FILE"),
 		NotifyFile:        os.Getenv("NOTIFY_FILE"),
 		NotifyBatch:       truthy("NOTIFY_BATCH"),
+		NotifyTemplates:   truthy("NOTIFY_TEMPLATES"),
 		NotifyMinRisk:     minRisk(os.Getenv("NOTIFY_MIN_RISK")),
 		FortressDir:       os.Getenv("FORTRESS_DIR"),
 		RunsFile:          os.Getenv("RUNS_FILE"),

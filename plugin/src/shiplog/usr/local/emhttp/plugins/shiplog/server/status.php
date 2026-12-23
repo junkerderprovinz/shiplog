@@ -16,8 +16,8 @@
  *                                                       -> another member's status and log
  *   GET  status.php?path=openrouter|openrouter-models   -> whether a key is saved, the model list
  *   GET  status.php?path=plugins                        -> the installed Unraid plugins (/api/plugins)
- *   POST status.php  path=refresh|override|unmaintained-suppression|fortress/join|fortress/leave|
- *                    fortress/out|fortress/rejoin|notify|notify/test,
+ *   POST status.php  path=refresh|override|unmaintained-suppression|template-hidden|fortress/join|
+ *                    fortress/leave|fortress/out|fortress/rejoin|notify|notify/test,
  *                    method=POST|PUT|DELETE, data=<JSON body>
  *   POST status.php  path=fortress/member, method=DELETE, id=<member id>
  *   POST status.php  path=openrouter/key (PUT, DELETE)|openrouter/check|openrouter/try (POST)
@@ -35,7 +35,8 @@ $reads  = ['page' => '/', 'logo' => '/logo.svg', 'overrides' => '/api/overrides'
            'openrouter' => '/api/openrouter', 'openrouter-models' => '/api/openrouter/models',
            'plugins' => '/api/plugins'];
 $writes = ['refresh' => ['POST'], 'override' => ['PUT', 'DELETE'],
-           'unmaintained-suppression' => ['PUT', 'DELETE'], 'fortress/join' => ['POST'],
+           'unmaintained-suppression' => ['PUT', 'DELETE'], 'template-hidden' => ['PUT', 'DELETE'],
+           'fortress/join' => ['POST'],
            'fortress/leave' => ['POST'], 'fortress/out' => ['POST'], 'fortress/rejoin' => ['POST'],
            'fortress/member' => ['DELETE'],
            'notify' => ['PUT'], 'notify/test' => ['POST'],
