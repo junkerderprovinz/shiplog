@@ -677,6 +677,57 @@ func TestResolve_StaleDockerConfigLoginFallsBackToAnonymous(t *testing.T) {
 	}
 }
 
+// ghcr.io answers 403 and Docker Hub 401 to a token that has expired, public
+// image or not.
+func TestResolve_PublicImageResolvesPastARejectedToken(t *testing.T) {
+	for _, tc := range []struct {
+		repo   string
+		status int
+		login  func(*Resolver) *Resolver
+		sent   string
+	}{
+		{"ghcr.io/o/app", http.StatusForbidden, func(r *Resolver) *Resolver { return r.WithGitHubToken("expired") }, basicHeader("x:expired")},
+		{"docker.io/o/app", http.StatusUnauthorized, func(r *Resolver) *Resolver { return r.WithDockerHubAuth("alice", "expired") }, basicHeader("alice:expired")},
+	} {
+		t.Run(tc.repo, func(t *testing.T) {
+			var mu sync.Mutex
+			var tokenAuth []string
+			srv := httptest.NewServer(nil)
+			defer srv.Close()
+			srv.Config.Handler = http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				switch {
+				case r.URL.Path == "/token":
+					mu.Lock()
+					tokenAuth = append(tokenAuth, r.Header.Get("Authorization"))
+					mu.Unlock()
+					if r.Header.Get("Authorization") != "" {
+						w.WriteHeader(tc.status)
+						return
+					}
+					_, _ = w.Write([]byte(`{"token":"tok"}`))
+				case r.Header.Get("Authorization") != "Bearer tok":
+					w.Header().Set("WWW-Authenticate", `Bearer realm="`+srv.URL+`/token",service="reg"`)
+					w.WriteHeader(http.StatusUnauthorized)
+				case strings.HasSuffix(r.URL.Path, "/tags/list"):
+					_, _ = w.Write([]byte(`{"tags":["1.0.0","latest"]}`))
+				default:
+					w.Header().Set("Docker-Content-Digest", "sha256:Z")
+				}
+			})
+
+			_, digest, _, _, err := tc.login(newResolverFor(srv)).Resolve(context.Background(), tc.repo, "latest", "")
+			if err != nil || digest != "sha256:Z" {
+				t.Errorf("digest = %q, err = %v, want the public image resolved", digest, err)
+			}
+			mu.Lock()
+			defer mu.Unlock()
+			if len(tokenAuth) != 2 || tokenAuth[0] != tc.sent || tokenAuth[1] != "" {
+				t.Errorf("token requests = %q, want the token first, then one anonymous try", tokenAuth)
+			}
+		})
+	}
+}
+
 // Two loopback servers share a host name, which is the case Go would forward
 // Authorization for on a redirect.
 func TestResolve_CredentialedTokenRequestNeverFollowsRedirect(t *testing.T) {

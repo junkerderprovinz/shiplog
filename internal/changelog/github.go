@@ -20,10 +20,11 @@ type GitHub struct {
 	token      string // optional, raises the rate limit
 	warnOnce   sync.Once
 
-	// mu guards cache, which the concurrent sweep workers share.
-	mu    sync.Mutex
-	cache map[string]*repoCache // key "owner/repo"
-	ttl   time.Duration         // how long a cached list is served without revalidation
+	// mu guards cache and rejectedAt, which the concurrent sweep workers share.
+	mu         sync.Mutex
+	cache      map[string]*repoCache // key "owner/repo"
+	ttl        time.Duration         // how long a cached list is served without revalidation
+	rejectedAt time.Time             // when GitHub last answered the token with a 401
 }
 
 // repoCache is one repo's releases list with the ETag that revalidates it; a
@@ -34,6 +35,10 @@ type repoCache struct {
 	archived  bool
 	fetchedAt time.Time
 }
+
+// tokenRetry is how long a rejected token stays unused. GitHub locks a client
+// out for a while after repeated bad credentials.
+const tokenRetry = time.Hour
 
 // New returns a GitHub provider for the public API. An empty token means
 // anonymous access.
@@ -147,19 +152,11 @@ func (g *GitHub) repoReleases(ctx context.Context, owner, repo string) (*repoCac
 	}
 
 	url := g.baseURL + "/repos/" + owner + "/" + repo + "/releases?per_page=20"
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
-	if err != nil {
-		return cached, false
+	etag := ""
+	if cached != nil {
+		etag = cached.etag
 	}
-	req.Header.Set("Accept", "application/vnd.github+json")
-	if g.token != "" {
-		req.Header.Set("Authorization", "Bearer "+g.token)
-	}
-	if cached != nil && cached.etag != "" {
-		req.Header.Set("If-None-Match", cached.etag)
-	}
-
-	resp, err := g.httpClient.Do(req)
+	resp, err := g.get(ctx, url, etag)
 	if err != nil {
 		return cached, false
 	}
@@ -197,6 +194,37 @@ func (g *GitHub) repoReleases(ctx context.Context, owner, repo string) (*repoCac
 	}
 }
 
+// get asks the API with the token, and once more without it when GitHub rejects
+// the token, since public repos answer anonymous requests too. The caller holds
+// mu.
+func (g *GitHub) get(ctx context.Context, url, etag string) (*http.Response, error) {
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
+	if err != nil {
+		return nil, err
+	}
+	req.Header.Set("Accept", "application/vnd.github+json")
+	if etag != "" {
+		req.Header.Set("If-None-Match", etag)
+	}
+	if !g.tokenUsable() {
+		return g.httpClient.Do(req)
+	}
+	req.Header.Set("Authorization", "Bearer "+g.token)
+	resp, err := g.httpClient.Do(req)
+	if err != nil || resp.StatusCode != http.StatusUnauthorized {
+		return resp, err
+	}
+	_ = resp.Body.Close()
+	g.rejectedAt = time.Now()
+	log.Print("shiplog: GitHub rejects GITHUB_TOKEN, it may have expired; reading changelogs without it, 60 requests per hour")
+	req.Header.Del("Authorization")
+	return g.httpClient.Do(req)
+}
+
+func (g *GitHub) tokenUsable() bool {
+	return g.token != "" && time.Since(g.rejectedAt) >= tokenRetry
+}
+
 // isVersionTag tells a version such as "v2.3.1" from a rolling tag like
 // "latest".
 func isVersionTag(tag string) bool {
@@ -207,15 +235,7 @@ func isVersionTag(tag string) bool {
 // repoArchived reports whether the repo is archived, treating any error as not
 // archived.
 func (g *GitHub) repoArchived(ctx context.Context, owner, repo string) bool {
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, g.baseURL+"/repos/"+owner+"/"+repo, nil)
-	if err != nil {
-		return false
-	}
-	req.Header.Set("Accept", "application/vnd.github+json")
-	if g.token != "" {
-		req.Header.Set("Authorization", "Bearer "+g.token)
-	}
-	resp, err := g.httpClient.Do(req)
+	resp, err := g.get(ctx, g.baseURL+"/repos/"+owner+"/"+repo, "")
 	if err != nil {
 		return false
 	}
@@ -245,7 +265,7 @@ func isRateLimited(resp *http.Response) bool {
 // containers does not flood the log.
 func (g *GitHub) warnRateLimit() {
 	g.warnOnce.Do(func() {
-		if g.token != "" {
+		if g.tokenUsable() {
 			log.Print("shiplog: GitHub API rate limit hit despite GITHUB_TOKEN; changelogs will be incomplete until it resets")
 			return
 		}

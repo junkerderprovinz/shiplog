@@ -535,7 +535,6 @@ func (r *Resolver) fetchToken(ctx context.Context, challenge, pathRepo, host str
 		"&scope=" + queryEscape("repository:"+pathRepo+":pull")
 
 	var extra []header
-	loginUsed := false
 	switch {
 	case host == dockerHubRegistry && r.dhUser != "" && r.dhToken != "":
 		cred := base64.StdEncoding.EncodeToString([]byte(r.dhUser + ":" + r.dhToken))
@@ -548,7 +547,6 @@ func (r *Resolver) fetchToken(ctx context.Context, challenge, pathRepo, host str
 		if l, ok := r.dockerLogins[host]; ok && r.loginRealmOK(host, realm) {
 			cred := base64.StdEncoding.EncodeToString([]byte(l.user + ":" + l.secret))
 			extra = append(extra, header{"Authorization", "Basic " + cred})
-			loginUsed = true
 		}
 	}
 
@@ -556,9 +554,9 @@ func (r *Resolver) fetchToken(ctx context.Context, challenge, pathRepo, host str
 	if err != nil {
 		return "", 0, err
 	}
-	// A stale stored login must not make a public image unreadable, so a realm
-	// that rejects it gets one anonymous try.
-	if loginUsed && (resp.StatusCode == http.StatusUnauthorized || resp.StatusCode == http.StatusForbidden) {
+	// An expired token or stale login must not make a public image unreadable, so
+	// a realm that rejects it gets one anonymous try.
+	if len(extra) > 0 && (resp.StatusCode == http.StatusUnauthorized || resp.StatusCode == http.StatusForbidden) {
 		_ = resp.Body.Close()
 		if resp, err = r.do(ctx, http.MethodGet, url, host, ""); err != nil {
 			return "", 0, err

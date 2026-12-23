@@ -4,7 +4,10 @@ import (
 	"context"
 	"net/http"
 	"net/http/httptest"
+	"slices"
+	"strings"
 	"testing"
+	"time"
 
 	"github.com/junkerderprovinz/shiplog/internal/model"
 )
@@ -317,6 +320,53 @@ func TestGitHub_Get_RateLimited_NoCache_Handled(t *testing.T) {
 	}
 	if len(cl.Entries) != 0 {
 		t.Errorf("expected no entries in a rate-limit note, got %#v", cl.Entries)
+	}
+}
+
+func TestGitHub_Get_RejectedTokenFallsBackToAnonymous(t *testing.T) {
+	var auth []string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		auth = append(auth, r.Header.Get("Authorization"))
+		if r.Header.Get("Authorization") != "" {
+			w.WriteHeader(http.StatusUnauthorized)
+			return
+		}
+		if strings.HasSuffix(r.URL.Path, "/releases") {
+			_, _ = w.Write([]byte(releasesJSON))
+			return
+		}
+		_, _ = w.Write([]byte(`{"archived":true}`))
+	}))
+	defer srv.Close()
+	gh := New("expired")
+	gh.baseURL = srv.URL
+
+	for _, repo := range []string{"o/r", "o/other"} {
+		cl, ok := gh.Get(context.Background(), model.Container{Source: "https://github.com/" + repo}, "v1.1.0", "v1.2.0")
+		if !ok || cl == nil || len(cl.Entries) != 1 || !cl.Deprecated {
+			t.Fatalf("%s: got (%+v, %v), want the public release list and the archived flag", repo, cl, ok)
+		}
+	}
+	// GitHub locks a client out after repeated bad credentials.
+	if want := []string{"Bearer expired", "", "", "", ""}; !slices.Equal(auth, want) {
+		t.Errorf("Authorization headers = %q, want the rejected token sent once", auth)
+	}
+}
+
+func TestGitHub_Get_RejectedTokenIsTriedAgainLater(t *testing.T) {
+	var auth []string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		auth = append(auth, r.Header.Get("Authorization"))
+		_, _ = w.Write([]byte(`[]`))
+	}))
+	defer srv.Close()
+	gh := New("tok")
+	gh.baseURL = srv.URL
+	gh.rejectedAt = time.Now().Add(-2 * tokenRetry)
+
+	gh.Get(context.Background(), model.Container{Source: "https://github.com/o/r"}, "", "latest")
+	if len(auth) == 0 || auth[0] != "Bearer tok" {
+		t.Errorf("Authorization headers = %q, want the token tried again", auth)
 	}
 }
 
