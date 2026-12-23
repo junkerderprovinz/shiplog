@@ -35,6 +35,12 @@ known vulnerabilities. Optional AI summaries (Ollama, llama-swap or OpenRouter),
 Unraid, Discord, Matrix and more, and an auto-update that backs up first when
 your fortress has a backup app.
 
+### 1.7.6
+A container path that differs only by a slash at the end no longer counts as a new template option.
+
+🐛 **Fixed**
+- **No more false "Newer template" note over a closing slash.** ShipLog took `/mnt/user` in your copy and `/mnt/user/` in Community Applications for two different options. They are the same folder to Docker, so the comparison treats them as one. Thanks to @Revan335 for the screenshot that showed it ([#185](https://github.com/junkerderprovinz/shiplog/issues/185)).
+
 ### 1.7.5
 You can hide the "Newer template" note for a single container, and ShipLog can send you a message when a template gets a new option.
 
