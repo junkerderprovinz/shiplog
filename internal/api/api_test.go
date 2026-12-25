@@ -238,6 +238,20 @@ func TestStatusPageRenders(t *testing.T) {
 	}
 }
 
+func TestStatusPageIsMonochromeOnRequest(t *testing.T) {
+	h, _ := testAPI()
+	for path, mono := range map[string]bool{"/": false, "/?mono=1": true} {
+		rr := httptest.NewRecorder()
+		h.ServeHTTP(rr, httptest.NewRequest("GET", path, nil))
+		if got := strings.Contains(rr.Body.String(), `<html lang="en" data-mono>`); got != mono {
+			t.Errorf("GET %s: monochrome %v, want %v", path, got, mono)
+		}
+		if !mono && !strings.Contains(rr.Body.String(), `<html lang="en">`) {
+			t.Errorf("GET %s: the badges lose their colours to a data-mono attribute", path)
+		}
+	}
+}
+
 func TestStatusPageShowsTheKnownVulnerabilities(t *testing.T) {
 	src := fakeSource{rows: []model.UpdateStatus{
 		{Container: model.Container{ID: "a", Name: "nginx", Repo: "docker.io/library/nginx", Tag: "1.27"}, NewestTag: "1.28", Kind: model.KindMinor, Risk: model.RiskHigh,
