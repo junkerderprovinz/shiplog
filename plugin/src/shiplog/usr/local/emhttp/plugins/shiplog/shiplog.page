@@ -63,7 +63,7 @@ if ($lang !== 'en' && is_file("$langdir/$lang.json")) {
 
 $slVer = '';
 if (preg_match('/<!ENTITY\s+version\s+"([^"]+)"/', (string)@file_get_contents('/var/log/plugins/shiplog.plg'), $mv)) $slVer = $mv[1];
-$slGlimstoneVer = '5.3.4';
+$slGlimstoneVer = '5.4.0';
 $C = include '/usr/local/emhttp/plugins/shiplog/include/components.php';
 $slComponents = $C(escapeshellarg('/usr/local/emhttp/plugins/shiplog/bin/shiplog').' components 2>/dev/null', $L);
 $U = include '/usr/local/emhttp/plugins/shiplog/include/update.php';
@@ -108,7 +108,6 @@ $slNum = function ($ver, $repo) use ($slE, $L) {
   if (!preg_match('/^\d+(\.\d+)+$/', $v)) return '<span class="sl-ver">'.$slE(str_replace('{version}', $v !== '' ? $v : '?', $L['s_vc_unreleased'])).'</span>';
   return '<a class="sl-ver" href="'.$slE($repo.'/releases/latest').'" target="_blank" rel="noopener noreferrer">'.$slE($v).'</a>';
 };
-$slApp = function ($s) { return str_replace('{app}', 'ShipLog', (string)$s); };
 $M = include '/usr/local/emhttp/plugins/shiplog/include/marks.php';
 /* A button in the shape of the README's buttons, as on TowerTorch's Info tab. A give
    button opens its window; the link stays for a new tab and for a page without script. */
@@ -175,7 +174,7 @@ $slWin = function ($id, $title, $intro, $body) use ($slE, $slBtn, $L) {
       </div>
       <div class="sl-row">
         <div class="sl-lbl"><label for="sl-POLL_INTERVAL"><?=$slE($L['s_poll'])?></label><?=$slInfo($L['s_poll_hint'])?></div>
-        <div class="sl-ctl"><input type="text" class="sl-f sl-f-s" id="sl-POLL_INTERVAL" name="POLL_INTERVAL" value="<?=$slE($poll)?>" dir="ltr"></div>
+        <div class="sl-ctl"><input type="text" class="sl-f" id="sl-POLL_INTERVAL" name="POLL_INTERVAL" value="<?=$slE($poll)?>" dir="ltr"></div>
       </div>
       <div class="sl-row">
         <div class="sl-lbl"><label for="sl-ignore-unmanaged-cb"><?=$slE($L['s_ignore_unmanaged'])?></label><?=$slInfo($L['s_ignore_unmanaged_desc'])?></div>
@@ -232,8 +231,7 @@ $slWin = function ($id, $title, $intro, $body) use ($slE, $slBtn, $L) {
           </select>
           <span class="sl-act">
             <input type="text" class="sl-f sl-f-s" name="AUTOUPDATE_SCHED_TIME" id="sl-au-time" value="<?=$slE($auTime)?>" placeholder="04:00" aria-label="<?=$slE($L['s_au_sm_daily'])?>" dir="ltr">
-            <input type="text" class="sl-f sl-f-xs" name="AUTOUPDATE_SCHED_EVERY" id="sl-au-every" value="<?=$slE($auEvery)?>" placeholder="6" inputmode="numeric" dir="ltr">
-            <span class="sl-unit" id="sl-au-every-unit"></span>
+            <span class="sl-num" dir="ltr"><input type="text" class="sl-f" name="AUTOUPDATE_SCHED_EVERY" id="sl-au-every" value="<?=$slE($auEvery)?>" placeholder="6" inputmode="numeric"><span class="sl-num-unit" id="sl-au-every-unit" aria-hidden="true"></span></span>
           </span>
         </div>
       </div>
@@ -429,7 +427,7 @@ $slWin = function ($id, $title, $intro, $body) use ($slE, $slBtn, $L) {
 
   <div class="sl-pane" role="tabpanel" id="sl-pane-info" aria-labelledby="sl-tab-info" hidden>
     <section class="sl-card" aria-labelledby="sl-h-version">
-      <h3 class="sl-h"><span id="sl-h-version"><?=$slE($L['s_vc_title'])?></span><?=$slInfo($slApp($L['s_vc_hint']))?></h3>
+      <h3 class="sl-h"><span id="sl-h-version"><?=$slE($L['s_vc_title'])?></span></h3>
       <div class="sl-vhead">
         <span class="sl-vapp">ShipLog</span>
         <?=$slNum($slVer, 'https://github.com/junkerderprovinz/shiplog')?>
@@ -445,7 +443,7 @@ $slWin = function ($id, $title, $intro, $body) use ($slE, $slBtn, $L) {
     </section>
 
     <section class="sl-card" aria-labelledby="sl-h-components">
-      <h3 class="sl-h"><span id="sl-h-components"><?=$slE($L['s_cc_title'])?></span><?=$slInfo($slApp($L['s_cc_hint']))?></h3>
+      <h3 class="sl-h"><span id="sl-h-components"><?=$slE($L['s_cc_title'])?></span></h3>
       <ul class="sl-vrows">
 <?php foreach ($slComponents as $c): ?>
         <li class="sl-vrow">
@@ -550,7 +548,7 @@ $slGroup = function ($label, $control) use ($slE) {
 <?=$slWin('paypal', 'PayPal', $L['s_give_paypal_intro'],
   $slGroup($L['s_give_freq'], $slSeg('often', $L['s_give_freq'], array('once' => $L['s_give_once'], 'month' => $L['s_give_month'], 'year' => $L['s_give_year'])))
   .$slGroup($L['s_give_amount'], '<div class="sl-amounts">'.$slSeg('amount', $L['s_give_amount'], array('10' => '10 €', '25' => '25 €', '50' => '50 €'))
-  .'<input type="text" class="sl-amount" id="sl-pp-other" inputmode="decimal" autocomplete="off" placeholder="'.$slE($L['s_give_other']).'" aria-label="'.$slE($L['s_give_other']).'"></div>')
+  .'<span class="sl-amount-box"><input type="text" class="sl-amount" id="sl-pp-other" inputmode="decimal" autocomplete="off" placeholder="'.$slE($L['s_give_other']).'" aria-label="'.$slE($L['s_give_other']).'"><span class="sl-amount-unit" aria-hidden="true">€</span></span></div>')
   .'<div class="sl-paypal" id="sl-pp-buttons"></div>'
   .'<p class="sl-pp-state" id="sl-pp-state" role="status"></p>')?>
 <?=$slWin('crypto', $L['s_give_crypto_title'], $L['s_give_crypto_intro'],

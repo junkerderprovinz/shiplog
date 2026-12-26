@@ -146,21 +146,27 @@ html:is(.Theme--white, .Theme--azure) .sl-hero { --sl-hero-sil: 30%; }
   .sl-cfg { --sl-fw: 300px; }
 }
 .sl-row-wide .sl-lbl { flex-basis: 100%; }
+/* Once one field of a card has no room beside its name, all of them take the
+   line under theirs (settings.js). */
+.sl-card[data-sl-stacked] .sl-row:has(input.sl-f, select.sl-sel) > .sl-lbl { flex-basis: 100%; }
 .sl-wide { flex: 1 0 100%; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .sl-res { flex: 1 0 100%; text-align: end; font-size: 13px; overflow-wrap: anywhere; }
 .sl-res:empty { display: none; }
 .sl-res.ok { color: var(--sl-ok); }
 .sl-res.warn { color: var(--sl-warn); }
 .sl-res.err { color: var(--sl-err); }
-.sl-res.run, .sl-hint, .sl-unit { color: var(--sl-dim); font-size: 13px; }
+.sl-res.run, .sl-hint { color: var(--sl-dim); font-size: 13px; }
 /* A check that runs wears the accent, as every running state does. */
 html.tt-popups-on .sl-cfg .sl-res.run { color: var(--sl-focus); }
 
-/* One width per kind of field: every text field, secret and dropdown is as wide
-   as the field column, a short value such as a port or a time keeps a short one. */
+/* Every field of a card is as wide as the field column, so both their edges
+   line up. The time or the number beside the schedule keeps a short width. */
 .sl-cfg input.sl-f { width: var(--sl-fw); max-width: 100%; height: 32px; margin: 0; }
 .sl-cfg input.sl-f-s { width: 120px; }
-.sl-cfg input.sl-f-xs { width: 72px; }
+/* A number says what it counts inside its field. */
+.sl-num { position: relative; display: inline-flex; }
+.sl-cfg .sl-num > input.sl-f { width: 144px; padding-inline-end: 72px; }
+.sl-num-unit { position: absolute; top: 50%; inset-inline-end: 12px; translate: 0 -50%; color: var(--sl-dim); font-size: 13px; pointer-events: none; }
 .sl-cfg select.sl-sel { width: var(--sl-fw); max-width: 100%; height: 32px; margin: 0; }
 .sl-field { position: relative; display: inline-flex; width: var(--sl-fw); max-width: 100%; }
 .sl-cfg .sl-field > input.sl-f { width: 100%; padding-inline-end: 34px; }
@@ -220,8 +226,17 @@ input[type="password"]::-ms-reveal, input[type="password"]::-ms-clear { display:
   }
 }
 
-/* A failed check shakes its button once, and a setting that could not be saved
-   shakes its control. */
+/* Remove asks on its own button: red while it waits for the second press, a
+   darker bar draining across it, its words out in every label mode. */
+@property --sl-drain { syntax: '<percentage>'; inherits: false; initial-value: 0%; }
+@keyframes sl-drain { from { --sl-drain: 100%; } to { --sl-drain: 0%; } }
+#sl-cfg:is([data-sl-labels="glyph"], [data-sl-labels="reactive"]) .sl-btn.sl-armed .sl-l { max-width: none; opacity: 1; margin-inline-start: 6px; }
+@media (prefers-reduced-motion: no-preference) {
+  .sl-cfg .sl-btn.sl-armed:not([aria-busy="true"]) { animation: sl-drain 4000ms linear; }
+}
+
+/* A failed check shakes its button once, a setting that could not be saved its
+   control, and so does a disabled button under a press. */
 @keyframes sl-shake {
   0%, 100% { transform: none; }
   20%, 60% { transform: translateX(calc(var(--tt-motion-shake-dist, 4px) * -1)); }
@@ -542,7 +557,11 @@ html.tt-popups-on .sl-win { color: #e6e6e6; }
 .sl-win .sl-seg-opt:hover { background: var(--sl-w-chip); color: inherit; }
 .sl-win .sl-seg-opt[aria-checked="true"] { background: var(--sl-hue, var(--sl-w-head)); color: var(--sl-hue-ink, var(--sl-w-head-ink)); }
 .sl-amounts { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
-.sl-win input.sl-amount { width: 144px; max-width: 100%; height: 32px; margin: 0; outline: 1px solid transparent; outline-offset: -1px; }
+.sl-amount-box { position: relative; display: flex; width: 144px; max-width: 100%; }
+.sl-win input.sl-amount { width: 100%; height: 32px; margin: 0; outline: 1px solid transparent; outline-offset: -1px; }
+.sl-win .sl-amount-box > input.sl-amount:not(:placeholder-shown) { padding-inline-end: 28px; }
+.sl-amount-unit { position: absolute; top: 50%; inset-inline-end: 10px; translate: 0 -50%; color: var(--sl-w-dim); font-size: 13px; pointer-events: none; }
+.sl-amount:placeholder-shown + .sl-amount-unit { display: none; }
 .sl-win input.sl-amount.sl-amount-ok { outline-color: var(--sl-w-focus); }
 /* PayPal draws its frames light, and inside a dark color-scheme the browser
    paints them an opaque white strip, so their box declares light. */
@@ -681,9 +700,11 @@ html.tt-popups-on .sl-cfg .sl-tab:not([aria-selected="true"]):hover { background
    the pointer or the focus reaches it. */
 html.tt-popups-on .sl-tab { --sl-glyph: var(--sl-hue, var(--tt-accent, #FCC419)); }
 /* GlimStone's --accent-glyph: a glyph is a shape and not text, so on a light
-   page only an accent paler than .86 comes down to that step, and with more
-   contrast it takes the ink's. */
+   page only an accent paler than .86 comes down to that step. On the hovered
+   ground, about as light as the accent, it takes the ink's step, and so does
+   every glyph with more contrast. */
 html.tt-popups-on:is(.Theme--white, .Theme--azure) .sl-tab { --sl-glyph-l: .86; --sl-glyph: oklab(from var(--sl-hue, var(--tt-accent, #FCC419)) min(l, var(--sl-glyph-l)) calc(a * min(1, var(--sl-glyph-l) / l)) calc(b * min(1, var(--sl-glyph-l) / l))); }
+html.tt-popups-on:is(.Theme--white, .Theme--azure) .sl-tab:where(:hover, :focus-visible) { --sl-glyph-l: .5; }
 @media (prefers-contrast: more) {
   html.tt-popups-on:is(.Theme--white, .Theme--azure) .sl-tab { --sl-glyph-l: .4; }
 }
@@ -725,6 +746,13 @@ html.tt-popups-on .sl-cfg :is(.sl-hubnote, .sl-notice) .sl-g { color: var(--sl-d
   html.tt-popups-on #sl-cfg .sl-btn.sl-ok:hover { background: color-mix(in srgb, var(--tt-ok) 26%, transparent) !important; }
   html.tt-popups-on #sl-cfg .sl-btn.sl-err { background: color-mix(in srgb, var(--tt-err) 17%, transparent) !important; color: var(--sl-err) !important; }
   html.tt-popups-on #sl-cfg .sl-btn.sl-err:hover { background: color-mix(in srgb, var(--tt-err) 26%, transparent) !important; }
+  #sl-cfg .sl-btn.sl-armed {
+    background: linear-gradient(rgb(0 0 0 / .22) 0 0) left / var(--sl-drain) 100% no-repeat var(--tt-err, #e05252) !important;
+    border-color: var(--tt-err, #e05252) !important; color: var(--tt-err-fg, #161616) !important;
+  }
+  html:is(.Theme--white, .Theme--azure) #sl-cfg .sl-btn.sl-armed { background-color: var(--tt-err, #da1e28) !important; border-color: var(--tt-err, #da1e28) !important; color: var(--tt-err-fg, #fff) !important; }
+  html[dir="rtl"] #sl-cfg .sl-btn.sl-armed { background-position: right !important; }
+  #sl-cfg .sl-btn.sl-armed .sl-g { color: inherit !important; }
   /* A disabled button keeps a faint wash and dims only its words, so an
      accent button does not turn murky over the card. */
   html.tt-popups-on #sl-cfg .sl-btn:disabled { opacity: 1 !important; background: rgb(255 255 255 / .06) !important; box-shadow: none !important; color: color-mix(in oklab, var(--tt-text, #e6e6e6) 38%, transparent) !important; cursor: not-allowed !important; }

@@ -14,9 +14,10 @@
  * masked) and tests one channel. opts carries the strings (t, the nc_ keys),
  * the language, the kinds the plugin offers, the marks (notify-marks.js), the
  * host's class for buttons, and saved(ok, text) for the page's saved line.
- * A switch or a removal is saved at once, a new or edited channel when its
- * window is saved. A secret the service keeps is never shown: its field stays empty and says
- * so, and an empty field keeps it. */
+ * A switch is saved at once, a removal at the second press of its button, a
+ * new or edited channel when its window is saved. A secret the service keeps
+ * is never shown: its field stays empty and says so, and an empty field keeps
+ * it. */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory();
   else root.GlimNotifyCard = factory();
@@ -189,9 +190,8 @@
     var rank = function (g) { return catalog.groups.indexOf(g); };
     var items = catalog.entries.filter(function (e) { return pick.ids.indexOf(e.id) >= 0; }).map(function (e) {
       var item = Object.assign({ id: e.id, label: e.name, group: e.group }, pick.own ? pick.own(e) : undefined);
-      if (e.kind && item.sub === undefined) item.sub = e.kind;
       // A translated name still finds the provider by the name its own documentation uses.
-      var terms = (item.label !== e.name ? [e.name] : []).concat(e.terms || [], item.terms || []);
+      var terms = (item.label !== e.name ? [e.name] : []).concat(e.kind || [], e.terms || [], item.terms || []);
       if (terms.length) item.terms = terms;
       if (item.mark == null) item.mark = e.mark != null ? e.mark : pick.glyph(e);
       return item;
@@ -210,8 +210,8 @@
   /* sections are the tiles of the kinds offered that the query leaves, as
    * the catalog groups them: the services, then mail and webhooks, each by
    * the name shown in the reader's order with the webhook last. The search
-   * reads the name, its second line, the kind and the catalog's words. A
-   * kind a page can have once is off while it is there. */
+   * reads the name, the kind and the catalog's words. A kind a page can have
+   * once is off while it is there. */
   function sections(kinds, channels, t, lang, query) {
     var have = {};
     (channels || []).forEach(function (c) { have[c.kind] = true; });
@@ -222,11 +222,11 @@
     });
     return pick.groups.map(function (g) {
       var tiles = pick.items.filter(function (i) {
-        return i.group === g.id && matches(query || '', [i.label, i.sub || '', i.id].concat(i.terms || []));
+        return i.group === g.id && matches(query || '', [i.label, i.id].concat(i.terms || []));
       }).sort(function (a, b) { return Number(a.id === LAST) - Number(b.id === LAST); });
       return {
         id: g.id, title: g.title,
-        tiles: tiles.map(function (i) { return { kind: i.id, name: i.label, sub: i.sub || '', hint: i.hint, off: SINGLE.indexOf(i.id) >= 0 && !!have[i.id] }; })
+        tiles: tiles.map(function (i) { return { kind: i.id, name: i.label, hint: i.hint, off: SINGLE.indexOf(i.id) >= 0 && !!have[i.id] }; })
       };
     }).filter(function (s) { return s.tiles.length; });
   }
@@ -432,6 +432,13 @@
       b.classList.add('glim-nc-shake');
     }
 
+    // A disabled control fires no click, but the browser still sends its
+    // pointerdown. One that is busy is answered by its glyph.
+    function shakeDisabled(e) {
+      var b = e.button === 0 && e.target.closest(':disabled:not([aria-busy="true"])');
+      if (b) shake(b);
+    }
+
     // The page's list is saved as it stands. A list the service refuses
     // gives way to the one before, with the reasons under their rows, unless
     // refused() takes the refusal over and answers true.
@@ -573,6 +580,48 @@
       return b;
     }
 
+    /* Remove asks on its own button, as GlimStone's ConfirmButton does: the
+     * first press turns its words into the question, the second removes. The
+     * question goes after four seconds, on Escape or once the focus or a press
+     * goes elsewhere, and stands until the list is saved. */
+    function remover(id) {
+      var timer = 0;
+      var b = button(t.nc_remove, 'remove', '', function () {
+        if (b.getAttribute('aria-busy') === 'true') return;
+        if (!b.classList.contains('glim-nc-armed')) {
+          b.classList.add('glim-nc-armed');
+          words.textContent = t.nc_remove_ask;
+          timer = setTimeout(leave, 4000);
+          doc.addEventListener('pointerdown', away, true);
+          return;
+        }
+        clearTimeout(timer);
+        doc.removeEventListener('pointerdown', away, true);
+        b.setAttribute('aria-busy', 'true');
+        var before = list;
+        list = list.filter(function (o) { return o.id !== id; });
+        save(before).then(function () {
+          if (byId(id)) return;
+          delete tests[id];
+          draw();
+          addBtn.focus();
+        });
+      });
+      var words = b.querySelector('.glim-nc-l');
+      words.setAttribute('aria-live', 'polite');
+      function leave() {
+        if (b.getAttribute('aria-busy') === 'true') return;
+        clearTimeout(timer);
+        doc.removeEventListener('pointerdown', away, true);
+        b.classList.remove('glim-nc-armed');
+        words.textContent = t.nc_remove;
+      }
+      function away(e) { if (!b.contains(e.target)) leave(); }
+      b.addEventListener('blur', leave);
+      b.addEventListener('keydown', function (e) { if (e.key === 'Escape') leave(); });
+      return b;
+    }
+
     /* A channel as GlimStone's ConnectionRow: the tile lit in the service's
      * colours, the name, one line on where it sends and what, and at the end
      * its switch, then Test, Edit and Remove. The switch says whether it
@@ -608,13 +657,7 @@
       var edit = button(t.nc_edit, 'edit', '', function () { picker(of()); });
       edit.setAttribute('aria-haspopup', 'dialog');
       edits[c.id] = edit;
-      var remove = button(t.nc_remove, 'remove', '', function () {
-        var before = list;
-        list = list.filter(function (o) { return o.id !== c.id; });
-        delete tests[c.id];
-        draw();
-        save(before);
-      });
+      var remove = remover(c.id);
       [[sw, 'switch'], [test, 'test'], [edit, 'edit'], [remove, 'remove']].forEach(function (p) { p[0].setAttribute('data-connection', p[1]); });
       views[c.id] = { status: status, test: test };
       return h('div', { class: 'glim-nc-conn', role: 'group', 'aria-label': title, 'data-kind': c.kind }, [
@@ -645,6 +688,7 @@
       var scrim = h('div', { class: 'glim-nc-scrim' });
       var wins = h('div', { class: 'glim-nc-wins' }, [scrim, box]);
       doc.body.appendChild(wins);
+      wins.addEventListener('pointerdown', shakeDisabled, true);
 
       function close() {
         if (!wins.parentNode) return;
@@ -671,11 +715,8 @@
         secs.forEach(function (s) {
           var ul = h('ul', { class: 'glim-nc-tiles' });
           s.tiles.forEach(function (tile) {
-            var words = h('span', { class: 'glim-nc-tile-text' }, [
-              h('span', { class: 'glim-nc-tile-name', text: tile.name }),
-              tile.sub ? h('span', { class: 'glim-nc-tile-sub', text: tile.sub }) : null
-            ]);
-            var b = h('button', { type: 'button', class: 'glim-nc-tile', 'data-kind': tile.kind, 'aria-label': tile.sub ? tile.name + ', ' + tile.sub : null }, [mark(tile.kind, 'glim-nc-tile-mark'), words]);
+            var words = h('span', { class: 'glim-nc-tile-text' }, [h('span', { class: 'glim-nc-tile-name', text: tile.name })]);
+            var b = h('button', { type: 'button', class: 'glim-nc-tile', 'data-kind': tile.kind }, [mark(tile.kind, 'glim-nc-tile-mark'), words]);
             b.disabled = tile.off;
             if (tile.kind === picked) b.setAttribute('aria-current', 'true');
             b.addEventListener('click', function () {
@@ -846,6 +887,7 @@
       el.appendChild(root);
     }
 
+    el.addEventListener('pointerdown', shakeDisabled, true);
     adapter.load().then(function (channels) {
       list = channels || [];
       draw();

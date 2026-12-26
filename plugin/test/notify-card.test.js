@@ -142,11 +142,9 @@ test('every channel kind finds the entry it had before in the catalog', () => {
   }
 });
 
-test("the catalog's second line and search words reach the tiles", () => {
-  const tiles = card.sections(KINDS, [], en, 'en').flatMap((s) => s.tiles);
-  assert.equal(tiles.find((x) => x.kind === 'smtp').sub, 'SMTP');
-  assert.ok(tiles.filter((x) => x.kind !== 'smtp').every((x) => x.sub === ''), 'only mail has a second line');
+test("the catalog's kind and search words find their tiles", () => {
   const found = (q) => card.sections(KINDS, [], en, 'en', q).flatMap((s) => s.tiles.map((x) => x.kind));
+  assert.deepEqual(found('smtp'), ['smtp']);
   assert.deepEqual(found('element'), ['matrix']);
   assert.deepEqual(found('http'), ['webhook']);
   assert.deepEqual(found('telegram'), [], 'Shoutrrr is no channel of the card');
@@ -167,7 +165,7 @@ test("catalogPicker keeps GlimStone's order and leaves out what nobody offers", 
   assert.deepEqual(items, [
     { id: 'y', label: 'Yak', group: 'a', terms: ['ox'], mark: 'g:y' },
     { id: 'z', label: 'Zed', group: 'a', mark: 'g:z' },
-    { id: 'w', label: 'Wort', group: 'b', sub: 'thing', terms: ['Word'], mark: 'g:w' }
+    { id: 'w', label: 'Wort', group: 'b', terms: ['Word', 'thing'], mark: 'g:w' }
   ]);
 });
 
@@ -229,15 +227,12 @@ test('Add opens a window with the search and the tiles, which never stand on the
   assert.equal(p.tile('webhook').parent.attrs.style, undefined, 'a glyph of nobody lights in the accent');
 });
 
-test("mail's tile carries SMTP as its second line and in its name", async () => {
+test('a tile shows its mark and its name alone', async () => {
   const p = mounted([]);
   await settle();
   p.open();
-  const mail = p.tile('smtp');
-  assert.deepEqual(mail.byClass('glim-nc-tile-sub').map((s) => s.text), ['SMTP']);
-  assert.equal(mail.attrs['aria-label'], en.nc_smtp + ', SMTP');
-  assert.equal(p.tile('discord').byClass('glim-nc-tile-sub').length, 0);
-  assert.equal(p.tile('discord').attrs['aria-label'], undefined);
+  assert.equal(p.tile('smtp').textContent, en.nc_smtp);
+  assert.equal(p.tile('discord').textContent, 'Discord');
 });
 
 test('a picked tile shows its fields in the window, and Save adds the channel at once', async () => {
@@ -575,21 +570,66 @@ test("a row without an address says so, as GlimStone's does, and Unraid needs no
   assert.equal(card.rowStatus({ id: 'unraid', kind: 'unraid', enabled: true, on: 'always' }, null, en), en.nc_on_always);
 });
 
-test('a channel is removed with its button', async () => {
+const remover = (p) => p.el.byClass('glim-nc-conn')[0].byClass('glim-nc-btn').at(-1);
+
+test('a channel is removed on the second press of its button', async () => {
   const p = mounted([{ id: 'unraid', kind: 'unraid', enabled: true, on: 'always' }, { id: 'ntfy', kind: 'ntfy', enabled: true, on: 'always', ntfy: { url: 'https://ntfy.sh/x' } }]);
   await settle();
-  p.el.byClass('glim-nc-conn')[0].byClass('glim-nc-btn').find((b) => b.textContent === en.nc_remove).click();
+  const b = remover(p);
+  assert.equal(b.textContent, en.nc_remove);
+  b.click();
+  assert.equal(b.textContent, en.nc_remove_ask);
+  assert.ok(b.classList.contains('glim-nc-armed'));
   await settle();
+  assert.equal(p.saves.length, 0, 'the first press only asks');
+  b.click();
+  assert.equal(b.getAttribute('aria-busy'), 'true');
+  b.click();
+  await settle();
+  assert.equal(p.saves.length, 1, 'a press while it saves does nothing');
   assert.deepEqual(p.saves[0].map((c) => c.id), ['ntfy']);
+  assert.equal(p.el.byClass('glim-nc-conn').length, 1);
+  assert.equal(p.doc.activeElement, p.el.byClass('glim-nc-add')[0]);
+});
+
+test('the question on Remove goes with Escape, the focus, a press elsewhere and time', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const p = mounted([{ id: 'unraid', kind: 'unraid', enabled: true, on: 'always' }]);
+  await settle();
+  const b = remover(p);
+  p.doc.documentElement = p.doc.createElement('html');
+  b.contains = (n) => n === b;
+  const press = (target) => { for (const fn of p.doc.listeners.pointerdown) fn({ type: 'pointerdown', target: Object.assign(target, { closest: () => null }) }); };
+  const ways = { Escape: () => b.fire('keydown', { key: 'Escape' }), blur: () => b.fire('blur'), press: () => press({}), time: () => t.mock.timers.tick(4000) };
+  for (const [way, go] of Object.entries(ways)) {
+    b.click();
+    press(b);
+    assert.equal(b.textContent, en.nc_remove_ask, way);
+    go();
+    assert.equal(b.textContent, en.nc_remove, way);
+    assert.ok(!b.classList.contains('glim-nc-armed'), way);
+  }
+  assert.equal(p.saves.length, 0);
+});
+
+test('a press on a disabled control shakes it', async () => {
+  const p = mounted([{ id: 'unraid', kind: 'unraid', enabled: true, on: 'always' }]);
+  await settle();
+  p.open();
+  const tile = p.tile('unraid');
+  tile.closest = () => tile;
+  p.doc.body.byClass('glim-nc-wins')[0].fire('pointerdown', { target: tile, button: 0 });
+  assert.ok(tile.classList.contains('glim-nc-shake'));
 });
 
 test('a removal the service refuses brings the channel back', async () => {
   const p = mounted([{ id: 'unraid', kind: 'unraid', enabled: true, on: 'always' }], { save: () => Promise.reject({ code: 'engine' }) });
   await settle();
-  p.el.byClass('glim-nc-btn').find((b) => b.textContent === en.nc_remove).click();
-  assert.equal(p.el.byClass('glim-nc-conn').length, 0);
+  remover(p).click();
+  remover(p).click();
   await settle();
   assert.equal(p.el.byClass('glim-nc-conn').length, 1);
+  assert.equal(remover(p).textContent, en.nc_remove);
   assert.deepEqual(p.saved, [[false, en.nc_not_saved]]);
 });
 
@@ -611,8 +651,8 @@ test("an empty list shows GlimStone's empty picture and one title over the foot 
   assert.equal(root.byClass('glim-nc-foot')[0].children[0], p.el.byClass('glim-nc-add')[0]);
   const css = fs.readFileSync(path.join(PLUGIN, 'styles', 'notify-card.css'), 'utf8');
   assert.match(css, /\.glim-nc \.glim-nc-empty-title \{[^}]*color: var\(--nc-dim\);[^}]*text-align: center;/, 'the title is muted and centres itself, since Unraid justifies every paragraph');
-  assert.match(css, /\.glim-nc-empty \{[^}]*flex-direction: column;[^}]*min-height: 144px;/, 'an empty card is of one height, with room for the picture');
-  assert.match(css, /\.glim-nc-empty \.glim-empty-art > svg \{[^}]*width: 96px; height: auto;/, 'the picture fills a 96px slot');
+  assert.match(css, /\.glim-nc-empty \{[^}]*flex-direction: column;/);
+  assert.match(css, /\.glim-nc-empty \.glim-empty-art > svg \{[^}]*width: auto; height: 160px;/, "the picture is as tall as GlimStone's");
   assert.doesNotMatch(css, /glim-nc-empty-glyph/, 'no glyph stands in for the picture');
   assert.match(css, /\.glim-nc-foot \{ display: flex; flex-wrap: wrap; justify-content: flex-end;/);
 });
@@ -683,7 +723,7 @@ test('a lit tile takes its brand colour before the accent, and nothing draws a l
 
 test('a tile name keeps its descenders inside the clip that ends a long one', () => {
   const css = fs.readFileSync(path.join(PLUGIN, 'styles', 'notify-card.css'), 'utf8');
-  assert.match(css, /\.glim-nc-tile-name, \.glim-nc-tile-sub \{[^}]*overflow: hidden;[^}]*padding-block: \.15em; margin-block: -\.15em;/);
+  assert.match(css, /\.glim-nc-tile-name \{[^}]*overflow: hidden;[^}]*padding-block: \.15em; margin-block: -\.15em;/);
 });
 
 test("an open select of the page keeps TowerTorch's own plain rows", () => {
@@ -704,7 +744,7 @@ test("a connection row follows GlimStone 4.8.1: the tile the row's height, butto
   const css = fs.readFileSync(path.join(PLUGIN, 'styles', 'notify-card.css'), 'utf8');
   assert.match(css, /\.glim-nc-conn \{[^}]*display: flex;[^}]*overflow: hidden;[^}]*background: var\(--nc-sub\)/);
   assert.match(css, /\.glim-nc-conn-tile \{[^}]*width: 5\.5rem;[^}]*background-color: var\(--nc-tile, var\(--nc-accent\)\)/);
-  assert.match(css, /html\.tt-popups-on \.glim-nc \.glim-nc-conn-actions \.glim-nc-btn:not\(:hover, :focus-visible, \.glim-nc-tone-ok, \.glim-nc-tone-bad\) \{ background: var\(--nc-btn\) !important; \}/);
+  assert.match(css, /html\.tt-popups-on \.glim-nc \.glim-nc-conn-actions \.glim-nc-btn:not\(:hover, :focus-visible, \.glim-nc-tone-ok, \.glim-nc-tone-bad, \.glim-nc-armed\) \{ background: var\(--nc-btn\) !important; \}/);
   assert.match(css, /\.glim-nc-conn-foot \{[^}]*flex-wrap: wrap;[^}]*justify-content: flex-end/);
 });
 
@@ -712,7 +752,7 @@ test('a row follows GlimStone 4.9.2: the switch keeps its distance from the butt
   const css = fs.readFileSync(path.join(PLUGIN, 'styles', 'notify-card.css'), 'utf8');
   const layer = css.slice(css.indexOf('@layer glim-notify-card'));
   assert.match(layer, /\.glim-nc-conn-actions > input\.glim-nc-sw:not\(:last-child\) \{ margin-inline-end: 12px !important; \}/);
-  assert.match(layer, /\.glim-nc-conn-actions button\.glim-nc-btn:not\(:disabled, \.glim-nc-tone-ok, \.glim-nc-tone-bad\):is\(:hover, :focus-visible\) \{\s*background: var\(--nc-accent-raised\) !important; color: var\(--nc-accent-ink\) !important;/);
+  assert.match(layer, /\.glim-nc-conn-actions button\.glim-nc-btn:not\(:disabled, \.glim-nc-tone-ok, \.glim-nc-tone-bad, \.glim-nc-armed\):is\(:hover, :focus-visible\) \{\s*background: var\(--nc-accent-raised\) !important; color: var\(--nc-accent-ink\) !important;/);
   assert.doesNotMatch(css, /glim-nc-badge/, 'the switch speaks for itself');
 });
 

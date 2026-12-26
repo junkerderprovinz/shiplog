@@ -21,7 +21,7 @@ func TestAVerdictButtonIsAWashOfItsState(t *testing.T) {
 			}
 		}
 	}
-	if strings.Contains(css, "--tt-ok-fg") || strings.Contains(css, "--tt-err-fg") {
+	if regexp.MustCompile(`\.sl-(ok|err)\b[^{]*\{[^}]*--tt-(ok|err)-fg`).MatchString(css) {
 		t.Error("a verdict still sets its words on a solid fill")
 	}
 }
@@ -155,7 +155,8 @@ func TestTheInfoGlyphFollowsShapeAndGlyphStyle(t *testing.T) {
 
 // TestAGlyphKeepsItsAccentOnALightPage follows GlimStone's --accent-glyph: a
 // glyph is a shape and not text, so on a light page only an accent paler than
-// 0.86 darkens, and with more contrast it takes the ink's step.
+// 0.86 darkens. One that lights up on a hovered ground takes the ink's step,
+// and so does every one with more contrast.
 func TestAGlyphKeepsItsAccentOnALightPage(t *testing.T) {
 	glyph := func(hue string) string {
 		return "oklab(from " + hue + " min(l, var(--sl-glyph-l)) calc(a * min(1, var(--sl-glyph-l) / l)) calc(b * min(1, var(--sl-glyph-l) / l)))"
@@ -163,11 +164,12 @@ func TestAGlyphKeepsItsAccentOnALightPage(t *testing.T) {
 	for f, want := range map[string][]string{
 		"styles/settings.css": {
 			"html.tt-popups-on:is(.Theme--white, .Theme--azure) .sl-tab { --sl-glyph-l: .86; --sl-glyph: " + glyph("var(--sl-hue, var(--tt-accent, #FCC419))") + "; }",
+			"html.tt-popups-on:is(.Theme--white, .Theme--azure) .sl-tab:where(:hover, :focus-visible) { --sl-glyph-l: .5; }",
 			"html.tt-popups-on:is(.Theme--white, .Theme--azure) .sl-tab { --sl-glyph-l: .4; }",
 			"html.tt-popups-on .sl-tab .sl-tabico { color: var(--sl-glyph); }",
 		},
 		"styles/docker.css": {
-			"html.tt-popups-on .sl-bubble.sl-light{--sl-glyph-l:.86}",
+			"html.tt-popups-on .sl-bubble.sl-light{--sl-glyph-l:.5}",
 			"html.tt-popups-on .sl-bubble.sl-light{--sl-glyph-l:.4}",
 			"color:" + glyph("var(--sl-tint)") + "}",
 		},

@@ -307,6 +307,20 @@
     root.classList.remove("sl-still");
   }
 
+  /* The fields of a card stand beside their names or under them together, so
+     one that drops takes the others with it. */
+  function stack() {
+    root.querySelectorAll(".sl-card").forEach(function (card) {
+      card.removeAttribute("data-sl-stacked");
+      var under = Array.prototype.some.call(card.querySelectorAll(".sl-ctl"), function (c) {
+        return c.querySelector("input.sl-f, select.sl-sel") && c.getClientRects().length > 0 &&
+          c.getBoundingClientRect().top >= c.previousElementSibling.getBoundingClientRect().bottom;
+      });
+      card.toggleAttribute("data-sl-stacked", under);
+    });
+  }
+  if (window.ResizeObserver) new ResizeObserver(function () { requestAnimationFrame(stack); }).observe(root.querySelector(".sl-main"));
+
   /* The colour engine, read from TowerTorch: the accent, the rainbow with one
      position per tab, per card heading and per switch and the first for the
      banner, and the reactive mode in which an idle tab glyph rests grey.
@@ -386,6 +400,42 @@
     btn.classList.remove("sl-shake");
     void btn.offsetWidth; // restarts the animation on a second failure
     btn.classList.add("sl-shake");
+  }
+  // A disabled control fires no click, but the browser still sends its
+  // pointerdown. The channel card answers for its own.
+  root.addEventListener("pointerdown", function (e) {
+    var b = e.button === 0 && e.target.closest(":disabled:not([aria-busy='true'])");
+    if (b && !b.closest(".glim-nc")) fail(b);
+  }, true);
+  /* GlimStone's ConfirmButton: the first press turns the words into the
+     question, the second runs. The question goes after four seconds, on Escape
+     or once the focus or a press goes elsewhere, and stays until run settles. */
+  function asks(btn, question, run) {
+    var label = btn.querySelector(".sl-l"), rest = label.textContent, timer = 0;
+    label.setAttribute("aria-live", "polite");
+    function disarm() {
+      clearTimeout(timer);
+      document.removeEventListener("pointerdown", away, true);
+      btn.classList.remove("sl-armed");
+      btn.removeAttribute("aria-busy");
+      label.textContent = rest;
+    }
+    function leave() { if (btn.classList.contains("sl-armed") && btn.getAttribute("aria-busy") !== "true") disarm(); }
+    function away(e) { if (!btn.contains(e.target)) leave(); }
+    btn.addEventListener("click", function () {
+      if (btn.getAttribute("aria-busy") === "true") return;
+      if (btn.classList.contains("sl-armed")) {
+        btn.setAttribute("aria-busy", "true");
+        run().then(disarm);
+        return;
+      }
+      btn.classList.add("sl-armed");
+      label.textContent = question;
+      timer = setTimeout(leave, 4000);
+      document.addEventListener("pointerdown", away, true);
+    });
+    btn.addEventListener("blur", leave);
+    btn.addEventListener("keydown", function (e) { if (e.key === "Escape") leave(); });
   }
   function verdict(btn, out, ok, msg) {
     btn.classList.toggle("sl-ok", ok);
@@ -549,8 +599,8 @@
   }
   orKey.addEventListener("change", orSaveKey);
   orKey.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); orSaveKey(); } });
-  orRemove.addEventListener("click", function () {
-    orEngine("openrouter/key", "DELETE", {})
+  asks(orRemove, T.nc_remove_ask, function () {
+    return orEngine("openrouter/key", "DELETE", {})
       .then(function (d) {
         if (d.error) throw new Error(T.s_or_err_save_failed);
         orState(d);
@@ -705,13 +755,13 @@
   }
   function auMode() {
     var m = byId("sl-au-mode").value;
-    var t = byId("sl-au-time"), e = byId("sl-au-every"), u = byId("sl-au-every-unit");
+    var t = byId("sl-au-time"), e = byId("sl-au-every"), num = e.parentNode;
     var unit = m === "hours" ? T.s_au_unit_hours : (m === "days" ? T.s_au_unit_days : "");
     t.hidden = m !== "daily";
-    e.hidden = u.hidden = !(m === "hours" || m === "days");
+    num.hidden = !unit;
     // An empty slot would keep its gap and hold the dropdown off the edge.
-    t.parentNode.hidden = t.hidden && e.hidden;
-    u.textContent = unit;
+    t.parentNode.hidden = t.hidden && num.hidden;
+    byId("sl-au-every-unit").textContent = unit;
     e.setAttribute("aria-label", unit);
   }
   byId("sl-au-mode").addEventListener("change", auMode);
@@ -979,7 +1029,7 @@
   ppField.addEventListener("blur", function () {
     if (ppField.value === "") return;
     var v = ppParse(ppField.value);
-    if (!v) { shake(ppField); return; }
+    if (!v) { shake(ppField.parentNode); return; }
     if (PP_AMOUNTS.indexOf(v) >= 0) { pp.preset = v; ppField.value = ""; } else ppField.value = v;
     ppMark();
   });

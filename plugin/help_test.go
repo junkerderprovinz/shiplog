@@ -74,13 +74,13 @@ func TestTheComponentsCardNamesTheGlimStoneItPorts(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, target := range cfg.Targets {
-		if target.Version != "5.3.4" {
-			t.Errorf("glimstone.json pins %s, want 5.3.4", target.Version)
+		if target.Version != "5.4.0" {
+			t.Errorf("glimstone.json pins %s, want 5.4.0", target.Version)
 		}
 	}
 	page := read(t, "shiplog.page")
-	if !strings.Contains(page, "$slGlimstoneVer = '5.3.4';") {
-		t.Error("the Components card does not name GlimStone 5.3.4")
+	if !strings.Contains(page, "$slGlimstoneVer = '5.4.0';") {
+		t.Error("the Components card does not name GlimStone 5.4.0")
 	}
 	card := regexp.MustCompile(`(?s)aria-labelledby="sl-h-components">(.*?)</section>`).FindStringSubmatch(page)
 	if card == nil || !strings.Contains(card[1], `<span>GlimStone</span><?=$slInfo($L['s_cc_design'])?>`) ||
@@ -221,9 +221,9 @@ func TestTheInfoTabHoldsVersionComponentsHelpAndAbout(t *testing.T) {
 // TestTheVersionCardSpeaksEveryLanguage gives each card's words, from
 // GlimStone, to every language with the blanks the page fills.
 func TestTheVersionCardSpeaksEveryLanguage(t *testing.T) {
-	blanks := map[string]string{"s_vc_hint": "{app}", "s_vc_checked": "{when}", "s_vc_available": "{version}", "s_vc_unreleased": "{version}", "s_cc_hint": "{app}", "s_notes_title": "{version}"}
-	keys := []string{"s_vc_title", "s_vc_hint", "s_vc_whats_new", "s_vc_check", "s_vc_checking", "s_vc_unchecked", "s_vc_current", "s_vc_checked",
-		"s_vc_available", "s_vc_failed", "s_vc_plugins", "s_vc_unreleased", "s_cc_title", "s_cc_hint", "s_cc_design",
+	blanks := map[string]string{"s_vc_checked": "{when}", "s_vc_available": "{version}", "s_vc_unreleased": "{version}", "s_notes_title": "{version}"}
+	keys := []string{"s_vc_title", "s_vc_whats_new", "s_vc_check", "s_vc_checking", "s_vc_unchecked", "s_vc_current", "s_vc_checked",
+		"s_vc_available", "s_vc_failed", "s_vc_plugins", "s_vc_unreleased", "s_cc_title", "s_cc_design",
 		"s_notes_title", "s_notes_loading", "s_notes_none", "s_notes_failed", "s_notes_github"}
 	files, err := filepath.Glob(filepath.Join(pluginDir, "lang", "*.json"))
 	if err != nil || len(files) < 26 {
