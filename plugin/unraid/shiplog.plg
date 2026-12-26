@@ -35,125 +35,42 @@ known vulnerabilities. Optional AI summaries (Ollama, llama-swap or OpenRouter),
 Unraid, Discord, Matrix and more, and an auto-update that backs up first when
 your fortress has a backup app.
 
-### 1.7.9
-ShipLog shows whether your tokens still work and tells you a week before one expires.
+### 1.8.0
+ShipLog has started snooping in Community Applications. It knows when your container's template fell behind, when a plugin got the boot, and when your GitHub token is about to jump ship.
 
 ✨ **Added**
-- **The state of your tokens.** Under each token in the settings, ShipLog shows whether the provider still accepts it. For the GitHub token and the OpenRouter key it also shows the expiration date. Docker Hub doesn't reveal one. Thanks to @Revan335 for the idea ([#186](https://github.com/junkerderprovinz/shiplog/issues/186)).
-- **A message before a token expires.** It comes a week ahead, and another one follows if a provider rejects a token. You can turn both off with **Expiring tokens** under Notifications.
-
-⚡ **Improved**
-- **Check answers in your language.** For the GitHub and Docker Hub tokens it used to answer in English only. It also names the expiration date if there is one.
-
-🐛 **Fixed**
-- **A rejected token no longer gets in the way of public images.** An expired or mistyped token kept ShipLog from reading images and changelogs that anyone can see. ShipLog reads them without the token in that case.
-- **The info bubbles open on a phone.** Tapping an (i) in the settings or in the container window shows its explanation. Thanks to @Revan335 for the report ([TowerTorch #138](https://github.com/junkerderprovinz/towertorch/issues/138)).
-
-### 1.7.8
-A step-by-step guide shows how to get a GitHub token, and ShipLog links to it where you need one.
-
-✨ **Added**
-- **A guide to the GitHub token.** The README explains in five steps how to create a token and where to paste it, so GitHub stops cutting you off. ShipLog links to the guide next to the token field in the settings and in the container window when GitHub's limit is reached. Thanks to @Revan335 for the idea ([#185](https://github.com/junkerderprovinz/shiplog/issues/185)).
-
-🐛 **Fixed**
-- **The last card keeps its distance from the window's edge.** In windows without a link at the bottom, the last card touched the lower edge.
-
-### 1.7.7
-A plugin's changelog window links the plugin's repository, right beside its support thread.
-
-✨ **Added**
-- **A "Repository" button in the plugin window.** For every plugin installed from GitHub, the changelog window opens the project's page with one click. That is where you find the full release history when the changelog is short. Thanks to @Revan335 for the idea ([#185](https://github.com/junkerderprovinz/shiplog/issues/185)).
-
-🐛 **Fixed**
-- **Button icons stay visible under TowerTorch's rainbow.** With some of TowerTorch's rainbow settings, the icon of a button in ShipLog's window took the button's own colour when you pointed at it, and vanished.
-
-### 1.7.6
-A container path that differs only by a slash at the end no longer counts as a new template option.
-
-🐛 **Fixed**
-- **No more false "Newer template" note over a closing slash.** ShipLog took `/mnt/user` in your copy and `/mnt/user/` in Community Applications for two different options. They are the same folder to Docker, so the comparison treats them as one. Thanks to @Revan335 for the screenshot that showed it ([#185](https://github.com/junkerderprovinz/shiplog/issues/185)).
-
-### 1.7.5
-You can hide the "Newer template" note for a single container, and ShipLog can send you a message when a template gets a new option.
-
-✨ **Added**
-- **Hide the "Newer template" note for a container.** Click "Hide hint" beside the comparison in the container's window and the note leaves its row. The comparison stays, and the same button brings the note back. It also returns by itself when the template in Community Applications gets another option. Thanks to @Revan335 for the idea ([#185](https://github.com/junkerderprovinz/shiplog/issues/185)).
-- **Get a message about a newer template.** Turn on "Newer templates" in ShipLog's settings under Notifications. When the template in Community Applications gets an option your copy doesn't have, the message names the container and the option. Each option is announced once. Hidden ones, and those that were already there when you turned it on, are left out. This was @Revan335's idea too.
+- **Newer templates in Community Applications.** When the template in CA has options your copy doesn't have, the row in the Docker tab says "Newer template", even if the image itself is up to date. A click sets your copy and CA's template side by side. Nothing changes by itself: edit the container in Unraid to take the new options over. Thanks to @Revan335 for the idea and all the screenshots ([#185](https://github.com/junkerderprovinz/shiplog/issues/185)).
+- **Hide that note, or get a message instead.** "Hide hint" in the container's window takes the note off its row until CA's template gets another option. Turn on "Newer templates" under Notifications and ShipLog tells you once about each new option. Both were @Revan335's ideas too.
+- **Template, History and Repository.** A container's window links its template in Community Applications and, when that lives on GitHub, every change to it. A plugin's window links the project's page.
+- **What Community Applications says about your plugins.** If CA marks an installed plugin as deprecated or has removed it, the Plugins tab says so and its window gives CA's reason.
+- **The state of your tokens.** Under each token in the settings you see whether the provider still accepts it. For the GitHub token and the OpenRouter key you also see when it expires, and a message comes a week ahead. You can turn that off with **Expiring tokens** under Notifications. Thanks to @Revan335 for this one as well ([#186](https://github.com/junkerderprovinz/shiplog/issues/186)).
+- **A guide to the GitHub token.** Five steps in the README show how to create one, so GitHub stops cutting you off. ShipLog links to it wherever you need a token.
+- **Step out of the fortress and rejoin.** Leave on the Fortress tab keeps your device, and Rejoin brings it back without the phrase.
 
 🎨 **Design**
-- **Built on GlimStone 5.3.3.** On a light theme, the marks on the help and donation buttons in the Info tab stand out from their button. GitHub's was white on light grey, and PayPal's and Discord's were pale. Glyphs in a very light accent colour are a step darker there.
-
-🌐 **Translations**
-- The new texts are in all 26 languages.
-
-### 1.7.4
-The Docker tab shows which containers have a newer template in Community Applications, and their window sets your copy and that template side by side.
-
-✨ **Added**
-- **A note in the Docker tab for a newer template.** When the template in Community Applications has options your copy doesn't have, the row says "Newer template", even if the image itself is up to date. A click opens the comparison. New labels alone don't trigger it. Thanks to @Revan335, whose screenshots showed that this was missing ([#185](https://github.com/junkerderprovinz/shiplog/issues/185)).
-
-🎨 **Design**
-- **The comparison is a table with two columns,** your copy on the left and the template in Community Applications on the right. An option that only one side has reads "missing" on the other. The options both sides share fold away below, with their number.
+- **Built on GlimStone 5.4.0.** Numbers in the settings carry their unit inside the field. On a narrow window, all fields of a card move under their names together. The empty pictures are larger, and icons stand out better on light themes.
+- **Update all and Remove ask on their own button.** The first press turns the button red, and only a second press within four seconds goes ahead. Escape or simply waiting calls it off.
+- **The auto-update switch sits in the window's header,** on the right beside the buttons.
+- **A tidier channel picker.** Each tile shows only its logo and name. Searching for SMTP still finds Email.
+- **A new About text.** Two paragraphs on the Info tab say who builds ShipLog and what a coin pays for.
 
 ⚡ **Improved**
-- **The comparison is there as soon as the window opens.** Over a slow connection it could take seconds to appear, and so could the Template and History buttons.
 - **ShipLog sends much less data to your browser.** The container list is compressed, on my server from about 960 KB to 215 KB, and is only sent again when something has changed.
+- **Fresh building blocks.** ShipLog runs on ParleyPort 1.6.4. A call to another member that drops late reconnects and goes through, where it used to give up.
+- **Check answers in your language.** For the GitHub and Docker Hub tokens they used to come in English only.
+- **A greyed button answers you.** In the settings it gives a short shake when you press it, so you know the press arrived.
 
 🐛 **Fixed**
+- **Patched Python packages from Debian and Ubuntu don't count as vulnerable.** Both distributions fix a flaw without raising the package's Python version, so ShipLog kept reporting flaws they had already closed. The first check after the update reads the package lists again.
+- **A rejected token doesn't get in the way of public images.** An expired or mistyped token kept ShipLog from reading images and changelogs that anyone can see.
+- **The status page shows its risk colours again.** Every risk badge was grey. The plain look is still there if you add `?mono=1` to the address.
+- **The window is as tall as its content.** One short changelog could leave every later window small and cut off. If you had set your own size, please drag the corner once more.
 - **Switching auto-update in a window leaves the other notes in the Docker tab alone.** Rows could lose their note about vulnerabilities, a missing backup or a rolled-back update until you reloaded the page.
-
-🌐 **Translations**
-- The new texts are in all 26 languages.
-
-### 1.7.3
-A container's window always tells you how its template compares with the one in Community Applications, and templates from repositories that renamed their branch, such as LinuxServer's, are compared too.
-
-⚡ **Improved**
-- **The window always shows the result of the template comparison.** When your template has the same options as the one in Community Applications, a line under the header says so. It also tells you when Community Applications has nothing to compare it with. Before, you only saw something when the options differed. Thanks to @Revan335 for asking ([#185](https://github.com/junkerderprovinz/shiplog/issues/185)).
-
-🐛 **Fixed**
-- **The window is as tall as its content again.** ShipLog saved the window's size even when you hadn't changed it, so one short changelog left every later window small and cut off. It keeps a size only after you drag the window's corner. If you had set your own size, please drag it once more. Thanks to @Revan335 for the screenshots ([#185](https://github.com/junkerderprovinz/shiplog/issues/185)).
-- **Templates are compared after their repository renamed its branch.** LinuxServer, for example, moved from master to main. ShipLog didn't find those templates in Community Applications and skipped the comparison.
-- **Template and History open the right page for older installs with a broken address.** Community Applications once saved a path from its own server in some templates. ShipLog finds the file behind it, so both links work and the comparison runs.
-
-🌐 **Translations**
-- The new lines are in all 26 languages.
-
-### 1.7.2
-A container's window links its Community Applications template and the template's history, the auto-update switch moves into the window's header, and Python packages that Debian or Ubuntu has already patched stop showing up as vulnerable.
-
-✨ **Added**
-- **The template and its history from the container's window.** Template, next to Repository, opens the Community Applications template the container was installed from. When that template lives on GitHub, History shows every change to it. Thanks to @Revan335 for the idea ([#185](https://github.com/junkerderprovinz/shiplog/issues/185)).
-
-🎨 **Design**
-- **The auto-update switch sits in the window's header,** on the right beside the buttons. The window opens a little wider to fit them.
-- **Built on GlimStone 5.3.2.** The (i) is filled like the other glyphs and takes the shape you picked in TowerTorch, or becomes a ring when you picked line glyphs. On a light theme, the pictures on empty cards are darker and stand out from the card.
-
-⚡ **Improved**
-- **Fresh building blocks.** ShipLog runs on ParleyPort 1.5.8.
-
-🐛 **Fixed**
-- **Patched Python packages from Debian and Ubuntu don't count as vulnerable.** Both distributions fix a flaw without raising the package's Python version, so ShipLog kept reporting flaws they had already closed. It goes by the distribution's own version, and a package installed with pip counts as before. The first check after the update reads the package lists again.
-- **A template is found when its file name differs in case.** For such a container the window never mentioned a newer template in Community Applications.
-
-🌐 **Translations**
-- Every new text is in all 26 languages.
-
-### 1.7.1
-ShipLog can step out of its fortress and come back, shows what Community Applications says about your plugins and container templates, and Update all now asks for confirmation on the button itself.
-
-✨ **Added**
-- **Step out of the fortress and rejoin.** On the Fortress tab, Leave asks once more on its own button. ShipLog then shows as Stepped out and keeps its device, and Rejoin brings it back without the phrase.
-- **What Community Applications says about your plugins.** When CA marks an installed plugin as deprecated, the Plugins tab shows Deprecated in place of the changelog chip, and its window gives CA's reason. A plugin CA has removed shows Discontinued, with the reason. A plugin CA doesn't list stays as it was. Thanks to @Revan335 for the idea ([#185](https://github.com/junkerderprovinz/shiplog/issues/185)).
-- **Newer templates in Community Applications.** When CA lists a newer template than the one a container was installed from, the container's window names the options the new template adds and the ones only your copy still has. Nothing changes on its own: edit the container in Unraid to take them over. The Tailscale variable CA adds when it installs a template doesn't count as a difference ([#185](https://github.com/junkerderprovinz/shiplog/issues/185)).
-
-🎨 **Design**
-- **Update all asks on its own button.** The first press turns it red, with a bar that runs out over four seconds, and only a second press starts the updates. Escape or a click elsewhere calls it off, and the browser dialog is gone.
-- **Built on GlimStone 5.3.0.** The Fortress card gets Leave and Rejoin, and the Components card no longer lists licences.
-- **A new About text.** The About card on the Info tab says in two paragraphs who builds ShipLog and what a coin pays for, and the Coffee, PayPal and crypto windows open with a matching appeal.
-
-⚡ **Improved**
-- **Fresh building blocks.** ShipLog runs on ParleyPort 1.5.7. A call to another member that drops late now reconnects and goes through, where it used to give up.
+- **Leaving a fortress lasts.** If you step out of a fortress, ShipLog stays out until you join again.
+- **Less work for your processor.** ShipLog stops after one try when it finds itself on the network, and a router that grants a port for zero seconds doesn't keep a core busy any more.
+- **The info bubbles open on a phone.** Tapping an (i) shows its explanation. Thanks to @Revan335 for the report ([TowerTorch #138](https://github.com/junkerderprovinz/towertorch/issues/138)).
+- **Button icons stay visible under TowerTorch's rainbow.** With some rainbow settings, an icon took the button's own colour when you pointed at it, and vanished.
+- **Two hints in the settings are up to date.** They still told you to click **Apply**, although ShipLog saves every change by itself.
 
 🌐 **Translations**
 - Every new text is in all 26 languages.
