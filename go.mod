@@ -5,7 +5,7 @@ go 1.26.10
 toolchain go1.27.5
 
 require (
-	github.com/junkerderprovinz/parleyport v1.5.8
+	github.com/junkerderprovinz/parleyport v1.6.4
 	modernc.org/sqlite v1.64.0
 )
 
