@@ -71,43 +71,38 @@ If it has earned a place on your server or computer, toss a coin to your knight:
 
 In the Docker tab and the changelog window, the containers, release notes and vulnerabilities are made up. The status page shows public images at older versions running in a test sandbox.
 
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/junkerderprovinz/shiplog/main/.github/assets/screenshots/shiplog-1.png"><img src="https://raw.githubusercontent.com/junkerderprovinz/shiplog/main/.github/assets/screenshots/shiplog-1-light.png" alt="The ShipLog changelog window for an update from v3.2.0 to 3.7.19 with a minor badge, the known vulnerabilities and the release notes, over the Docker tab" width="100%"></picture></p>
+<p align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/junkerderprovinz/shiplog/main/.github/assets/screenshots/shiplog-1.png"><img src="https://raw.githubusercontent.com/junkerderprovinz/shiplog/main/.github/assets/screenshots/shiplog-1-light.png" alt="The ShipLog changelog window for an update from v3.2.0 to 3.7.19 with a minor badge, the known vulnerabilities and the release notes, over the Docker tab" width="100%"></picture><br>
+  Click a container's chip in Unraid's Docker tab and read what changed, version by version.
+</p>
 
-### Know what an update brings
+<br><br>
 
-Click a container's chip in Unraid's Docker tab and read what changed, version by version.
+<p align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/junkerderprovinz/shiplog/main/.github/assets/screenshots/shiplog-2.png"><img src="https://raw.githubusercontent.com/junkerderprovinz/shiplog/main/.github/assets/screenshots/shiplog-2-light.png" alt="Unraid&#x27;s Docker tab with eight containers, each with ShipLog&#x27;s changelog chip, a risk dot and a count of the known vulnerabilities" width="100%"></picture><br>
+  Every container gets a changelog chip with its risk as a coloured dot.
+</p>
 
-<br>
+<br><br>
 
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/junkerderprovinz/shiplog/main/.github/assets/screenshots/shiplog-2.png"><img src="https://raw.githubusercontent.com/junkerderprovinz/shiplog/main/.github/assets/screenshots/shiplog-2-light.png" alt="Unraid&#x27;s Docker tab with eight containers, each with ShipLog&#x27;s changelog chip, a risk dot and a count of the known vulnerabilities" width="100%"></picture></p>
+<p align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/junkerderprovinz/shiplog/main/.github/assets/screenshots/shiplog-3.png"><img src="https://raw.githubusercontent.com/junkerderprovinz/shiplog/main/.github/assets/screenshots/shiplog-3-light.png" alt="The list of known vulnerabilities in the ShipLog window with those the update closes marked, over the Docker tab" width="100%"></picture><br>
+  ShipLog lists the known critical and high vulnerabilities of the running image.
+</p>
 
-### Right where you click update
+<br><br>
 
-Every container gets a changelog chip with its risk as a coloured dot. The known vulnerabilities are counted beside it.
+<p align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/junkerderprovinz/shiplog/main/.github/assets/screenshots/shiplog-4.png"><img src="https://raw.githubusercontent.com/junkerderprovinz/shiplog/main/.github/assets/screenshots/shiplog-4-light.png" alt="The ShipLog status page with six containers, their running and newest versions, a risk badge, the known vulnerabilities and the changelog source" width="100%"></picture><br>
+  The status page shows the same data outside the Docker tab, with the risk, the known vulnerabilities and the source of the notes.
+</p>
 
-<br>
+<br><br>
 
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/junkerderprovinz/shiplog/main/.github/assets/screenshots/shiplog-3.png"><img src="https://raw.githubusercontent.com/junkerderprovinz/shiplog/main/.github/assets/screenshots/shiplog-3-light.png" alt="The list of known vulnerabilities in the ShipLog window with those the update closes marked, over the Docker tab" width="100%"></picture></p>
-
-### See the holes it closes
-
-ShipLog lists the known critical and high vulnerabilities of the running image. It marks the ones an update closes and tells you which have no fix yet.
-
-<br>
-
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/junkerderprovinz/shiplog/main/.github/assets/screenshots/shiplog-4.png"><img src="https://raw.githubusercontent.com/junkerderprovinz/shiplog/main/.github/assets/screenshots/shiplog-4-light.png" alt="The ShipLog status page with six containers, their running and newest versions, a risk badge, the known vulnerabilities and the changelog source" width="100%"></picture></p>
-
-### Every container, graded
-
-The status page shows the same data outside the Docker tab, with the risk, the known vulnerabilities and the source of the notes.
-
-<br>
-
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/junkerderprovinz/shiplog/main/.github/assets/screenshots/shiplog-5.png"><img src="https://raw.githubusercontent.com/junkerderprovinz/shiplog/main/.github/assets/screenshots/shiplog-5-light.png" alt="The window for a new notification channel in ShipLog with a tile for each service, over the settings page" width="100%"></picture></p>
-
-### Messages where you read
-
-Pick Unraid's own notifications, a chat, a push service, mail or a webhook from its tile.
+<p align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/junkerderprovinz/shiplog/main/.github/assets/screenshots/shiplog-5.png"><img src="https://raw.githubusercontent.com/junkerderprovinz/shiplog/main/.github/assets/screenshots/shiplog-5-light.png" alt="The window for a new notification channel in ShipLog with a tile for each service, over the settings page" width="100%"></picture><br>
+  Get your messages through Unraid's own notifications, a chat, a push service, mail or a webhook.
+</p>
 
 <br>
 
