@@ -264,3 +264,15 @@ func TestOptionsFindTheTemplateInAnotherCase(t *testing.T) {
 		t.Error("a container without a template must be an error")
 	}
 }
+
+func TestOptionsRefusesANameThatLeavesTheFolder(t *testing.T) {
+	dir := t.TempDir()
+	sub := filepath.Join(dir, "templates")
+	if err := os.Mkdir(sub, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	write(t, dir, "x.xml", `<?xml version="1.0"?><Container version="2"><TemplateURL>https://example.org/x.xml</TemplateURL></Container>`)
+	if _, _, err := Folder(sub).Options("x/../../x"); err == nil {
+		t.Error("a name with a path in it must be refused")
+	}
+}

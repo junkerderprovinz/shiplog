@@ -58,11 +58,24 @@ func ProjectPages(dir string) map[string]string {
 // Folder is a directory of user templates, such as Folder(Dir).
 type Folder string
 
-func (f Folder) path(name string) string { return filepath.Join(string(f), "my-"+name+".xml") }
+// containerName is the shape Docker allows for a container name, which also
+// keeps a name from a request inside the folder.
+var containerName = regexp.MustCompile(`^[a-zA-Z0-9][a-zA-Z0-9_.-]*$`)
+
+func (f Folder) path(name string) (string, error) {
+	if !containerName.MatchString(name) {
+		return "", fmt.Errorf("invalid container name %q", name)
+	}
+	return filepath.Join(string(f), "my-"+name+".xml"), nil
+}
 
 // Repository returns the image the named container's template runs.
 func (f Folder) Repository(name string) (string, error) {
-	data, err := os.ReadFile(f.path(name))
+	p, err := f.path(name)
+	if err != nil {
+		return "", err
+	}
+	data, err := os.ReadFile(p)
 	if err != nil {
 		return "", err
 	}
@@ -81,7 +94,10 @@ var repositoryElement = regexp.MustCompile(`(?s)(<Repository>)(.*?)(</Repository
 // of the file byte for byte as Unraid wrote it. The file is replaced in one
 // rename, so a crash leaves the old template or the new one.
 func (f Folder) SetRepository(name, ref string) error {
-	p := f.path(name)
+	p, err := f.path(name)
+	if err != nil {
+		return err
+	}
 	data, err := os.ReadFile(p)
 	if err != nil {
 		return err
@@ -162,25 +178,33 @@ func (o Option) Key() string {
 
 // find returns the path of the named container's template, whose file name may
 // differ from the container's in case.
-func (f Folder) find(name string) string {
-	want := filepath.Base(f.path(name))
+func (f Folder) find(name string) (string, error) {
+	p, err := f.path(name)
+	if err != nil {
+		return "", err
+	}
+	want := filepath.Base(p)
 	entries, _ := os.ReadDir(string(f))
-	found := f.path(name)
+	found := p
 	for _, e := range entries {
 		if e.Name() == want {
-			return f.path(name)
+			return p, nil
 		}
 		if strings.EqualFold(e.Name(), want) {
 			found = filepath.Join(string(f), e.Name())
 		}
 	}
-	return found
+	return found, nil
 }
 
 // Options returns the template URL of the named container's template and the
 // options it holds.
 func (f Folder) Options(name string) (string, []Option, error) {
-	data, err := os.ReadFile(f.find(name))
+	p, err := f.find(name)
+	if err != nil {
+		return "", nil, err
+	}
+	data, err := os.ReadFile(p)
 	if err != nil {
 		return "", nil, err
 	}
