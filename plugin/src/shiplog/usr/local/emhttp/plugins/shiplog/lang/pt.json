@@ -174,6 +174,7 @@
   "s_vc_unreleased": "{version}, não é uma versão publicada",
   "s_cc_title": "Componentes",
   "s_cc_design": "O sistema de design em que a interface se baseia.",
+  "s_cc_engine": "O serviço no servidor que procura atualizações para os teus contentores e lê os registos de alterações.",
   "s_cc_yggdrasil": "Liga os dispositivos de um grupo diretamente onde a rede permite, no relay do projeto e no seu próprio.",
   "s_cc_age": "Sela as chamadas para o dispositivo a que se destinam, com chaves pós-quânticas.",
   "s_help": "Ajuda",

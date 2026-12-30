@@ -174,6 +174,7 @@
   "s_vc_unreleased": "{version}, không phải bản phát hành",
   "s_cc_title": "Thành phần",
   "s_cc_design": "Hệ thống thiết kế tạo nên giao diện.",
+  "s_cc_engine": "Dịch vụ trên máy chủ kiểm tra bản cập nhật cho container của bạn và đọc nhật ký thay đổi của chúng.",
   "s_cc_yggdrasil": "Kết nối trực tiếp các thiết bị của một nhóm khi mạng cho phép, trên relay của dự án và trên relay của riêng bạn.",
   "s_cc_age": "Niêm phong các lệnh gọi cho đúng thiết bị nhận, bằng khóa hậu lượng tử.",
   "s_help": "Trợ giúp",

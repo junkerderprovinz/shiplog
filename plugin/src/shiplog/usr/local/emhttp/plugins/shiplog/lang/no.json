@@ -174,6 +174,7 @@
   "s_vc_unreleased": "{version}, ikke en utgitt versjon",
   "s_cc_title": "Komponenter",
   "s_cc_design": "Designsystemet grensesnittet er bygget av.",
+  "s_cc_engine": "Tjenesten på serveren som ser etter oppdateringer til containerne dine og leser endringsloggene deres.",
   "s_cc_yggdrasil": "Kobler en gruppes enheter direkte der nettverket tillater det, på prosjektets relay og på ditt eget.",
   "s_cc_age": "Forsegler kall til enheten de er ment for, med post-kvante-nøkler.",
   "s_help": "Hjelp",

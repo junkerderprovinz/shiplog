@@ -174,6 +174,7 @@
   "s_vc_unreleased": "{version}, ei julkaistu versio",
   "s_cc_title": "Komponentit",
   "s_cc_design": "Suunnittelujärjestelmä, josta käyttöliittymä on rakennettu.",
+  "s_cc_engine": "Palvelimella toimiva palvelu, joka tarkistaa konttiesi päivitykset ja lukee niiden muutoslokit.",
   "s_cc_yggdrasil": "Yhdistää ryhmän laitteet suoraan, missä verkko sen sallii, projektin välityspalvelimella ja omallasi.",
   "s_cc_age": "Sinetöi kutsut laitteelle, jolle ne on tarkoitettu, kvanttiturvallisilla avaimilla.",
   "s_help": "Ohje",
