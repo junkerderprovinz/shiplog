@@ -339,7 +339,7 @@
     var accent = (getComputedStyle(html).getPropertyValue("--tt-accent") || "").trim() || "#FCC419";
     root.classList.toggle("sl-reactive", on && get("tt.rbmode", "all") === "active");
     function at(i) { return rb ? window.TTTheme.rbColor(i, accent) : ""; }
-    // In the give windows the title, each option and each chain take their own
+    // In the windows the title, each option and each chain take their own
     // position, and a coin tile its own once it is picked.
     wins.querySelectorAll(".sl-win-title").forEach(function (t) { hue(t, at(0), "--sl-hue", "--sl-hue-ink"); });
     wins.querySelectorAll(".sl-seg, .sl-nets").forEach(function (g) {
@@ -929,10 +929,10 @@
     paypal: {
       open: function () {
         pp.freq = "once";
-        pp.preset = PP_DEFAULT;
-        ppField.value = "";
         ppSegs.often.set(pp.freq);
-        ppMark();
+        ppField.value = "";
+        ppTyped();
+        ppPick(PP_DEFAULT);
         ppRender();
         return ppSegs.often.opts[0];
       },
@@ -971,7 +971,8 @@
         if (rtl && (e.key === "ArrowRight" || e.key === "ArrowLeft")) step = -step;
         var next = opts[(i + step + opts.length) % opts.length];
         next.click();
-        next.focus();
+        // A pick may have put the focus in a field of its own.
+        if (document.activeElement === b) next.focus();
       });
     });
     return { set: set, opts: opts };
@@ -987,10 +988,10 @@
     plans: { month: "P-2ND5083133959702RNK2375A", year: "P-2FN843952N550243RNK2375A" },
     currency: "EUR"
   };
-  var PP_AMOUNTS = ["10", "25", "50"], PP_DEFAULT = "25";
+  var PP_DEFAULT = "25";
   var PP_OFF = "sepa,paylater,venmo,bancontact,blik,eps,giropay,ideal,mybank,p24,sofort";
   var pp = { freq: "once", preset: PP_DEFAULT, buttons: null, run: 0 }, ppLoads = {};
-  var pwin = byId("sl-win-paypal"), ppBox = byId("sl-pp-buttons"), ppField = byId("sl-pp-other"), ppState = byId("sl-pp-state");
+  var pwin = byId("sl-win-paypal"), ppBox = byId("sl-pp-buttons"), ppField = byId("sl-pp-other"), ppFree = byId("sl-pp-free"), ppState = byId("sl-pp-state");
   // A typed amount as PayPal's decimal string, or null below 1 or with more
   // than two decimals. A comma counts as the decimal mark.
   function ppParse(text) {
@@ -998,7 +999,7 @@
     if (!/^\d+(\.\d{1,2})?$/.test(v) || Number(v) < 1) return null;
     return Number(v).toFixed(2).replace(/\.00$/, "");
   }
-  function ppAmount() { return ppField.value === "" ? pp.preset : ppParse(ppField.value); }
+  function ppAmount() { return pp.preset === "other" ? ppParse(ppField.value) : pp.preset; }
   var ppSegs = {
     often: selector(pwin.querySelector('[data-sl-seg="often"]'), function (v) {
       if (v === pp.freq) return;
@@ -1006,32 +1007,36 @@
       ppRender();
     }),
     amount: selector(pwin.querySelector('[data-sl-seg="amount"]'), function (v) {
-      pp.preset = v;
-      ppField.value = "";
-      ppMark();
+      ppPick(v);
+      if (v === "other") ppField.focus();
     })
   };
-  function ppMark() {
-    ppSegs.amount.set(pp.preset);
-    var ok = !!ppParse(ppField.value);
-    ppField.classList.toggle("sl-amount-ok", ok);
-    ppField.setAttribute("aria-invalid", ppField.value !== "" && !ok ? "true" : "false");
+  function ppPick(v) {
+    pp.preset = v;
+    ppSegs.amount.set(v);
+    ppFree.hidden = v !== "other";
+    ppPlace();
   }
-  // A valid typed amount takes the pick from the presets, so the window never
-  // shows two amounts; clearing the field gives it back.
-  ppField.addEventListener("input", function () {
-    if (ppParse(ppField.value)) pp.preset = null;
-    else if (ppField.value === "") pp.preset = pp.preset || PP_DEFAULT;
-    ppMark();
-  });
-  // Leaving the field shows the amount as it will be charged, hands a preset's
-  // amount back to its preset, and shakes text that is no amount.
+  // The field takes the place of its segment, whose width follows the language.
+  function ppPlace() {
+    var seg = ppSegs.amount.opts[ppSegs.amount.opts.length - 1];
+    if (ppFree.hidden) return;
+    ppFree.style.cssText = "left:" + seg.offsetLeft + "px;top:" + seg.offsetTop + "px;width:" + seg.offsetWidth + "px;height:" + seg.offsetHeight + "px;--sl-hue-ink:" + seg.style.getPropertyValue("--sl-hue-ink");
+  }
+  window.addEventListener("resize", ppPlace);
+  function ppTyped() {
+    ppFree.querySelector(".sl-free-value").setAttribute("data-typed", ppField.value || "0");
+    ppField.setAttribute("aria-invalid", ppField.value !== "" && !ppParse(ppField.value) ? "true" : "false");
+  }
+  ppField.addEventListener("input", ppTyped);
+  // Leaving the field shows the amount as it will be charged and shakes text
+  // that is no amount.
   ppField.addEventListener("blur", function () {
     if (ppField.value === "") return;
     var v = ppParse(ppField.value);
-    if (!v) { shake(ppField.parentNode); return; }
-    if (PP_AMOUNTS.indexOf(v) >= 0) { pp.preset = v; ppField.value = ""; } else ppField.value = v;
-    ppMark();
+    if (!v) { shake(ppFree); return; }
+    ppField.value = v;
+    ppTyped();
   });
   function ppSay(cls, text) { ppState.className = "sl-pp-state" + (cls ? " " + cls : ""); ppState.textContent = text; }
   function ppLoad(recurring) {
@@ -1096,7 +1101,7 @@
      the chain is switched right under the address it changes, and the coins
      wait below as tiles. A new coin starts on its own first chain, never on one
      carried over. */
-  var cwin = byId("sl-win-crypto"), copyBtn = byId("sl-copy"), netNote = cwin.querySelector(".sl-note"), copiedTimer = 0;
+  var cwin = byId("sl-win-crypto"), band = cwin.querySelector(".sl-win-band"), copyBtn = byId("sl-copy"), netNote = cwin.querySelector(".sl-note"), copiedTimer = 0;
   // A copy that landed wears the tick of a passed test until it turns back.
   function copied(done) {
     copyBtn.querySelector(".sl-g").innerHTML = done ? GLYPH.Check : GLYPH.Copy;
@@ -1116,6 +1121,8 @@
   function pickCoin(tile) {
     var id = tile.getAttribute("data-coin");
     cwin.querySelectorAll(".sl-coin").forEach(function (t) { t.setAttribute("aria-selected", t === tile ? "true" : "false"); });
+    band.innerHTML = tile.querySelector(".sl-coin-mark").innerHTML;
+    band.style.cssText = tile.style.cssText;
     cwin.querySelectorAll(".sl-nets").forEach(function (r) { r.hidden = r.getAttribute("data-coin") !== id; });
     pickNet(cwin.querySelector('.sl-nets[data-coin="' + id + '"] .sl-net'));
     paint();

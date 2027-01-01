@@ -43,7 +43,38 @@ test('a chosen coin keeps its own colour and lifts without the halo', () => {
 });
 
 test('the QR code gives up height on a short window but stays large enough for a camera', () => {
-  assert.match(rule('.sl-qr'), /width: clamp\(8rem, 85vh - 37rem, 15rem\); max-width: 100%; height: auto; aspect-ratio: 1;/);
+  assert.match(rule('.sl-qr'), /width: clamp\(128px, 100vh - var\(--sl-give-rest, 620px\), 240px\); max-width: 100%; height: auto; aspect-ratio: 1;/);
+});
+
+test('a giving window leads with its logo on a band in the brand colour, and its title is left to screen readers', () => {
+  const make = /\$slWin = function \(\$id, \$title, \$logo, \$body\)[\s\S]*?\n\};/.exec(page)[0];
+  assert.match(make, /<div class="sl-win-band sl-band-'\.\$id\.'" aria-hidden="true">'\.\$logo\.'<\/div>/);
+  assert.match(make, /<h2 class="sl-win-drawn" id="sl-win-'\.\$id\.'-t">/);
+  assert.doesNotMatch(make, /sl-win-text/);
+  assert.match(rule('.sl-band-coffee'), /--sl-tile: #ffdd00; --sl-tile-ink: #0d0c22;/);
+  assert.match(rule('.sl-band-paypal'), /--sl-tile: #fff;/);
+  assert.match(rule('.sl-win-band'), /background: var\(--sl-tile\); color: var\(--sl-tile-ink\);/);
+});
+
+test('no text stands between the band and the giving', () => {
+  for (const key of ['s_give_appeal', 's_give_appeal_crypto', 's_give_coffee_intro', 's_give_paypal_intro', 's_give_crypto_intro']) {
+    assert.doesNotMatch(page, new RegExp("'" + key + "'"));
+    for (const f of fs.readdirSync(path.join(PLUGIN, 'lang'))) {
+      assert.ok(!(key in JSON.parse(fs.readFileSync(path.join(PLUGIN, 'lang', f), 'utf8'))), f + ' still has ' + key);
+    }
+  }
+});
+
+test('the free amount is the last segment and turns into the field', () => {
+  assert.match(page, /'50' => '50 €', 'other' => \$L\['s_give_other'\]\)/);
+  assert.match(rule('.sl-free'), /position: absolute;/);
+});
+
+test('a strip ends where its segments do', () => {
+  const r = rule('.sl-seg');
+  assert.match(r, /display: inline-grid; grid-auto-flow: column; grid-auto-columns: minmax\(max-content, 1fr\);/);
+  assert.match(r, /max-width: 100%;/);
+  assert.doesNotMatch(r, /[^-]width: 100%/);
 });
 
 test('a network under the pointer steps up to the raised hover', () => {

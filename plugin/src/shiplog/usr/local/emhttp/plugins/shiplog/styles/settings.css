@@ -487,7 +487,27 @@ html.tt-popups-on .sl-win { color: #e6e6e6; }
 /* As tall as the screen allows less a margin: Buy Me a Coffee's payment step
    runs to about 1200px, and every pixel here is scrolling a donor is spared. */
 .sl-win.sl-win-coffee { width: min(512px, calc(100vw - 32px)); height: calc(100vh - 112px); }
-.sl-win.sl-win-paypal { width: min(460px, calc(100vw - 32px)); }
+.sl-win.sl-win-paypal { width: min(512px, calc(100vw - 32px)); }
+/* A giving window holds more than a question does, so it may use nearly the
+   whole height, and on a short screen its band and then the QR code give up
+   some first. */
+.sl-win.sl-win-give { max-height: calc(100vh - 24px); padding-top: 0; overflow: hidden; }
+.sl-win-band { flex: none; display: grid; place-items: center; min-height: 144px; background: var(--sl-tile); color: var(--sl-tile-ink); --sl-mark-ink: var(--sl-tile-ink); }
+.sl-win-band svg { display: block; width: min(240px, 80%); height: 52px; }
+.sl-band-coffee { --sl-tile: #ffdd00; --sl-tile-ink: #0d0c22; }
+.sl-band-paypal { --sl-tile: #fff; --sl-tile-ink: #002991; }
+.sl-band-crypto svg { width: 72px; height: 72px; }
+.sl-win-give .sl-win-body { padding-top: 16px; }
+.sl-win .sl-win-drawn { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (max-height: 928px) {
+  #sl-wins { --sl-give-rest: 580px; }
+  .sl-win-band { min-height: 104px; }
+  .sl-band-crypto svg { width: 52px; height: 52px; }
+}
+@media (max-height: 480px) {
+  .sl-win-band { display: none; }
+  .sl-win .sl-win-drawn { position: static; width: auto; height: auto; padding: 16px 20px 0; clip-path: none; font-family: inherit; font-size: 18px; font-weight: 600; }
+}
 /* The release notes window is wide and sets its body as reading text. */
 .sl-win.sl-win-notes { width: min(760px, calc(100vw - 32px)); }
 .sl-win .sl-win-title {
@@ -502,7 +522,6 @@ html.tt-popups-on .sl-win { color: #e6e6e6; }
 }
 .sl-win-coffee .sl-win-body { overflow: hidden; }
 .sl-win .sl-win-text { margin: 0; text-align: start; }
-.sl-win .sl-win-sub { color: var(--sl-w-dim); }
 .sl-win-act { flex: none; display: flex; justify-content: flex-end; gap: 8px; padding: 14px 20px 0; }
 .sl-win-act > button { margin: 0; }
 /* The link to the release page opens the foot and Close ends it. They stand
@@ -547,22 +566,26 @@ html.tt-popups-on .sl-win { color: #e6e6e6; }
 
 .sl-group { display: flex; flex-direction: column; gap: 6px; }
 .sl-group-lbl { color: var(--sl-w-dim); font-size: 12px; }
-.sl-seg { display: flex; gap: 4px; width: 100%; padding: 4px; border-radius: var(--sl-w-r-ctl); background: var(--sl-w-card); }
+.sl-seg { display: inline-grid; grid-auto-flow: column; grid-auto-columns: minmax(max-content, 1fr); align-self: flex-start; gap: 4px; max-width: 100%; padding: 4px; border-radius: var(--sl-w-r-ctl); background: var(--sl-w-card); }
 .sl-win .sl-seg-opt {
-  flex: 1 1 0; min-width: 0; height: 32px; margin: 0; padding: 0 10px;
+  min-width: 0; height: 32px; margin: 0; padding: 0 14px;
   border: none; border-radius: var(--sl-w-r-ctl); box-shadow: none; background: transparent; color: inherit;
   font-family: inherit; font-size: 13px; font-weight: 500; line-height: 1; letter-spacing: normal; text-transform: none;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer;
 }
 .sl-win .sl-seg-opt:hover { background: var(--sl-w-chip); color: inherit; }
 .sl-win .sl-seg-opt[aria-checked="true"] { background: var(--sl-hue, var(--sl-w-head)); color: var(--sl-hue-ink, var(--sl-w-head-ink)); }
-.sl-amounts { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
-.sl-amount-box { position: relative; display: flex; width: 144px; max-width: 100%; }
-.sl-win input.sl-amount { width: 100%; height: 32px; margin: 0; outline: 1px solid transparent; outline-offset: -1px; }
-.sl-win .sl-amount-box > input.sl-amount:not(:placeholder-shown) { padding-inline-end: 28px; }
-.sl-amount-unit { position: absolute; top: 50%; inset-inline-end: 10px; translate: 0 -50%; color: var(--sl-w-dim); font-size: 13px; pointer-events: none; }
-.sl-amount:placeholder-shown + .sl-amount-unit { display: none; }
-.sl-win input.sl-amount.sl-amount-ok { outline-color: var(--sl-w-focus); }
+.sl-amounts { position: relative; display: flex; }
+/* The free amount lies over its own segment and reads like the ones beside it.
+   The unseen copy of the text gives the field its width, so the currency
+   follows the number. */
+.sl-free { position: absolute; display: flex; align-items: center; justify-content: center; gap: .25em; margin: 0; padding: 0 12px; color: var(--sl-hue-ink, var(--sl-w-head-ink)); font-size: 13px; font-weight: 500; font-variant-numeric: tabular-nums; cursor: text; }
+.sl-free-value { display: inline-grid; min-width: 0; }
+.sl-free-value::after { content: attr(data-typed); grid-area: 1 / 1; visibility: hidden; overflow: hidden; white-space: pre; }
+.sl-win .sl-free input, html.tt-popups-on .sl-win .sl-free input { grid-area: 1 / 1; width: 0; min-width: 100%; height: auto; margin: 0; padding: 0; border: 0; outline: none; box-shadow: none; background: transparent; color: inherit; font: inherit; }
+.sl-win .sl-free input::placeholder { color: inherit; opacity: .75; }
+.sl-amounts:has(> .sl-free:not([hidden])) [data-value="other"] { color: transparent; }
+@media (max-width: 480px) { .sl-seg[data-sl-seg="amount"] { grid-auto-flow: row; grid-template-columns: 1fr 1fr; width: 100%; } }
 /* PayPal draws its frames light, and inside a dark color-scheme the browser
    paints them an opaque white strip, so their box declares light. */
 .sl-paypal { color-scheme: light; margin-top: 8px; }
@@ -577,9 +600,9 @@ html.tt-popups-on .sl-win { color: #e6e6e6; }
    the wallets a donor holds are the scanners that refuse one. The plate takes
    the card radius; the quiet zone keeps its rounded corners white. On a short
    window the code gives up height first, so the window fits without scrolling,
-   and keeps enough size for a camera; 37rem is what the rest of the window
-   takes around it. */
-.sl-qr { flex: none; width: clamp(8rem, 85vh - 37rem, 15rem); max-width: 100%; height: auto; aspect-ratio: 1; padding: 12px; border-radius: var(--sl-w-r-card); background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .25); }
+   and keeps enough size for a camera; --sl-give-rest is what the rest of the
+   window takes around it, in pixels since Unraid sets its own rem. */
+.sl-qr { flex: none; width: clamp(128px, 100vh - var(--sl-give-rest, 620px), 240px); max-width: 100%; height: auto; aspect-ratio: 1; padding: 12px; border-radius: var(--sl-w-r-card); background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .25); }
 .sl-qr svg { display: block; width: 100%; height: 100%; }
 /* Never shortened: an address is read back by eye before somebody sends to it. */
 .sl-win .sl-addr {
@@ -661,13 +684,6 @@ html.tt-popups-on .sl-win button.sl-win-btn:is(:hover, :focus-visible) { backgro
 /* A choice in a strip lights in the same hover. */
 html.tt-popups-on .sl-win .sl-seg-opt:not([aria-checked="true"]):hover { background: var(--sl-w-hover, var(--sl-w-chip)); }
 html.tt-popups-on .sl-win button.sl-win-btn:is(:hover, :focus-visible) .sl-g { color: var(--sl-tint, var(--sl-w-head)); }
-html.tt-popups-on .sl-win input.sl-amount {
-  height: 32px; padding: 7px 10px; border: none; border-radius: var(--sl-w-r-ctl); box-shadow: none;
-  background: var(--sl-w-raised); color: #e6e6e6; font-family: inherit; font-size: 13px;
-}
-html.tt-popups-on .sl-win input.sl-amount:focus { background: var(--sl-w-raised-hover); }
-html.tt-popups-on .sl-win input.sl-amount::placeholder { color: #c6c6c6; opacity: 1; }
-
 /* With TowerTorch: GlimStone's look from its tokens. */
 html.tt-popups-on .sl-cfg {
   --sl-card: var(--tt-fm-card, #222);

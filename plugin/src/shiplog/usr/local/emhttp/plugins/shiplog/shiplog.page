@@ -63,7 +63,7 @@ if ($lang !== 'en' && is_file("$langdir/$lang.json")) {
 
 $slVer = '';
 if (preg_match('/<!ENTITY\s+version\s+"([^"]+)"/', (string)@file_get_contents('/var/log/plugins/shiplog.plg'), $mv)) $slVer = $mv[1];
-$slGlimstoneVer = '5.4.0';
+$slGlimstoneVer = '5.5.1';
 $C = include '/usr/local/emhttp/plugins/shiplog/include/components.php';
 $slComponents = $C(escapeshellarg('/usr/local/emhttp/plugins/shiplog/bin/shiplog').' components 2>/dev/null', $L);
 $U = include '/usr/local/emhttp/plugins/shiplog/include/update.php';
@@ -119,13 +119,14 @@ $slRbtn = function ($brand, $name, $href, $give = '') use ($M, $slE) {
   return '<span class="sl-rbtn-unit sl-tile-'.$brand.'"><a class="sl-rbtn" href="'.$slE($href).'" target="_blank" rel="noopener noreferrer" aria-label="'.$slE($name).'"'.$win.'>'.$inner.'</a><span class="sl-rbtn-sheen"></span></span>';
 };
 $GV = include '/usr/local/emhttp/plugins/shiplog/include/give.php';
-/* What every give window holds, as on FireSquire's: the title notched into its
-   top edge, the appeal, the sentence naming who takes the payment, the window's
-   own content and Close at the end of the foot. */
-$slWin = function ($id, $title, $intro, $body) use ($slE, $slBtn, $L) {
-  return '<div class="sl-win sl-win-'.$id.'" id="sl-win-'.$id.'" role="dialog" aria-modal="true" aria-labelledby="sl-win-'.$id.'-t" tabindex="-1" hidden>'
-       . '<h2 class="sl-win-title" id="sl-win-'.$id.'-t">'.$slE($title).'</h2>'
-       . '<div class="sl-win-body"><p class="sl-win-text">'.$slE($L[$id === 'crypto' ? 's_give_appeal_crypto' : 's_give_appeal']).'</p><p class="sl-win-text sl-win-sub">'.$slE($intro).'</p>'.$body.'</div>'
+/* A give window leads with the provider's logo, or the picked coin's mark, on a
+   band in its colour, and goes straight to the giving. The logo is the title, so
+   the heading is left to screen readers. */
+$slWin = function ($id, $title, $logo, $body) use ($slE, $slBtn, $L) {
+  return '<div class="sl-win sl-win-give sl-win-'.$id.'" id="sl-win-'.$id.'" role="dialog" aria-modal="true" aria-labelledby="sl-win-'.$id.'-t" tabindex="-1" hidden>'
+       . '<div class="sl-win-band sl-band-'.$id.'" aria-hidden="true">'.$logo.'</div>'
+       . '<h2 class="sl-win-drawn" id="sl-win-'.$id.'-t">'.$slE($title).'</h2>'
+       . '<div class="sl-win-body">'.$body.'</div>'
        . '<div class="sl-win-act"><button type="button" class="sl-win-btn" data-sl-close>'.$slBtn('Close', $L['s_close']).'</button></div>'
        . '</div>';
 };
@@ -543,15 +544,15 @@ $slGroup = function ($label, $control) use ($slE) {
   <div class="sl-win-body"><div class="sl-notes" id="sl-notes" tabindex="0"></div></div>
   <div class="sl-win-act"><button type="button" class="sl-win-btn sl-win-link" id="sl-notes-github"><?=$slBtn('ExternalLink', $L['s_notes_github'])?></button><button type="button" class="sl-win-btn" data-sl-close><?=$slBtn('Close', $L['s_close'])?></button></div>
 </div>
-<?=$slWin('coffee', 'Buy Me a Coffee', $L['s_give_coffee_intro'],
+<?=$slWin('coffee', 'Buy Me a Coffee', str_replace('0 0 841.9 245.3', '65 55 712 135', $M['coffee']),
   '<div class="sl-frame" data-src="https://buymeacoffee.com/widget/page/junkerderprovinz?description=&amp;color=%23FFDD00"></div>')?>
-<?=$slWin('paypal', 'PayPal', $L['s_give_paypal_intro'],
+<?=$slWin('paypal', 'PayPal', $M['paypalLogo'],
   $slGroup($L['s_give_freq'], $slSeg('often', $L['s_give_freq'], array('once' => $L['s_give_once'], 'month' => $L['s_give_month'], 'year' => $L['s_give_year'])))
-  .$slGroup($L['s_give_amount'], '<div class="sl-amounts">'.$slSeg('amount', $L['s_give_amount'], array('10' => '10 €', '25' => '25 €', '50' => '50 €'))
-  .'<span class="sl-amount-box"><input type="text" class="sl-amount" id="sl-pp-other" inputmode="decimal" autocomplete="off" placeholder="'.$slE($L['s_give_other']).'" aria-label="'.$slE($L['s_give_other']).'"><span class="sl-amount-unit" aria-hidden="true">€</span></span></div>')
+  .$slGroup($L['s_give_amount'], '<div class="sl-amounts">'.$slSeg('amount', $L['s_give_amount'], array('10' => '10 €', '25' => '25 €', '50' => '50 €', 'other' => $L['s_give_other']))
+  .'<label class="sl-free" id="sl-pp-free" hidden><span class="sl-free-value" data-typed="0"><input type="text" id="sl-pp-other" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="'.$slE($L['s_give_other']).'"></span><span aria-hidden="true">€</span></label></div>')
   .'<div class="sl-paypal" id="sl-pp-buttons"></div>'
   .'<p class="sl-pp-state" id="sl-pp-state" role="status"></p>')?>
-<?=$slWin('crypto', $L['s_give_crypto_title'], $L['s_give_crypto_intro'],
+<?=$slWin('crypto', $L['s_give_crypto_title'], '',
   '<div class="sl-crypto">'.$slQr.$slNets
   .'<p class="sl-note" hidden>'.$slE($L['s_give_no_tag']).'</p>'
   .'<button type="button" class="sl-win-btn sl-copy" id="sl-copy">'.$slBtn('Copy', $L['s_copy']).'</button></div>'

@@ -74,13 +74,13 @@ func TestTheComponentsCardNamesTheGlimStoneItPorts(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, target := range cfg.Targets {
-		if target.Version != "5.4.0" {
-			t.Errorf("glimstone.json pins %s, want 5.4.0", target.Version)
+		if target.Version != "5.5.1" {
+			t.Errorf("glimstone.json pins %s, want 5.5.1", target.Version)
 		}
 	}
 	page := read(t, "shiplog.page")
-	if !strings.Contains(page, "$slGlimstoneVer = '5.4.0';") {
-		t.Error("the Components card does not name GlimStone 5.4.0")
+	if !strings.Contains(page, "$slGlimstoneVer = '5.5.1';") {
+		t.Error("the Components card does not name GlimStone 5.5.1")
 	}
 	card := regexp.MustCompile(`(?s)aria-labelledby="sl-h-components">(.*?)</section>`).FindStringSubmatch(page)
 	if card == nil || !strings.Contains(card[1], `<span>GlimStone</span><?=$slInfo($L['s_cc_design'])?>`) ||
@@ -550,14 +550,6 @@ func TestTheFocusRingIsOpaqueInTheAccentsInk(t *testing.T) {
 	}
 	if docker := read(t, "styles/docker.css"); !strings.Contains(docker, ".sl-au-cb:focus-visible + .sl-au-track{box-shadow:0 0 0 var(--tt-focus-ring-width,2px) var(--tt-accent-ink,#ff8c2f)}") {
 		t.Error("the bubble's switch does not ring in the accent's ink")
-	}
-}
-
-// TestTheAmountsPlaceholderReadsOnEveryFill takes GlimStone's placeholder
-// colour for the dark give windows, which reaches 4.5:1 on every field fill.
-func TestTheAmountsPlaceholderReadsOnEveryFill(t *testing.T) {
-	if !strings.Contains(read(t, "styles/settings.css"), "html.tt-popups-on .sl-win input.sl-amount::placeholder { color: #c6c6c6; opacity: 1; }") {
-		t.Error("the amount's placeholder is not GlimStone's #c6c6c6")
 	}
 }
 
