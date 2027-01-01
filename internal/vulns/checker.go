@@ -47,6 +47,9 @@ type Checker struct {
 	arch string
 	now  func() time.Time
 
+	exploited *Exploited
+	lifecycle *Lifecycle
+
 	mu    sync.Mutex
 	found map[string]cached
 }
@@ -54,6 +57,7 @@ type Checker struct {
 type cached struct {
 	at       time.Time
 	scope    string
+	base     string
 	findings map[string]Finding
 }
 
@@ -68,6 +72,18 @@ func New(dir string, db *DB, reg Registry, ctr Containers) *Checker {
 	}
 }
 
+// WithExploited marks the findings e lists as used in attacks.
+func (k *Checker) WithExploited(e *Exploited) *Checker {
+	k.exploited = e
+	return k
+}
+
+// WithLifecycle names the base system of an image once l knows it has ended.
+func (k *Checker) WithLifecycle(l *Lifecycle) *Checker {
+	k.lifecycle = l
+	return k
+}
+
 // Check counts what the running image of c carries and, given the digest of
 // the image an update would pull, what that image no longer does.
 func (k *Checker) Check(ctx context.Context, c model.Container, newestDigest string) *model.Vulns {
@@ -80,6 +96,11 @@ func (k *Checker) Check(ctx context.Context, c model.Container, newestDigest str
 		return &model.Vulns{Reason: model.VulnNoPackages}
 	}
 	v := &model.Vulns{Scope: run.scope}
+	if k.lifecycle != nil && run.base != "" {
+		if end := k.lifecycle.Ended(ctx, run.base); end != "" {
+			v.Base, v.BaseEnded = run.base, end
+		}
+	}
 
 	var newest map[string]Finding
 	if newestDigest != "" && c.Repo != "" && !c.IsLocal && newestDigest != runningDigest(c) {
@@ -92,7 +113,15 @@ func (k *Checker) Check(ctx context.Context, c model.Container, newestDigest str
 		}
 	}
 
+	var exploited map[string]bool
+	if k.exploited != nil {
+		exploited = k.exploited.get(ctx)
+	}
 	for id, f := range run.findings {
+		// Attacks outweigh a lower rating.
+		if exploited[id] {
+			f.Severity = max(f.Severity, High)
+		}
 		if f.Severity < High {
 			continue
 		}
@@ -101,6 +130,12 @@ func (k *Checker) Check(ctx context.Context, c model.Container, newestDigest str
 		// The update is a fix of its own, even where the database knows none,
 		// as when the newest image drops the package.
 		noFix := !f.Fixable && !fixed
+		if exploited[id] {
+			v.Exploited++
+			if fixed {
+				v.FixedExploited++
+			}
+		}
 		if f.Severity == Critical {
 			v.Critical++
 			if fixed {
@@ -118,10 +153,13 @@ func (k *Checker) Check(ctx context.Context, c model.Container, newestDigest str
 				v.NoFixHigh++
 			}
 		}
-		v.Items = append(v.Items, model.VulnItem{ID: id, Package: f.Package, Severity: f.Severity.String(), Fixed: fixed, NoFix: noFix})
+		v.Items = append(v.Items, model.VulnItem{ID: id, Package: f.Package, Severity: f.Severity.String(), Fixed: fixed, NoFix: noFix, Exploited: exploited[id]})
 	}
 	sort.Slice(v.Items, func(i, j int) bool {
 		a, b := v.Items[i], v.Items[j]
+		if a.Exploited != b.Exploited {
+			return a.Exploited
+		}
 		if a.NoFix != b.NoFix {
 			return b.NoFix
 		}
@@ -192,7 +230,7 @@ func (k *Checker) lookup(ctx context.Context, key, scope string, pkgs []Package)
 	if err != nil {
 		return cached{}, err
 	}
-	res := cached{at: k.now(), scope: scope, findings: f}
+	res := cached{at: k.now(), scope: scope, base: baseSystem(pkgs), findings: f}
 	k.mu.Lock()
 	k.found[key] = res
 	k.mu.Unlock()

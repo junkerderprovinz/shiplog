@@ -129,6 +129,10 @@ func TestAVulnerabilityNoteSaysWhatAnUpdateCloses(t *testing.T) {
 			"5 critical and 73 high known vulnerabilities, none with a fix yet"},
 		{"no update, some without a fix", &Vulns{Scope: VulnScopeImage, Critical: 2, NoFixCritical: 1}, false,
 			"1 critical known vulnerability with a fix available, plus 1 critical with no fix yet"},
+		{"an exploited one", &Vulns{Scope: VulnScopeImage, Critical: 2, High: 5, Exploited: 1, NewestKnown: true, FixedHigh: 3}, true,
+			"2 critical and 5 high known vulnerabilities, the update closes 3 high, 1 already exploited"},
+		{"exploited without a fix", &Vulns{Scope: VulnScopeImage, High: 1, NoFixHigh: 1, Exploited: 1}, false,
+			"1 high known vulnerability, none with a fix yet, 1 already exploited"},
 	}
 	for _, c := range cases {
 		if got := c.v.Note(c.update); got != c.want {

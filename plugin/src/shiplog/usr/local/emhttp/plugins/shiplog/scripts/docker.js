@@ -43,6 +43,7 @@
   const G = window.shiplogGlyphs;
   const WARN_ICON = G.Warning.replace("<svg ", '<svg class="sl-ico" ');
   const TPL_ICON = G.FileText.replace("<svg ", '<svg class="sl-ico" ');
+  const VT = window.ShipLogVulnTiles;
   const WARN_G = `<span class="sl-g">${G.Warning}</span>`;
 
   const AUTO_OFF_ICON =
@@ -136,6 +137,13 @@
     vulnBoth: "%f with a fix available, %u with no fix yet",
     vulnNoFixCount: "%n no fix yet",
     vulnNoFixTag: "no fix yet",
+    vulnFixTag: "fix available",
+    vulnExplTag: "already exploited",
+    vulnCritTag: "critical",
+    vulnHighTag: "high",
+    vulnExplHint: "On the list of CISA, the US cybersecurity agency, because it is already used in attacks.",
+    vulnBaseEnded: "%b has had no security updates since %d. Only an image on a newer base gets its fixes.",
+    vulnRaisedExpl: "Rated a step higher: the update closes a vulnerability that is already used in attacks.",
     reason_digest: "same tag, new image digest",
     reason_current: "up to date",
     reason_non_semver: "non-semver tags, cannot compare automatically",
@@ -429,10 +437,11 @@
   function vulnRaisedHTML(st) {
     const v = st.vulns;
     if (!st.vuln_raised || !v || !isUpdate(st)) return "";
-    return `<div class="sl-raised">${esc(fillList(T("vulnRaised"), severities(v.fixed_critical, 0)))}</div>`;
+    const why = v.fixed_exploited ? T("vulnRaisedExpl") : fillList(T("vulnRaised"), severities(v.fixed_critical, 0));
+    return `<div class="sl-raised">${esc(why)}</div>`;
   }
-  // The section stays folded to its counts line, so the release notes below
-  // it stay in view. A click opens the details.
+  // The section stays folded to its counts, so the release notes below it stay
+  // in view. A click opens the details.
   function vulnHTML(st) {
     const v = st && st.vulns;
     if (!v) return "";
@@ -441,19 +450,15 @@
       return `<div class="sl-sec sl-vulns">${title}<div>${esc(T(v.reason === "lookup_failed" ? "vulnFailed" : "vulnNoPackages"))}</div>${vulnChecked(st)}</div>`;
     }
     if (!vulnCount(st)) {
-      return `<div class="sl-sec sl-vulns">${title}<div>${esc(T(running(st) ? "vulnNone" : "vulnNoneInstalled"))}</div>${vulnChecked(st)}</div>`;
+      return `<div class="sl-sec sl-vulns">${title}<div>${esc(T(running(st) ? "vulnNone" : "vulnNoneInstalled"))}</div>${VT.base(v, T)}${vulnChecked(st)}</div>`;
     }
     const counts = fillList(T(running(st) ? "vulnRunning" : "vulnInstalled"), [vulnSplitText(v)]);
     const lines = [vulnClosesLine(st), !isUpdate(st) ? T("vulnNoUpdate") : "", v.scope === "system" ? T("vulnSystem") : ""].filter(Boolean);
     const list = Array.isArray(v.items) ? v.items : [];
-    const items = list.map((it) =>
-      `<li class="sl-vuln-${it.severity === "critical" ? "crit" : "high"}${it.no_fix ? " sl-nofix" : ""}"><code>${esc(it.id)}</code> · ${esc(it.package)}` +
-      (it.fixed && isUpdate(st) ? ` <span class="sl-ai">${esc(T("vulnFixed"))}</span>` : "") +
-      (it.no_fix ? ` <span class="sl-ai">${esc(T("vulnNoFixTag"))}</span>` : "") + "</li>").join("");
     const more = vulnCount(st) - list.length;
-    return `<details class="sl-sec sl-vulns"><summary>${title}<span class="sl-vuln-sum">${esc(counts)}</span></summary>` +
+    return `<details class="sl-sec sl-vulns"><summary>${title}<span class="sl-vns" title="${esc(counts)}">${VT.counts(v, T, isUpdate(st))}</span>${VT.base(v, T)}</summary>` +
       lines.map((l) => `<div>${esc(l)}</div>`).join("") +
-      (items ? `<ul>${items}</ul>` : "") +
+      VT.list(list, T, isUpdate(st), G) +
       (more > 0 ? `<div class="sl-vuln-more">${esc(T("vulnMore").replace("%n", () => String(more)))}</div>` : "") +
       vulnChecked(st) + "</details>";
   }
@@ -472,8 +477,9 @@
     const { fc, fh, nc, nh } = vulnSplit(v);
     const fix = severities(fc, fh).join(" · ");
     const open = nc + nh ? (fix ? "· " : "") + T("vulnNoFixCount").replace("%n", () => String(nc + nh)) : "";
-    const words = (fix ? `<span>${esc(fix)}</span>` : "") + (open ? `<span class="sl-vuln-nofix">${esc(open)}</span>` : "");
-    const a = el("a", "sl-autoff sl-vuln" + (fc ? " sl-vuln-crit" : fh ? "" : " sl-vuln-quiet"), WARN_ICON + words);
+    const expl = VT.chip(v, T);
+    const words = expl ? `<span>${esc(expl)}</span>` : (fix ? `<span>${esc(fix)}</span>` : "") + (open ? `<span class="sl-vuln-nofix">${esc(open)}</span>` : "");
+    const a = el("a", "sl-autoff sl-vuln" + (expl || fc ? " sl-vuln-crit" : fh ? "" : " sl-vuln-quiet"), WARN_ICON + words);
     a.href = "#";
     const counts = fillList(T(running(st) ? "vulnRunning" : "vulnInstalled"), [vulnSplitText(v)]);
     a.title = ["ShipLog: " + T("vulnBadgeHint"), counts, vulnClosesLine(st)].filter(Boolean).join(" ");

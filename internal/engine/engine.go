@@ -644,10 +644,10 @@ func (e *Engine) check(ctx context.Context, c model.Container, resolve resolveFu
 }
 
 // raiseForFixes ranks an update one step higher when it is known to close a
-// critical vulnerability. Critical stays reserved for breaking notes, which ask
-// for a step before the pull.
+// critical vulnerability or one that is already used in attacks. Critical stays
+// reserved for breaking notes, which ask for a step before the pull.
 func raiseForFixes(st *model.UpdateStatus) {
-	if !st.HasUpdate() || !st.Vulns.ClosesCritical() {
+	if !st.HasUpdate() || (!st.Vulns.ClosesCritical() && !st.Vulns.ClosesExploited()) {
 		return
 	}
 	switch st.Risk {

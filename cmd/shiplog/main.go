@@ -86,7 +86,9 @@ func main() {
 	eng.WithCAFeed(cfg.DataDir)
 	if cfg.VulnCheck {
 		dir := filepath.Join(cfg.DataDir, "vulns")
-		eng.WithVulns(vulns.New(dir, vulns.NewDB(vulns.DefaultDB, dir), reg, docker))
+		eng.WithVulns(vulns.New(dir, vulns.NewDB(vulns.DefaultDB, dir), reg, docker).
+			WithExploited(vulns.NewExploited(vulns.ExploitedList, dir)).
+			WithLifecycle(vulns.NewLifecycle(vulns.LifecycleAPI, dir)))
 		log.Printf("shiplog: known vulnerability check on; only package names and versions go to %s", vulns.DefaultDB)
 	}
 

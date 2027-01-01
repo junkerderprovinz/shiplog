@@ -382,9 +382,8 @@ func TestOnlyTheFixableVulnerabilitiesColourTheChip(t *testing.T) {
 	js := read(t, filepath.Join("scripts", "docker.js"))
 	for _, want := range []string{
 		`(v.critical || 0) - (v.no_fix_critical || 0)`,
-		`(fc ? " sl-vuln-crit" : fh ? "" : " sl-vuln-quiet")`,
+		`(expl || fc ? " sl-vuln-crit" : fh ? "" : " sl-vuln-quiet")`,
 		`<span class="sl-vuln-nofix">`,
-		`T("vulnNoFixTag")`,
 	} {
 		if !strings.Contains(js, want) {
 			t.Errorf("docker.js lacks %s", want)

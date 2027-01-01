@@ -156,10 +156,21 @@ func TestAnUpdateThatClosesACriticalVulnerabilityRanksOneStepHigher(t *testing.T
 	}
 }
 
+func TestAnUpdateThatClosesAnExploitedVulnerabilityRanksOneStepHigher(t *testing.T) {
+	v := &fakeVulns{report: map[string]model.Vulns{"a": {Scope: model.VulnScopeImage, High: 1, Exploited: 1, NewestKnown: true, FixedHigh: 1, FixedExploited: 1}}}
+	rows := sweepWithVulns(t, []model.Container{
+		{ID: "a", Name: "app", Repo: "ghcr.io/x/app", Tag: "1.0.0", Digest: "sha256:a1"},
+	}, fakeResolver{byRepo: map[string]resolveResult{"ghcr.io/x/app": {tag: "1.0.1", dig: "sha256:a2"}}}, &fakeChangelog{}, v)
+	if row := rows["a"]; row.Risk != model.RiskMedium || !row.VulnRaised {
+		t.Errorf("risk = %s, raised = %v; want medium and raised", row.Risk, row.VulnRaised)
+	}
+}
+
 func TestAFixThatIsNotKnownLeavesTheRiskAlone(t *testing.T) {
 	for name, report := range map[string]model.Vulns{
-		"newest unknown":   {Scope: model.VulnScopeImage, Critical: 2},
-		"only high closed": {Scope: model.VulnScopeImage, Critical: 2, High: 1, NewestKnown: true, FixedHigh: 1},
+		"newest unknown":      {Scope: model.VulnScopeImage, Critical: 2},
+		"exploited one stays": {Scope: model.VulnScopeImage, High: 2, Exploited: 1, NewestKnown: true, FixedHigh: 1},
+		"only high closed":    {Scope: model.VulnScopeImage, Critical: 2, High: 1, NewestKnown: true, FixedHigh: 1},
 	} {
 		v := &fakeVulns{report: map[string]model.Vulns{"a": report}}
 		rows := sweepWithVulns(t, []model.Container{

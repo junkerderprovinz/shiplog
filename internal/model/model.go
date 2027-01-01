@@ -171,7 +171,7 @@ type UpdateStatus struct {
 	// CADeprecatedNote is the moderator's stated reason.
 	CADeprecatedNote string `json:"ca_deprecated_note,omitempty"`
 	// VulnRaised marks a risk the engine rated one step higher because the
-	// update closes a known critical vulnerability.
+	// update closes a known critical vulnerability or an exploited one.
 	VulnRaised bool       `json:"vuln_raised,omitempty"`
 	Changelog  *Changelog `json:"changelog,omitempty"`
 	// Vulns holds the known vulnerabilities of the running image while the
@@ -318,8 +318,16 @@ type Vulns struct {
 	NewestKnown   bool `json:"newest_known,omitempty"`
 	FixedCritical int  `json:"fixed_critical,omitempty"`
 	FixedHigh     int  `json:"fixed_high,omitempty"`
-	// Items lists the critical and high ones, those with a fix available
-	// first and within them critical first.
+	// Exploited counts the part of Critical and High that is known to be used
+	// in attacks, FixedExploited how many of those the newest image closes.
+	Exploited      int `json:"exploited,omitempty"`
+	FixedExploited int `json:"fixed_exploited,omitempty"`
+	// Base names the image's distribution release, such as "Debian 11", once it
+	// gets no more security updates, and BaseEnded the day that began.
+	Base      string `json:"base,omitempty"`
+	BaseEnded string `json:"base_ended,omitempty"`
+	// Items lists the critical and high ones, exploited ones first, then those
+	// with a fix available and within them critical first.
 	Items []VulnItem `json:"items,omitempty"`
 }
 
@@ -330,6 +338,8 @@ type VulnItem struct {
 	Severity string `json:"severity"` // "critical" or "high"
 	Fixed    bool   `json:"fixed,omitempty"`
 	NoFix    bool   `json:"no_fix,omitempty"`
+	// Exploited marks a flaw on CISA's list of known exploited ones.
+	Exploited bool `json:"exploited,omitempty"`
 }
 
 const (
@@ -347,6 +357,10 @@ const (
 // one without a fix never raises a risk.
 func (v *Vulns) ClosesCritical() bool { return v != nil && v.NewestKnown && v.FixedCritical > 0 }
 
+// ClosesExploited reports whether the newest image is known to close a
+// vulnerability that is already used in attacks.
+func (v *Vulns) ClosesExploited() bool { return v != nil && v.NewestKnown && v.FixedExploited > 0 }
+
 // Note sums the report up for a notification, or gives "" when no critical
 // or high vulnerability is known. It leads with the ones a fix is available
 // for, and with update set it also says what the update closes of them, or
@@ -355,6 +369,14 @@ func (v *Vulns) Note(update bool) string {
 	if v == nil || v.Reason != "" || v.Critical+v.High == 0 {
 		return ""
 	}
+	note := v.counts(update)
+	if v.Exploited > 0 {
+		note += fmt.Sprintf(", %d already exploited", v.Exploited)
+	}
+	return note
+}
+
+func (v *Vulns) counts(update bool) string {
 	fc, fh := v.Critical-v.NoFixCritical, v.High-v.NoFixHigh
 	if fc+fh == 0 {
 		return counted(v.Critical, v.High) + ", none with a fix yet"
