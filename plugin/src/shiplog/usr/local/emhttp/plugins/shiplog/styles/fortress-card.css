@@ -59,7 +59,7 @@ html:is(.Theme--white, .Theme--azure) .glim-fc { --fc-ok: #0e6027; --fc-err: #da
    glyph and title sit in the middle with the button under them in the corner. */
 @media (min-width: 40rem) {
   .glim-fc-card:has(> .glim-fc-h:first-child + .glim-fc-empty + .glim-fc-foot:last-child) { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
-  .glim-fc-card:has(> .glim-fc-h:first-child + .glim-fc-empty + .glim-fc-foot:last-child) > :not(.glim-fc-h) { grid-area: 1 / 1; }
+  .glim-fc-card:has(> .glim-fc-h:first-child + .glim-fc-empty + .glim-fc-foot:last-child) > :is(.glim-fc-empty, .glim-fc-foot) { grid-area: 1 / 1; }
   .glim-fc-card > .glim-fc-empty:has(+ .glim-fc-foot:last-child) { min-height: 120px; }
   .glim-fc-card > .glim-fc-empty + .glim-fc-foot:last-child { align-self: end; padding-top: 0; }
 }
