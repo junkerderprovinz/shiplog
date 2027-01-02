@@ -83,6 +83,8 @@ func (o *Ollama) Summarize(ctx context.Context, c model.Container, fromTag, toTa
 		"prompt": buildPrompt(c, fromTag, toTag, raw),
 		"stream": false,
 		"format": "json",
+		// A model that thinks first can take longer than the client waits.
+		"think": false,
 	})
 	req, err := http.NewRequestWithContext(ctx, http.MethodPost, o.url+"/api/generate", bytes.NewReader(reqBody))
 	if err != nil {

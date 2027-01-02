@@ -47,6 +47,20 @@ func TestSummarize_ParsesOllamaJSON(t *testing.T) {
 	}
 }
 
+func TestSummarize_AsksForAnAnswerWithoutThinking(t *testing.T) {
+	var sent map[string]any
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_ = json.NewDecoder(r.Body).Decode(&sent)
+		_ = json.NewEncoder(w).Encode(map[string]any{"response": `{"bullets":["new UI"]}`})
+	}))
+	defer srv.Close()
+
+	New(srv.URL, "gemma4").Summarize(context.Background(), model.Container{}, "1", "2", "- new UI")
+	if sent["think"] != false {
+		t.Errorf("think = %v, want false", sent["think"])
+	}
+}
+
 func TestSummarize_EmptyRawSkips(t *testing.T) {
 	o := New("http://127.0.0.1:1", "m")
 	if _, ok := o.Summarize(context.Background(), model.Container{}, "a", "b", "   "); ok {
